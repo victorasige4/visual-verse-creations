@@ -68,7 +68,7 @@ function ContactSheet({onNavigate,suspended}:{onNavigate:(id:string)=>void;suspe
   const running=playing&&revealed&&visible&&pageVisible&&!hovered&&!keyboardFocused&&!touching&&!suspended;
   useEffect(()=>{
     if(!running)return;
-    const timeout=window.setTimeout(()=>setActive(current=>(current+1)%frames.length),3000);
+    const timeout=window.setTimeout(()=>setActive(current=>(current+1)%frames.length),matchMedia("(pointer: coarse)").matches?5000:3000);
     return ()=>window.clearTimeout(timeout);
   },[active,running]);
   // Aceternity's Infinite Moving Cards pattern: repeated identical tracks
@@ -92,7 +92,7 @@ function ContactSheet({onNavigate,suspended}:{onNavigate:(id:string)=>void;suspe
     return ()=>{observer.disconnect();window.clearTimeout(filmSettle.current);};
   },[]);
   useEffect(()=>{
-    const el=filmstripRef.current;if(!el||!running)return;
+    const el=filmstripRef.current;if(!el||!running||matchMedia("(pointer: coarse)").matches)return;
     filmRunning.current=true;window.clearTimeout(filmSettle.current);normalizeFilm();
     let frame=0,last=0,carry=0;
     const tick=(now:number)=>{
@@ -123,7 +123,7 @@ function ContactSheet({onNavigate,suspended}:{onNavigate:(id:string)=>void;suspe
     </div>
     <div className="vv-pj-filmstrip" ref={filmstripRef} role="group" aria-label="Automatically moving collection frames"
       onTouchStart={()=>setTouching(true)} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
-      onScroll={()=>{if(!filmRunning.current){window.clearTimeout(filmSettle.current);filmSettle.current=window.setTimeout(normalizeFilm,150);}}}>
+      onScroll={()=>{if(!filmRunning.current&&!matchMedia("(pointer: coarse)").matches){window.clearTimeout(filmSettle.current);filmSettle.current=window.setTimeout(normalizeFilm,150);}}}>
       <div className="vv-pj-thumbs">
         {[0,1,2].map(copy=><div key={copy} className="vv-pj-thumb-group" data-film-copy={copy} aria-hidden={copy!==1?true:undefined}>
           {frames.map((item,i)=><button type="button" key={item.id} tabIndex={copy===1?0:-1} data-selected={i===active} aria-pressed={copy===1?i===active:undefined} aria-label={"Show "+item.type} title={item.type} onClick={()=>setActive(i)}><img src={servicePhoto(item.id)} alt="" style={{objectPosition:item.position}} decoding="async"/><span>{String(i+1).padStart(2,"0")}</span></button>)}

@@ -83,8 +83,8 @@ export function VisualVerseProcessJourney({items=steps, heading, artwork, quoteH
     const section = rootRef.current;
     if (!section) return;
     const sectionStart = window.scrollY + section.getBoundingClientRect().top;
-    const pinHeight = section.querySelector(".vv-sp-pin")?.getBoundingClientRect().height ?? window.innerHeight;
-    const runway = Math.max(1, section.getBoundingClientRect().height - pinHeight);
+    const pinHeight = section.querySelector<HTMLElement>(".vv-sp-pin")?.offsetHeight ?? window.innerHeight;
+    const runway = Math.max(1, section.offsetHeight - pinHeight);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({top:sectionStart + runway * ((index + .5) / Math.max(1,count)),behavior:reduce?"instant":"smooth"});
   };

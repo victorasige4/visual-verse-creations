@@ -374,6 +374,21 @@ try {
     });
     assert.ok(svgReport.count>0 && svgReport.invalid===0,"Broken SVG geometry: "+path);
     assert.ok(svgReport.scroll<=svgReport.viewport+2,"Phone horizontal overflow: "+path+" "+JSON.stringify(svgReport));
+    const touchBudget=await touch.evaluate(()=>{
+      const nav=document.querySelector(".vv-nav-resize-body");
+      const canvas=document.querySelector("#vvHeroCubes,.vv-shared-hero-cubes");
+      return {navBlur:getComputedStyle(nav).backdropFilter,canvasPixels:canvas?canvas.width*canvas.height:0};
+    });
+    assert.ok(!touchBudget.navBlur.includes("26px"),"Mobile nav must use the lightweight glass treatment");
+    assert.ok(touchBudget.canvasPixels<=855000,"Mobile hero canvas exceeds the pixel budget: "+path);
+    if(path==="services.html"){
+      const rail=touch.locator(".vv-service-rail");
+      await rail.scrollIntoViewIfNeeded();
+      await touch.getByRole("button",{name:"Play automatic service scrolling",exact:true}).waitFor();
+      const left=await rail.evaluate(el=>el.scrollLeft);
+      await touch.waitForTimeout(400);
+      assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery remains still until play");
+    }
     if(!path){
       // A finger tap must open the dropdown once, not trigger a synthetic
       // mouse hover followed by a click that closes it again.
@@ -410,6 +425,7 @@ try {
       await touch.locator("#graphic-design").getByRole("link",{name:"Explore Graphic Design",exact:true}).tap();
       await touch.locator(".vv-pj-collection-page[open]").waitFor({state:"visible"});
       assert.equal(await touch.locator(".vv-apple-group[data-copy='1'] button").count(),4);
+      assert.equal(await touch.locator(".vv-apple-carousel").getAttribute("data-autoplay"),"paused","Phone collections are swipe-first");
       assert.equal(await touch.locator(".vv-pj-collection-end").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),true,"Phone collection actions remain in viewport");
       assert.ok(await touch.locator(".vv-focus-card").evaluateAll(cards=>cards.every(card=>getComputedStyle(card).filter==="none")),"Touch interaction must not leave neighboring cards blurred");
       await touch.getByRole("button",{name:"Close collection",exact:true}).tap();

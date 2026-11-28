@@ -970,14 +970,14 @@ function makeShape(shape){
   });
 
  }
- const image=t.getImageData(0,0,420,420).data;const arr=[];
- for(let y=0;y<420;y+=8)for(let x=0;x<420;x+=8){const n=(y*420+x)*4;if(image[n+3]>115){const r=image[n],gr=image[n+1];arr.push({x,y,fill:shape==='identity'&&vvBrandMark.complete&&vvBrandMark.naturalWidth>0?`rgb(${r},${gr},${image[n+2]})`:(gr>175&&r<135?aqua:(gr>175?pale:navy))})}}
+ const image=t.getImageData(0,0,420,420).data;const arr=[];const sampleStep=matchMedia('(pointer:coarse)').matches?10:8;
+ for(let y=0;y<420;y+=sampleStep)for(let x=0;x<420;x+=sampleStep){const n=(y*420+x)*4;if(image[n+3]>115){const r=image[n],gr=image[n+1];arr.push({x,y,fill:shape==='identity'&&vvBrandMark.complete&&vvBrandMark.naturalWidth>0?`rgb(${r},${gr},${image[n+2]})`:(gr>175&&r<135?aqua:(gr>175?pale:navy))})}}
  return arr.sort((a,b)=>(a.x+a.y*.13)-(b.x+b.y*.13));
 }
 frames=scenes.map(s=>makeShape(s.shape));dots=Array.from({length:Math.max(...frames.map(f=>f.length))},()=>({x:210+(Math.random()-.5)*410,y:210+(Math.random()-.5)*410,tx:210,ty:210,a:0,ta:0,fill:'#003f5c',size:2.6+Math.random()*.8}));
 function resize(){const rect=canvas.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(window.matchMedia('(pointer:coarse)').matches?1:1.5,window.devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);if(vvParticlesInitialized){if(reduced)requestAnimationFrame(animateParticles);else startParticles()}}
 new ResizeObserver(resize).observe(canvas);resize();
-const particleTouch=e=>{const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true;startParticles();};
+const particleTouch=e=>{if(e.pointerType==='touch'&&e.type==='pointermove')return;const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true;startParticles();};
 canvas.addEventListener('pointermove',particleTouch,{passive:true});
 canvas.addEventListener('pointerdown',particleTouch,{passive:true});
 for(const type of ['pointerleave','pointerup','pointercancel'])canvas.addEventListener(type,()=>{pointer.active=false},{passive:true});
@@ -1119,7 +1119,7 @@ if(reduced){
 /* Performance: paint only while the hero is visible, cap refresh rate, and
    suspend all particle work in background tabs. */
 let vvParticleVisible=true,vvParticleFrame=0,vvParticleLast=0;
-const vvParticleFps=window.matchMedia('(pointer:coarse)').matches?28:30;
+const vvParticleFps=window.matchMedia('(pointer:coarse)').matches?24:30;
 function animateParticles(now){
  if(!vvParticleVisible||document.hidden){vvParticleFrame=0;return}
  if(!reduced)vvParticleFrame=requestAnimationFrame(animateParticles);
@@ -1341,6 +1341,7 @@ const burger=document.getElementById('burger'),mobile=document.getElementById('m
   hero.addEventListener('pointermove',handlePointer,{passive:true});
   hero.addEventListener('pointerdown',handlePointer,{passive:true});
   for(const type of ['pointerleave','pointerup','pointercancel'])hero.addEventListener(type,()=>{pointer.active=false},{passive:true});
+  hero.addEventListener('pointercancel',()=>{if(coarse.matches){pointer.energy=0;stop();draw(0)}},{passive:true});
   window.addEventListener('blur',stop);
   window.addEventListener('focus',start);
   document.addEventListener('visibilitychange',()=>{document.hidden?stop():start()});

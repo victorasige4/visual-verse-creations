@@ -170,7 +170,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
   hero.addEventListener("pointerdown",move,{passive:true});
   hero.addEventListener("pointerleave",leave,{passive:true});
   hero.addEventListener("pointerup",up,{passive:true});
-  hero.addEventListener("pointercancel",leave,{passive:true});
+  hero.addEventListener("pointercancel",hide,{passive:true});
   window.addEventListener("blur",hide);
   window.addEventListener("scroll",onScroll,{passive:true});
   document.addEventListener("visibilitychange",onVisibility);
@@ -186,7 +186,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
   return ()=>{
     stop();observer?.disconnect();resizeObserver?.disconnect();
     hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerdown",move);
-    hero.removeEventListener("pointerleave",leave);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",leave);
+    hero.removeEventListener("pointerleave",leave);hero.removeEventListener("pointerup",up);hero.removeEventListener("pointercancel",hide);
     window.removeEventListener("blur",hide);window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",resize);
     document.removeEventListener("visibilitychange",onVisibility);reduced.removeEventListener("change",onPreference);
     remove();

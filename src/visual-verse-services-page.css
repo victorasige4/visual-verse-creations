@@ -1184,3 +1184,31 @@
 .vv-sp-stage-track span{width:100%;transform-origin:left;transform:scaleX(calc((1 + var(--vv-sp-progress,0) * (var(--vv-sp-step-count,7) - 1)) / var(--vv-sp-step-count,7)));transition:transform .12s linear}
 .vv-sp-step-number{transition:background .45s ease,border-color .45s ease,color .45s ease,box-shadow .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){.vv-sp-stage-track span,.vv-sp-step-number{transition:none}}
+
+/* Compact phone and landscape: fit the reading panel beneath the navigation,
+   without cropping the active step or squeezing the seven touch controls. */
+@media(max-width:760px) and (max-height:640px){
+ .vv-sp-grid{padding:84px 0 10px;gap:7px}
+ .vv-sp-heading h2{font-size:17px;line-height:1.12}
+ .vv-sp-stage{height:clamp(120px,29svh,184px);padding:8px}
+ .vv-sp-mobile-copy{min-height:64px}
+ .vv-sp-mobile-copy strong{font-size:14px}
+ .vv-sp-mobile-copy p{font-size:11px;line-height:1.4}
+ .vv-sp-right{gap:5px}
+}
+@media(max-height:430px) and (orientation:landscape) and (pointer:coarse){
+ .vv-sp-process{height:calc(100svh + var(--vv-sp-step-count,7) * 100svh)}
+ .vv-sp-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);padding:92px 0 8px;gap:6px 12px;align-content:start}
+ .vv-sp-heading{grid-column:1/-1}
+ .vv-sp-heading h2{font-size:15px;margin:3px 0 0}
+ .vv-sp-left,.vv-sp-stage{min-height:0;height:100%}
+ .vv-sp-right{justify-content:center;min-width:0}
+ .vv-sp-mobile-copy{display:block;min-height:0}
+ .vv-sp-mobile-copy strong{display:block;font-size:13px;color:white}
+ .vv-sp-mobile-copy p{font-size:11px;line-height:1.4;color:#b6d8d7;margin:4px 0}
+ .vv-sp-steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:0}
+ .vv-sp-step,.vv-sp-step.is-active{min-height:0}
+ .vv-sp-step-button{display:grid;place-items:center;min-height:32px;padding:0}
+ .vv-sp-step-number{width:28px;height:28px;font-size:10px}
+ .vv-sp-step-content,.vv-sp-after-link{display:none}
+}
