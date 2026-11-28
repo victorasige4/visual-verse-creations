@@ -180,7 +180,7 @@ export function PixelatedCanvas({
         return;
       }
       frame = requestAnimationFrame(tick);
-      const interval=1000/clamp(maxFps,1,60);
+      const interval=1000/clamp(coarsePointer.matches?Math.min(maxFps,24):maxFps,1,60);
       if(now-lastFrame<interval-1)return;
       lastFrame=now;
       if (canInteract()) {
@@ -211,7 +211,7 @@ export function PixelatedCanvas({
       const rect = canvas!.getBoundingClientRect();
       w = Math.max(1, Math.round(responsive ? rect.width : width));
       h = Math.max(1, Math.round(responsive ? rect.height : height));
-      ratio = Math.min(window.devicePixelRatio || 1, coarsePointer.matches ? 1.35 : 2);
+      ratio = Math.min(window.devicePixelRatio || 1, coarsePointer.matches ? 1 : 2);
       if (canvas!.width === Math.round(w * ratio) && canvas!.height === Math.round(h * ratio) && samples.length) return;
       canvas!.width = Math.round(w * ratio);
       canvas!.height = Math.round(h * ratio);
@@ -283,7 +283,7 @@ export function PixelatedCanvas({
     }
 
     const onMove = (event: PointerEvent) => {
-      if (!canInteract() || (event.pointerType === "touch" && touchPointer !== event.pointerId)) return;
+      if (!canInteract() || (event.pointerType === "touch" && (touchPointer !== event.pointerId || event.type==="pointermove"))) return;
       const rect = canvas!.getBoundingClientRect();
       targetX = event.clientX - rect.left;
       targetY = event.clientY - rect.top;

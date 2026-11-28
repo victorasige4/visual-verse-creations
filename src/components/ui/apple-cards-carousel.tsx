@@ -21,7 +21,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
   const [hovered,setHovered] = useState(false);
   const [keyboardFocus,setKeyboardFocus] = useState(false);
   const [touching,setTouching] = useState(false);
-  const [paused,setPaused] = useState(false);
+  const [paused,setPaused] = useState(()=>matchMedia("(pointer: coarse)").matches);
   const [visible,setVisible] = useState(false);
   const [foreground,setForeground] = useState(!document.hidden);
   const [reduced,setReduced] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -74,6 +74,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
     normalize();
     let frame=0,last=0,carry=0;
     const move=(now:number)=>{
+      if(!running.current)return;
       if(last){
         // Constant 38px/s across display refresh rates, retaining subpixels.
         carry+=Math.min(now-last,50)*.038;
@@ -91,7 +92,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
     return ()=>{running.current=false;cancelAnimationFrame(frame);};
   },[playing]);
   const onScroll=()=>{
-    if(running.current)return;
+    if(running.current||touching||keyboardFocus||hovered)return;
     window.clearTimeout(settle.current);
     settle.current=window.setTimeout(normalize,150);
   };
@@ -109,12 +110,12 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
       onPointerMove={event=>{if((event.pointerType==="mouse"||event.pointerType==="pen")&&(event.movementX!==0||event.movementY!==0))setHovered(true);}}
       onPointerDown={event=>{if(event.pointerType==="mouse"||event.pointerType==="pen")setHovered(true);}}
       onPointerLeave={()=>setHovered(false)}
-      onTouchStart={()=>setTouching(true)} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
-      onFocusCapture={event=>{if(event.target.matches(":focus-visible"))setKeyboardFocus(true);}}
+      onTouchStart={()=>{setTouching(true);setPaused(true);}} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
+      onFocusCapture={event=>{setKeyboardFocus(true);}}
       onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setKeyboardFocus(false);}}>
       <div className="vv-apple-track">
         {[0,1,2].map(copy=><div className="vv-apple-group" key={copy} ref={copy===0?first:copy===1?middle:undefined} data-copy={copy} aria-hidden={copy!==1?true:undefined}>
-          {items.map((item,index)=><button key={item.title} className="vv-apple-card" type="button" tabIndex={copy===1?0:-1} aria-label={`Explore ${item.title}`} onClick={event=>{trigger.current=event.currentTarget;setActive(item);}}>
+          {items.map((item,index)=><button key={item.title} className="vv-apple-card" type="button" tabIndex={copy===1?0:-1} aria-label={`Explore ${item.title}`} onClick={event=>{trigger.current=event.currentTarget;setPaused(true);setActive(item);}}>
             <img src={asset(item.image)} alt="" loading="lazy" decoding="async" style={{objectPosition:item.position??"center"}}/>
             <span className="vv-apple-card-shade" aria-hidden="true"/>
             <span className="vv-apple-card-copy"><span>{category}</span><strong>{item.title}</strong><span className="vv-apple-card-description">{item.description}</span></span>

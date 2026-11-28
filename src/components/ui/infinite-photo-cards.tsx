@@ -7,7 +7,7 @@ import "./infinite-photo-cards.css";
 export function InfinitePhotoCards({items,label,credit}:{items:PortfolioArtwork[];label:string;credit?:{label:string;url:string}}) {
   const rail=useRef<HTMLDivElement>(null), first=useRef<HTMLDivElement>(null), middle=useRef<HTMLDivElement>(null);
   const width=useRef(0), settle=useRef(0), running=useRef(false);
-  const [paused,setPaused]=useState(false), [hovered,setHovered]=useState(false), [focused,setFocused]=useState(false), [touching,setTouching]=useState(false);
+  const [paused,setPaused]=useState(()=>matchMedia("(pointer: coarse)").matches), [hovered,setHovered]=useState(false), [focused,setFocused]=useState(false), [touching,setTouching]=useState(false);
   const [visible,setVisible]=useState(false),[foreground,setForeground]=useState(!document.hidden);
   const [reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   const playing=visible&&foreground&&!reduced&&!paused&&!hovered&&!focused&&!touching;
@@ -34,9 +34,9 @@ export function InfinitePhotoCards({items,label,credit}:{items:PortfolioArtwork[
   return <section className="vv-photo-gallery" aria-label={`${label} photography gallery`} data-autoplay={playing?"playing":"paused"}>
     <div className="vv-photo-gallery-heading"><span>{label}</span><span>{items.length} photographs</span></div>
     <div className="vv-photo-rail" ref={rail} tabIndex={0} role="region" aria-label={`Scrollable ${label.toLowerCase()} photographs`}
-      onScroll={()=>{if(!running.current){clearTimeout(settle.current);settle.current=window.setTimeout(normalize,150);}}}
+      onScroll={()=>{if(!running.current&&!touching&&!focused){clearTimeout(settle.current);settle.current=window.setTimeout(normalize,150);}}}
       onPointerMove={e=>{if(e.pointerType!=="touch"&&(e.movementX||e.movementY))setHovered(true);}} onPointerLeave={()=>setHovered(false)}
-      onTouchStart={()=>setTouching(true)} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
+      onTouchStart={()=>{setTouching(true);setPaused(true);}} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
       onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}>
       <div className="vv-photo-track">
         {[0,1,2].map(copy=><div className="vv-photo-group" data-copy={copy} key={copy} ref={copy===0?first:copy===1?middle:undefined} aria-hidden={copy!==1?true:undefined}>

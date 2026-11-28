@@ -81,7 +81,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
     const w=Math.round(hero.clientWidth),h=Math.round(hero.clientHeight);
     if(w<2||h<2)return;
     // Bound the backing buffers on taller About landings and high-DPI phones.
-    const ratio=Math.min(window.devicePixelRatio||1,coarse.matches?1:1.4,Math.sqrt(3200000/(w*h)));
+    const ratio=Math.min(window.devicePixelRatio||1,coarse.matches?1:1.4,Math.sqrt((coarse.matches?850000:3200000)/(w*h)));
     if(w===width&&h===height&&ratio===dpr&&tiles.length)return;
     width=w;height=h;dpr=ratio;
     const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));
@@ -136,7 +136,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
   function tick(now:number){
     frame=0;
     if(!visible||reduced.matches||document.hidden)return;
-    const interval=coarse.matches?40:1000/40;
+    const interval=coarse.matches?50:1000/40;
     if(lastDraw&&now-lastDraw<interval-1){frame=requestAnimationFrame(tick);return;}
     const elapsed=lastDraw?now-lastDraw:interval;
     const dt=Math.min(80,elapsed);lastDraw=now;
@@ -157,7 +157,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
     if(!frame&&visible&&!document.hidden&&!reduced.matches&&(pointer.active||pointer.energy>=.005))frame=requestAnimationFrame(tick);
   }
   function move(event:PointerEvent){
-    if(event.pointerType==="touch"&&event.type==="pointermove"&&event.buttons===0)return;
+    if(event.pointerType==="touch"&&event.type==="pointermove")return;
     pointer.clientX=event.clientX;pointer.clientY=event.clientY;pointer.dirty=true;pointer.active=true;start();
   }
   function leave(){pointer.active=false;start();}

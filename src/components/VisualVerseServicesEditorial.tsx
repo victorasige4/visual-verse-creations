@@ -431,7 +431,7 @@ function CreativeServiceFinder(){
 function ServicesRail(){
   const rail=useRef<HTMLDivElement>(null);
   const track=useRef<HTMLDivElement>(null);
-  const [playing,setPlaying]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [playing,setPlaying]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches);
   const [visible,setVisible]=useState(false);
   const [hovered,setHovered]=useState(false);
   const [focused,setFocused]=useState(false);
@@ -479,7 +479,7 @@ function ServicesRail(){
     scrollFrame.current=requestAnimationFrame(()=>{
       scrollFrame.current=0;
       const el=rail.current,{cycle,start}=metrics.current;if(!el||!cycle)return;
-      if(!focused){
+      if(!focused&&!matchMedia("(pointer: coarse)").matches){
         if(el.scrollLeft>=start+cycle)el.scrollLeft-=cycle;
         else if(el.scrollLeft<start-cycle*.3)el.scrollLeft+=cycle;
       }
@@ -494,8 +494,8 @@ function ServicesRail(){
   useEffect(()=>{
     const el=rail.current;if(!el)return;
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.current=preference.matches;
-    const preferenceChanged=()=>{reduced.current=preference.matches;if(preference.matches){settle();setPlaying(false);}paint(el.scrollLeft);};
+    reduced.current=preference.matches||matchMedia("(pointer: coarse)").matches;
+    const preferenceChanged=()=>{reduced.current=preference.matches||matchMedia("(pointer: coarse)").matches;if(preference.matches){settle();setPlaying(false);}paint(el.scrollLeft);};
     preference.addEventListener("change",preferenceChanged);
     measure();
     const resize=typeof ResizeObserver!=="undefined"?new ResizeObserver(measure):null;
@@ -505,7 +505,7 @@ function ServicesRail(){
     return ()=>{observer?.disconnect();resize?.disconnect();window.removeEventListener("resize",measure);preference.removeEventListener("change",preferenceChanged);cancelAnimationFrame(scrollFrame.current);settle();};
   },[]);
   useEffect(()=>{
-    if(!playing||!visible||hovered||focused||reduced.current)return;
+    if(!playing||!visible||hovered||focused||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const el=rail.current,node=track.current;if(!el||!node)return;
     let frame=0,last=0,basePosition=0;
     function start(){
@@ -549,7 +549,7 @@ function ServicesRail(){
           return <article className="vv-service-rail-card" key={copy+"-"+s.id} id={primary?"details-"+s.id:undefined} aria-hidden={primary?undefined:true} aria-labelledby={primary?"sv-"+s.id:undefined}>
             {primary&&<span id={"service-"+s.id} className="vv-service-anchor" aria-hidden="true"/>}
             <a href={serviceUrl(s.id)} aria-label={"Explore "+s.name} tabIndex={primary?0:-1}>
-              <div className="vv-service-rail-image"><img src={base+image.file} alt="" style={{objectPosition:image.position}} loading={copy===1||i<4?"eager":"lazy"} decoding="async"/><span className="vv-service-rail-icon"><Icon size={18} strokeWidth={1.7}/></span><span className="vv-service-rail-cta"><ArrowUpRight size={18} aria-hidden="true"/></span></div>
+              <div className="vv-service-rail-image"><img src={base+image.file} alt="" style={{objectPosition:image.position}} loading="lazy" decoding="async"/><span className="vv-service-rail-icon"><Icon size={18} strokeWidth={1.7}/></span><span className="vv-service-rail-cta"><ArrowUpRight size={18} aria-hidden="true"/></span></div>
               <div className="vv-service-row-copy"><h3 id={primary?"sv-"+s.id:undefined}>{s.name}</h3><p>{detailCopy[s.id].headline}</p></div>
             </a>
           </article>;

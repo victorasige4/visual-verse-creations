@@ -229,3 +229,12 @@
     outline-offset: 2px;
   }
 }
+
+/* Touch devices keep the glass island and links, but avoid re-blurring
+   a large moving backdrop and competing FLIP/layout transitions. */
+@media(pointer:coarse){
+ .vv-nav-resizable .vv-nav-resize-body,.vv-nav-resizable.is-compact .vv-nav-resize-body{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:linear-gradient(130deg,#fffffff2,#e9faf7ed);transition:background .2s,border-radius .2s;box-shadow:0 6px 20px #003f5c19}
+ .vv-nav2.vv-nav-resizable,.vv-nav2.vv-nav-resizable.is-compact{transition:none;top:max(8px,env(safe-area-inset-top))}
+ .vv-nav-resizable.is-compact .vv-nav-resize-logo,.vv-nav-resize-body .vv-nav-resize-logo{transition:none}
+ .vv-nav-resize-mega{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f6fcfa;overscroll-behavior-y:contain;max-height:calc(100svh - 125px)}
+}

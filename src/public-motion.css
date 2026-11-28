@@ -11,3 +11,17 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
   .vv-pin-container:active .vv-pin-face { transform: scale(.985); }
   .vv-nav-resize-chevron { touch-action: manipulation; }
 }
+
+/* Touch keeps the same composition, replacing expensive hover-only effects
+   with stable cards and native vertical scrolling. */
+@media(pointer:coarse){
+ html{scroll-behavior:auto!important}
+ .vv-3d-outer,.vv-3d-body,.vv-3d-content{perspective:none!important;transform-style:flat!important}
+ .vv-3d-item,.vv-3d-body{transform:none!important;will-change:auto!important}
+ .vv-3d-outer:active .vv-3d-body,.vv-pin-container:active .vv-pin-face{transform:none}
+ .vv-apple-card:hover>img,.vv-apple-card:hover .vv-apple-plus{transform:none}
+ .vv-apple-detail::backdrop,.vv-pj-collection-page::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .vv-background-beams .vv-beam-accent{animation:none!important;will-change:auto!important;opacity:.36}
+ .vv-service-rail,.vv-apple-scroller,.vv-photo-rail,.vv-pj-filmstrip{scroll-behavior:auto!important;touch-action:pan-x pan-y}
+ .vv-service-gallery-stage .vv-service-rail-card>a{transform:none!important;will-change:auto!important}
+}

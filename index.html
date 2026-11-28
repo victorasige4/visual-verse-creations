@@ -1280,7 +1280,7 @@ const burger=document.getElementById('burger'),mobile=document.getElementById('m
   function resize(){
     const box=hero.getBoundingClientRect();
     width=Math.max(1,Math.round(box.width));height=Math.max(1,Math.round(box.height));
-    dpr=Math.min(window.devicePixelRatio||1,coarse.matches?1:1.4);
+    dpr=Math.min(window.devicePixelRatio||1,coarse.matches?1:1.4,Math.sqrt((coarse.matches?850000:3200000)/(width*height)));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const half=Math.max(32,Math.min(58,Math.floor(width/21)));
@@ -1329,9 +1329,10 @@ const burger=document.getElementById('burger'),mobile=document.getElementById('m
     draw(now);
     if(!pointer.active&&pointer.energy<.005){pointer.energy=0;draw(0);stop();}
   }
-  function start(){if(running||reduced.matches||!visible||document.hidden)return;running=true;frame=requestAnimationFrame(tick)}
+  function start(){if(running||reduced.matches||!visible||document.hidden||(!pointer.active&&pointer.energy<.005))return;running=true;frame=requestAnimationFrame(tick)}
   function stop(){running=false;cancelAnimationFrame(frame)}
   function handlePointer(ev){
+    if(ev.pointerType==='touch'&&ev.type==='pointermove')return;
     const rect=hero.getBoundingClientRect();
     pointer.x=ev.clientX-rect.left;pointer.y=ev.clientY-rect.top;
     pointer.active=pointer.x>=0&&pointer.x<=rect.width&&pointer.y>=0&&pointer.y<=rect.height;

@@ -14,7 +14,7 @@ export const Boxes = memo(function Boxes({className}:{className?:string}) {
     if(!layer || !host || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     let frame=0, release=0;
     const move=(event:PointerEvent)=>{
-      if(event.pointerType==="touch" && event.type==="pointermove" && event.buttons===0)return;
+      if(event.pointerType==="touch" && event.type==="pointermove")return;
       window.clearTimeout(release);
       if(frame)cancelAnimationFrame(frame);
       frame=requestAnimationFrame(()=>{

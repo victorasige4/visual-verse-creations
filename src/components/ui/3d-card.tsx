@@ -34,7 +34,7 @@ export function CardContainer({
   const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
     const update = () => setReducedMotion(media.matches);
     update();
     media.addEventListener("change", update);
@@ -132,7 +132,7 @@ export function CardItem({
     ...style,
     transform: enabled
       ? `translate3d(${withUnit(translateX, "px")}, ${withUnit(translateY, "px")}, ${withUnit(translateZ, "px")}) rotateX(${withUnit(rotateX, "deg")}) rotateY(${withUnit(rotateY, "deg")}) rotateZ(${withUnit(rotateZ, "deg")})`
-      : "translate3d(0, 0, 0)",
+      : undefined,
   };
   return React.createElement(
     Tag,
