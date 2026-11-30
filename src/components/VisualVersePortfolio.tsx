@@ -104,7 +104,7 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
   if (kind === "digital") return (
     <div className="vv-pf-art vv-pf-art-web">
       <div className="vv-pf-browser">
-        <div className="vv-pf-browser-top"><span className="vv-pf-browser-dots">● ● ●</span><span className="vv-pf-browser-url">visualverse / creative</span><MonitorSmartphone size={13} aria-hidden="true"/></div>
+        <div className="vv-pf-browser-top"><span className="vv-pf-browser-dots"><svg width="2.6em" height="1em" viewBox="0 0 36 12" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="30" cy="6" r="3"/></svg></span><span className="vv-pf-browser-url">visualverse / creative</span><MonitorSmartphone size={13} aria-hidden="true"/></div>
         <div className="vv-pf-browser-body">
           <img src="/logo-mark.png" alt="Visual Verse mark in a website concept" />
           <span>DESIGN FOR PEOPLE</span>
