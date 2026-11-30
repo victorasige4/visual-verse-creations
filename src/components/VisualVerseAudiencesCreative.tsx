@@ -83,7 +83,7 @@ function CreatorsUniverse({active}:{active:boolean}) {
     <div className="vvcr-creators-sticker vvcr-creators-sticker-one"><Sparkles size={14}/> MAKE SOMETHING NEW</div>
     <div className="vvcr-creators-sticker vvcr-creators-sticker-two">IDEA <ArrowUpRight size={14} aria-hidden="true"/> INTERNET <Rocket size={15}/></div>
     <div className="vvcr-creators-phone">
-      <div className="vvcr-creators-phone-top"><span>● ● ●</span><span>VISUAL VERSE / LAB</span><span>•••</span></div>
+      <div className="vvcr-creators-phone-top"><span><svg width="2.6em" height="1em" viewBox="0 0 36 12" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="30" cy="6" r="3"/></svg></span><span>VISUAL VERSE / LAB</span><span><svg width="2.6em" height="1em" viewBox="0 0 36 12" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="30" cy="6" r="3"/></svg></span></div>
       <AnimatePresence mode="wait"><motion.div key={screen} className="vvcr-creators-screen" initial={{opacity:0,y:30,scale:.91}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-23,scale:.95}} transition={{duration:.42,ease:[.16,1,.3,1]}}>
         {screen===0?<><div className="vvcr-phone-tag"><Sparkles size={13} aria-hidden="true"/> YOUR NEXT BIG IDEA</div><h3>Make it<br/><em>happen.</em></h3><div className="vvcr-phone-doodle"><span/><span/><span/><i><Sparkles size={17} aria-hidden="true"/></i></div><p>Every great thing starts somewhere.</p><button type="button" onClick={()=>setScreen(1)}>START BUILDING <ArrowUpRight size={13}/></button></>:
         screen===1?<><div className="vvcr-phone-tag"><CircleDot size={13} aria-hidden="true"/> WORK IN PROGRESS</div><h3>Watch it<br/><em>come alive.</em></h3><div className="vvcr-phone-wireframe"><div/><section><span/><span/><span/></section><small/><small/></div><p>Shapes, screens and a little magic.</p><button type="button" onClick={()=>setScreen(2)}>PREVIEW THE IDEA <ArrowUpRight size={13}/></button></>:
@@ -110,7 +110,7 @@ function EventUniverse({active}:{active:boolean}) {
   const capture=()=>{setFlash(true);setCaptured(list=>[scene,...list].slice(0,3));window.setTimeout(()=>setFlash(false),360);};
   const m=memories[scene];
   return <div className={"vvcr-events vvcr-scene vvcr-events-"+m.tone}>
-    <div className="vvcr-scene-top"><span className="vvcr-live"><i/> ROLL CAMERA / LIVE</span><span>REC <span className="vvcr-rec-dot">●</span> 00:0{scene+1}:28</span></div>
+    <div className="vvcr-scene-top"><span className="vvcr-live"><i/> ROLL CAMERA / LIVE</span><span>REC <span className="vvcr-rec-dot"><svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="4" cy="4" r="3"/></svg></span> 00:0{scene+1}:28</span></div>
     <div className="vvcr-events-lights" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>
     <div className="vvcr-event-film">
       <div className="vvcr-event-film-inner">
