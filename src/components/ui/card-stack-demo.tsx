@@ -33,8 +33,8 @@ function ImagineArtwork() {
       </div>
       <div className="vv-stack-float vv-stack-float-a"><Palette size={27}/></div>
       <div className="vv-stack-float vv-stack-float-b"><PenTool size={25}/></div>
-      <div className="vv-stack-star vv-stack-star-a">✳</div>
-      <div className="vv-stack-star vv-stack-star-b">✧</div>
+      <div className="vv-stack-star vv-stack-star-a"><Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/></div>
+      <div className="vv-stack-star vv-stack-star-b"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" style={{display:"block"}}><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg></div>
     </div>
   );
 }

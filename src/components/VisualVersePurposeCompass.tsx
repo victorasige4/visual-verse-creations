@@ -59,9 +59,9 @@ function VisionWorld({reduced}:{reduced:boolean}) {
     <div className="vv-purpose-vision-tag vision-tag-three"><i/> CONNECT</div>
     <div className="vv-purpose-vision-tag vision-tag-four"><i/> REMEMBER</div>
     <div className="vv-purpose-vision-orbit-label" aria-hidden="true">STORIES THAT MATTER • STORIES THAT MOVE • </div>
-    <span className="vv-purpose-vision-spark spark-one" aria-hidden="true">✳</span>
-    <span className="vv-purpose-vision-spark spark-two" aria-hidden="true">✦</span>
-    <span className="vv-purpose-vision-spark spark-three" aria-hidden="true">✧</span>
+    <span className="vv-purpose-vision-spark spark-one" aria-hidden="true"><Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/></span>
+    <span className="vv-purpose-vision-spark spark-two" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{display:"block"}}><path d="M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z"/></svg></span>
+    <span className="vv-purpose-vision-spark spark-three" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" style={{display:"block"}}><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg></span>
   </div>;
 }
 
@@ -74,7 +74,7 @@ function MissionWorld({reduced}:{reduced:boolean}) {
   },[reduced]);
   return <div className="vv-purpose-mission-world" aria-label="Interactive mission workflow: Imagine, Create, Connect, Deliver">
     <div className="vv-purpose-mission-grid" aria-hidden="true"/>
-    <div className="vv-purpose-mission-topline"><span><Sparkles size={13}/> THE CREATIVE RELAY</span><span>IDEA → IMPACT</span></div>
+    <div className="vv-purpose-mission-topline"><span><Sparkles size={13}/> THE CREATIVE RELAY</span><span>IDEA <ArrowRight size={11} aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}/> IMPACT</span></div>
     <div className="vv-purpose-mission-path" aria-hidden="true"><span/><span/><span/><span/></div>
     <div className="vv-purpose-mission-steps" role="group" aria-label="Explore our creative mission stages">
       {missionSteps.map((step,i)=>{

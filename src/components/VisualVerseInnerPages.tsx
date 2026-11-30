@@ -7,7 +7,7 @@ import { SOCIAL_PROFILES } from "../data/socials";
 import { VisualVerseActionContent } from "./VisualVerseAction";
 import { lazy, useState, type ComponentType, type FormEvent } from "react";
 import {
-  ArrowUpRight, ArrowRight, Camera, Clapperboard, Palette, PenTool,
+  ArrowUpRight, ArrowRight, ArrowLeft, Camera, Clapperboard, Palette, PenTool,
   MonitorSmartphone, Share2, Phone, Mail, MapPin, MessageCircle,
   Film, FileText, Send, Radio, Sparkles, Check, ChevronDown
 } from "lucide-react";
@@ -107,7 +107,7 @@ function ContactSignalHero({selectedTopics,onToggleTopic}:{selectedTopics:string
           <div><small>{selectedServices.length?selectedServices.length+" OF "+services.length+" FREQUENCIES SELECTED":"TUNE INTO YOUR IDEA"}</small><strong>{active?.title??(selectedServices.length>1?"Your creative constellation":"Six creative directions")}</strong>{selectedServices.length>1?<ul className="vv-signal-selected-list">{selectedServices.map(service=><li key={service.id}><Check size={12} aria-hidden="true"/>{service.title}</li>)}</ul>:<p>{active?.summary??"Choose as many services as you need on the dial or explore your options below."}</p>}</div>
           <a href="#send-a-message" aria-label={selectedServices.length?"Continue with selected services":"Continue to the contact form"}><ArrowUpRight size={22}/></a>
         </div>
-        <div className="vv-signal-console-foot"><span>{selectedServices.length?"TAP SELECTED ICONS TO REMOVE":"SELECT ONE OR MORE ICONS"}</span><span aria-hidden="true">● ━━━ ○</span></div>
+        <div className="vv-signal-console-foot"><span>{selectedServices.length?"TAP SELECTED ICONS TO REMOVE":"SELECT ONE OR MORE ICONS"}</span><span aria-hidden="true"><svg width="48" height="12" viewBox="0 0 48 12" fill="none" aria-hidden="true"><circle cx="5" cy="6" r="3" fill="currentColor"/><path d="M12 6h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="43" cy="6" r="3" stroke="currentColor"/></svg></span></div>
       </div>
     </div>
     <div className="vv-inner-hero-bottom"><span>NAIROBI, KENYA · CREATIVE MEDIA COMPANY</span><a href="#send-a-message">SCROLL TO CONNECT <ChevronDown size={14} aria-hidden="true"/></a></div>
@@ -493,7 +493,7 @@ function QuotePage(){
               <p className="vv-quote-privacy">When you choose a sending option, your brief is saved securely to our workspace. Choose Gmail, your device’s email app or Outlook, or send the prepared WhatsApp message yourself. See Privacy &amp; Cookies in the footer.</p>
             </div>}
             {error&&<p role="alert" className="vv-quote-error">{error}</p>}
-            <div className="vv-quote-nav">{stage>0?<button type="button" className="vv-quote-back" onClick={()=>changeStage(stage-1)}>← Back</button>:<span className="vv-quote-no-commitment"><Check size={14}/> No commitment</span>}{stage<2&&<button type="submit" className="vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={ArrowRight}>{stage===0?"Continue to details":"Review my brief"}</VisualVerseActionContent></button>}</div>
+            <div className="vv-quote-nav">{stage>0?<button type="button" className="vv-quote-back" onClick={()=>changeStage(stage-1)}><ArrowLeft size={15} aria-hidden="true"/> Back</button>:<span className="vv-quote-no-commitment"><Check size={14}/> No commitment</span>}{stage<2&&<button type="submit" className="vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={ArrowRight}>{stage===0?"Continue to details":"Review my brief"}</VisualVerseActionContent></button>}</div>
           </form>
         </div>
       </div>

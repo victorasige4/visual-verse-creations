@@ -192,8 +192,8 @@ export function VisualVerseHowWeWork() {
               <div className="vv-hww-orbit orbit-inner" aria-hidden="true"/>
               <div className="vv-hww-direction-ray" aria-hidden="true"><i/><i/><i/></div>
               <div className="vv-hww-team-stars" aria-hidden="true">
-                {["✳", "✦", "✳", "✧", "✴"].map((star, i) =>
-                  <span key={i} style={{opacity:Math.min(1,Math.max(.1,(levels[2]-i*14)/46))}}>{star}</span>
+                {Array.from({length:5},(_,i)=>
+                  <span key={i} style={{opacity:Math.min(1,Math.max(.1,(levels[2]-i*14)/46))}}>{i%2===0?<Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/>:<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{display:"block"}}><path d="M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z"/></svg>}</span>
                 )}
               </div>
               <div className="vv-hww-artboard-lockup">
@@ -202,7 +202,7 @@ export function VisualVerseHowWeWork() {
                 <div className="vv-hww-lockup-bottom"><span>THOUGHTFUL BY DESIGN.</span><img src={import.meta.env.BASE_URL+"logo-mark.png"} alt="Visual Verse Creations logo"/></div>
               </div>
               <div className="vv-hww-bridge" aria-hidden="true"><span/><span/><i/></div>
-              <div className="vv-hww-art-stamp" aria-hidden="true">MADE<br/>TOGETHER ✳</div>
+              <div className="vv-hww-art-stamp" aria-hidden="true">MADE<br/>TOGETHER <Sparkles size="1em" aria-hidden="true" style={{display:"inline-block",verticalAlign:"-.12em"}}/></div>
             </div>
             <div className="vv-hww-output-bottom"><span><Check size={13}/> NO TWO STORIES ARE THE SAME</span><span>CREATIVE OUTPUT / LIVE</span></div>
           </div>
@@ -222,7 +222,7 @@ export function VisualVerseHowWeWork() {
                 <p>{active.description}</p>
               </motion.div>
           </div>
-          <div className="vv-hww-readout-signature"><span>✳</span>{active.detail}<ArrowUpRight size={16} aria-hidden="true"/></div>
+          <div className="vv-hww-readout-signature"><span><Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/></span>{active.detail}<ArrowUpRight size={16} aria-hidden="true"/></div>
         </div>
 
         <div className="vv-hww-console-foot"><span>DESIGN. FILM. DIGITAL. ALL CONNECTED.</span><span>THE MAGIC IS IN THE MIX.</span></div>

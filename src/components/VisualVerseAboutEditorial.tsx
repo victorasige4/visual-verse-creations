@@ -2,7 +2,7 @@ import { EditorialText } from "./EditorialText";
 import { VisualVerseActionContent } from "./VisualVerseAction";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { attachHeroCubes } from "../lib/hero-cubes";
-import { Aperture, ArrowUpRight, CheckCircle2, Compass, UsersRound } from "lucide-react";
+import { Aperture, ArrowDown, ArrowUpRight, CheckCircle2, Compass, UsersRound } from "lucide-react";
 import { VisualVerseKenyaMap } from "./VisualVerseKenyaMap";
 import { VisualVerseFaq } from "./VisualVerseClosingSections";
 import { CardStackDemo } from "./ui/card-stack-demo";
@@ -182,7 +182,7 @@ export function VisualVerseAboutEditorial() {
             <CardStackDemo />
           </div>
         </div>
-        <div className="vv-about-hero-foot"><span>VISUAL VERSE CREATIONS</span><a href="#our-impact">DISCOVER OUR STORY ↓</a></div>
+        <div className="vv-about-hero-foot"><span>VISUAL VERSE CREATIONS</span><a href="#our-impact">DISCOVER OUR STORY <ArrowDown size={13} aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}/></a></div>
       </div>
     </section>
 
