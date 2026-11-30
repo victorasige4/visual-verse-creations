@@ -373,6 +373,21 @@ try {
       return {count:visible.length,invalid:visible.filter(svg=>svg.hasAttribute("viewBox")&&(!svg.viewBox.baseVal.width||!svg.viewBox.baseVal.height)).length,viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
     });
     assert.ok(svgReport.count>0 && svgReport.invalid===0,"Broken SVG geometry: "+path);
+    // These decorative icon characters previously changed into colour emoji on phones.
+    const glyphIcons=await touch.evaluate(()=>{
+      const bad=/[\u2190-\u21ff\u2304\u2630\u2661\u2733\u2734\u2726\u2727\u25cc\ufe0f]|[\u{1f300}-\u{1faff}]/u;
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      const found=[];let node;
+      while((node=walker.nextNode())){
+        const parent=node.parentElement;
+        if(!parent||parent.closest("script,style,svg,template,[hidden]")||!parent.getClientRects().length)continue;
+        if(getComputedStyle(parent).visibility==="hidden")continue;
+        if(bad.test(node.textContent||""))found.push(node.textContent.trim().slice(0,80));
+      }
+      return found;
+    });
+    assert.deepEqual(glyphIcons,[],"Visible font-rendered icon glyphs: "+path);
+
     assert.ok(svgReport.scroll<=svgReport.viewport+2,"Phone horizontal overflow: "+path+" "+JSON.stringify(svgReport));
     const touchBudget=await touch.evaluate(()=>{
       const nav=document.querySelector(".vv-nav-resize-body");
