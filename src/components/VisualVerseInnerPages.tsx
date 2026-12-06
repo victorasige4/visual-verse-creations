@@ -143,6 +143,28 @@ function EmailDraftChoices({draft}:{draft:PreparedEmail}){
 
 /* Scoped to the contact experience; shared page styles remain unchanged. */
 const contactStyles = `
+.vv-orbit-section{padding:clamp(40px,7vw,100px) max(5vw,calc((100vw - 1240px)/2));background:#f5faf9;color:#003f5c}
+.vv-orbit-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid #bfd8d7;border-radius:28px;overflow:hidden;background:#fff}
+.vv-orbit-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(28px,4vw,62px);background:radial-gradient(ellipse at 90% 0%,#17676c,transparent 70%),#003f5c;color:white}
+.vv-orbit-figure{position:relative;display:grid;place-items:center;height:115px;width:min(100%,270px);align-self:flex-end}
+.vv-orbit-ring{position:absolute;width:92%;height:64%;border:1px solid #9fded3a6;border-radius:50%;transform:rotate(-18deg)}
+.vv-orbit-ring:nth-child(2){width:68%;height:95%;transform:rotate(28deg);border-style:dashed;opacity:.65}
+.vv-orbit-ring:first-child::after{content:"";position:absolute;top:17%;right:9%;width:9px;height:9px;border-radius:50%;background:#a9f8e7;box-shadow:0 0 12px #66dbc7}
+.vv-orbit-figure img{position:relative;width:52px;height:52px;object-fit:contain;padding:10px;border-radius:50%;background:#fff}
+.vv-orbit-intro h2{margin:0;color:white;font:inherit;font-size:clamp(36px,4.7vw,72px);font-weight:700;letter-spacing:-.045em;line-height:1.02}
+.vv-orbit-intro h2 em{color:#9ff3df}
+.vv-orbit-intro p{margin:16px 0 0;max-width:38ch;color:#e2f5f2;line-height:1.55}
+.vv-orbit-directory{display:grid;align-content:center;padding:clamp(16px,3vw,42px)}
+.vv-orbit-profile{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 8px;color:#003f5c;text-decoration:none;border-bottom:1px solid #d6e7e5;font-weight:650}
+.vv-orbit-profile:last-child{border-bottom:0}
+.vv-orbit-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e5f5f1;color:#075c61}
+.vv-orbit-arrow{margin-inline-start:auto;transition:transform .2s}
+.vv-orbit-profile:focus-visible{outline:3px solid #087871;outline-offset:-3px;border-radius:8px}
+@media(hover:hover){.vv-orbit-profile:hover{background:#eff9f6}.vv-orbit-profile:hover .vv-orbit-arrow{transform:translate(2px,-2px)}}
+.vv-orbit-note{margin:16px 4px 0;color:#43636d;font-size:.875rem;line-height:1.5}
+@media(max-width:700px){.vv-orbit-panel{grid-template-columns:1fr}.vv-orbit-intro{gap:16px}.vv-orbit-figure{width:150px;height:72px}.vv-orbit-figure img{width:38px;height:38px;padding:7px}.vv-orbit-directory{padding:6px 18px}.vv-orbit-profile{min-height:56px}}
+@media(prefers-reduced-motion:reduce){.vv-orbit-arrow{transition:none;transform:none!important}}
+
 .vv-contact-experience .vv-inner-hero-v2{background:radial-gradient(ellipse at 80% 40%,#0b6572 0%,transparent 55%),#003f5c;color:white;border-color:transparent}
 .vv-contact-experience .vv-inner-hero-v2 h1{color:#fff}
 .vv-contact-experience .vv-inner-hero-v2 h1 em,.vv-contact-experience .vv-inner-hero-v2 .vv-inner-eyebrow{color:#86eadd}
@@ -330,10 +352,29 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
         </form>
       </div>
     </section>
-    <section className="vv-inner-section vv-inner-social-section">
-      <SectionTitle eyebrow="FIND US OUT THERE" description="Follow the things we make, the stories we tell and the ideas we're exploring.">Stay in our <em>orbit.</em></SectionTitle>
-      <div className="vv-inner-social-links">{SOCIAL_PROFILES.map(({name,url,Icon})=><a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}><Icon size={26} aria-hidden="true"/>{name}<ArrowUpRight size={16} aria-hidden="true"/></a>)}</div>
-      <p>For meetings, shoots and production sessions, let's agree on the time and location in advance.</p>
+    <section id="socials" className="vv-orbit-section" aria-labelledby="vv-orbit-title">
+      <div className="vv-orbit-panel">
+        <div className="vv-orbit-intro">
+          <div className="vv-orbit-figure" aria-hidden="true">
+            <span className="vv-orbit-ring"/><span className="vv-orbit-ring"/>
+            <img src={import.meta.env.BASE_URL+"logo-mark.png"} alt="" width={52} height={52} loading="lazy"/>
+          </div>
+          <div>
+            <h2 id="vv-orbit-title">Stay in our <em>orbit.</em></h2>
+            <p>Follow the things we make, the stories we tell and the ideas we're exploring.</p>
+          </div>
+        </div>
+        <nav className="vv-orbit-directory" aria-label="Visual Verse social profiles">
+          {SOCIAL_PROFILES.map(({name,url,Icon})=>(
+            <a key={name} className="vv-orbit-profile" href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}>
+              <span className="vv-orbit-symbol"><Icon size={21} aria-hidden="true"/></span>
+              {name}
+              <ArrowUpRight className="vv-orbit-arrow" size={19} aria-hidden="true"/>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <p className="vv-orbit-note">For meetings, shoots and production sessions, let's agree on the time and location in advance.</p>
     </section>
   </>;
 }
