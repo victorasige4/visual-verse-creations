@@ -1,8 +1,3 @@
-import orbitLinkedIn from "../assets/home-glimpse/branding.webp";
-import orbitInstagram from "../assets/home-glimpse/photography.webp";
-import orbitFacebook from "../assets/home-glimpse/campaigns.webp";
-import orbitTikTok from "../assets/home-glimpse/digital.webp";
-import orbitYouTube from "../assets/home-glimpse/videography.webp";
 import { EditorialText } from "./EditorialText";
 import { Boxes } from "./ui/background-boxes";
 import { useWebsiteEnquiry } from "../lib/website-enquiry";
@@ -147,7 +142,15 @@ function EmailDraftChoices({draft}:{draft:PreparedEmail}){
 }
 
 /* Scoped to the contact experience; shared page styles remain unchanged. */
-const orbitImages = { LinkedIn: orbitLinkedIn, Instagram: orbitInstagram, Facebook: orbitFacebook, TikTok: orbitTikTok, YouTube: orbitYouTube };
+// The social print wall uses the same authentic photographic references
+// already featured in the portfolio, not the separate homepage illustrations.
+const orbitImages = {
+  LinkedIn: import.meta.env.BASE_URL + "selected-directions/branding.webp",
+  Instagram: import.meta.env.BASE_URL + "selected-directions/photography.webp",
+  Facebook: import.meta.env.BASE_URL + "selected-directions/campaigns.webp",
+  TikTok: import.meta.env.BASE_URL + "selected-directions/digital.webp",
+  YouTube: import.meta.env.BASE_URL + "selected-directions/videography.webp",
+};
 
 const contactStyles = `
 
