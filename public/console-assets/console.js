@@ -143,7 +143,8 @@ async function loadSession(){
   const verifiedFactor=factors.data?.totp?.find(f=>f.status==="verified");
   if(!verifiedFactor){
     for(const pending of (factors.data?.totp||[]).filter(f=>f.status==="unverified")){
-      await supabase.auth.mfa.unenroll({factorId:pending.id});
+      const removed=await supabase.auth.mfa.unenroll({factorId:pending.id});
+      if(removed.error){showLogin();notify("Could not restart authenticator setup. "+removed.error.message);return;}
     }
     const enrollment=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"Visual Verse Console"});
     if(enrollment.error){showLogin();notify("Authenticator setup is required. "+enrollment.error.message);return;}
