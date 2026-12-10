@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
-const db=createClient("https://jajkrkeaatksmleohzif.supabase.co","sb_publishable_PTHazoDBGgz9JnjilpSYVV_XZpvFpsG",{auth:{persistSession:true,autoRefreshToken:true,storage:sessionStorage,storageKey:"vv-studio-console-session-v2",flowType:"implicit",detectSessionInUrl:true}});
+const db=createClient("https://jajkrkeaatksmleohzif.supabase.co","sb_publishable_PTHazoDBGgz9Nnjil1SyVQ_XZpvFpsG",{auth:{persistSession:true,autoRefreshToken:true,storage:sessionStorage,storageKey:"vv-studio-console-session-v2",flowType:"implicit",detectSessionInUrl:true}});
 const root=document.getElementById("screen-content"),dock=document.getElementById("vv-console-dock-root");
 const S={user:null,role:"",projects:[],clients:[],tasks:[],milestones:[],touches:[],deliverables:[],times:[],members:[],page:""};
 const pages=["planning","relationships","deliverables","reports"],admin=()=>["admin","super_admin"].includes(S.role),manager=()=>["admin","super_admin","project_manager"].includes(S.role);
