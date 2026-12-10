@@ -19,8 +19,8 @@ export default function BackgroundBoxesDemo({ className }: BackgroundBoxesDemoPr
     >
       <div className="vv-auth-background-boxes-mask absolute inset-0 z-20 pointer-events-none" />
       <AceternityBoxes
-        rows={34}
-        columns={42}
+        rows={26}
+        columns={14}
         className="vv-auth-background-boxes-grid"
         colors={[
           "#2ec4b6",
