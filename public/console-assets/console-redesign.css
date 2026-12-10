@@ -695,3 +695,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:390px){
   #auth-screen .auth-card{top:-76px}
 }
+
+/* Login clarity v8: keep the hero copy clear of the floating sign-in card. */
+#auth-screen .auth-left{justify-content:flex-start;gap:0}
+#auth-screen .auth-pitch{
+  flex:0 0 auto;
+  margin:clamp(16px,2.8vh,26px) auto 0;
+  text-shadow:0 1px 12px rgba(0,25,40,.14);
+}
+#auth-screen .auth-pitch h1{
+  font-size:clamp(32px,4.3vw,56px);
+  margin:8px 0;
+  text-shadow:0 2px 18px rgba(0,23,36,.18);
+}
+#auth-screen .auth-pitch p{line-height:1.5}
+#auth-screen .auth-footer{
+  align-self:flex-start;
+  width:auto;
+  max-width:clamp(170px,22vw,290px);
+  margin:auto auto 0 0;
+  padding-right:8px;
+  text-align:left;
+  line-height:1.45;
+}
+#vv-auth-background-boxes-root .vv-auth-background-boxes-grid{opacity:.46}
+#vv-auth-background-boxes-root .vv-auth-background-boxes-mask{
+  background:linear-gradient(110deg,rgba(0,37,55,.12),rgba(0,46,62,.025) 52%,rgba(0,31,48,.14));
+}
+#auth-screen .auth-card{top:-100px}
+@media(max-height:820px) and (min-width:761px){
+  #auth-screen .auth-pitch h1{font-size:clamp(30px,4vw,46px)}
+  #auth-screen .auth-pitch p{font-size:12px}
+  #auth-screen .auth-card{top:-76px}
+}
+@media(max-width:760px){
+  #auth-screen .auth-pitch{margin-top:clamp(14px,2vh,20px)}
+  #auth-screen .auth-pitch h1{font-size:clamp(32px,7.5vw,44px)}
+  #auth-screen .auth-pitch p{font-size:11px;line-height:1.45}
+  #auth-screen .auth-footer{display:none}
+  #auth-screen .auth-card{top:-64px}
+}
+@media(max-width:390px){
+  #auth-screen .auth-pitch h1{font-size:clamp(30px,8vw,38px)}
+  #auth-screen .auth-card{top:-54px}
+}
