@@ -650,3 +650,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
  #auth-screen .auth-card{animation:none}
 }
+
+
+/* Login composition v5: let the sign-in card sit slightly over the hero boundary. */
+#auth-screen .auth-left{z-index:1}
+#auth-screen .auth-right{z-index:3;margin-top:0;padding-top:clamp(28px,4.5vh,58px)}
+#auth-screen .auth-card{margin-top:-42px}
+@media(max-width:760px){#auth-screen .auth-right{padding-top:28px}#auth-screen .auth-card{margin-top:-34px}}
