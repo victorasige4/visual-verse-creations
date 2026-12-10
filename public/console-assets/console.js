@@ -28,7 +28,7 @@ document.querySelectorAll(".console-theme-toggle").forEach(button=>{
 applyConsoleTheme(document.documentElement.dataset.consoleTheme,false);
 
 const esc=(value)=>String(value??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const state={user:null,membership:null,view:"overview",taskView:"board",projectView:"timeline",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:"",requestTarget:null,clientTarget:null};
+const state={user:null,membership:null,view:"overview",taskView:"board",projectView:"portfolio",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:"",requestTarget:null,clientTarget:null};
 const nice=(s)=>String(s??"").replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
 const isAdmin=()=>["super_admin","admin"].includes(state.membership?.role);
 const canEdit=()=>["super_admin","admin","project_manager"].includes(state.membership?.role);
