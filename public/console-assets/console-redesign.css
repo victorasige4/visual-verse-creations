@@ -752,3 +752,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #auth-screen .auth-pitch h1{font-size:clamp(30px,8vw,38px)}
   #auth-screen .auth-card{top:-54px}
 }
+
+
+/* Login finish: layered homepage cube canvas + flat Aceternity boxes, with a decisive card overlap. */
+#auth-screen .auth-left{z-index:1;isolation:isolate}
+#auth-screen .auth-left>canvas.vv-shared-hero-cubes{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:0!important;opacity:.5!important;pointer-events:none!important;
+}
+#vv-auth-background-boxes-root{position:absolute;inset:0;z-index:1!important;overflow:hidden;pointer-events:none}
+#vv-auth-background-boxes-root .vv-auth-background-boxes-demo{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none}
+#vv-auth-background-boxes-root .vv-auth-background-boxes-grid{opacity:.25!important;pointer-events:auto;user-select:none}
+#vv-auth-background-boxes-root .vv-auth-background-boxes-mask{
+  background:linear-gradient(110deg,rgba(0,37,55,.08),rgba(0,46,62,0) 48%,rgba(0,31,48,.1));
+}
+#auth-screen .brand-row,#auth-screen .auth-pitch,#auth-screen .auth-footer{position:relative;z-index:2}
+#auth-screen .auth-right{position:relative;z-index:5;isolation:isolate}
+#auth-screen .auth-card{position:relative;z-index:20;top:-176px!important;margin-top:0!important}
+@media(max-height:820px) and (min-width:761px){#auth-screen .auth-card{top:-148px!important}}
+@media(max-width:760px){#auth-screen .auth-card{top:-138px!important}}
+@media(max-width:390px){#auth-screen .auth-card{top:-120px!important}}
