@@ -131,7 +131,7 @@ root.addEventListener("change",async e=>{
  if(result.error){notify(result.error.message);return;}notify("Milestone updated.");await render(S.page);
 });
 root.addEventListener("submit",async e=>{
- const form=e.target.closest("[data-form]");if(!form)return;e.preventDefault();const v=Object.fromEntries(new FormData(form).entries()),button=form.querySelector("button[type=submit]");button.disabled=true;
+ const form=e.target.closest("[data-form]");if(!form)return;e.preventDefault();const v=Object.fromEntries(new FormData(form).entries()),button=form.querySelector("button");button.disabled=true;
  try{
   let result;
   if(form.dataset.form==="Add a milestone"){
