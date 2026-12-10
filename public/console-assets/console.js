@@ -448,11 +448,14 @@ async function submitModal(event){
 }
 $("login-form").addEventListener("submit",async(e)=>{
   e.preventDefault();const b=e.currentTarget.querySelector("button[type=submit]");b.disabled=true;setAuthLoading(true,"Signing you in securely");
-  const email=$("login-email").value.trim(),password=$("login-password").value;
-  const result=await supabase.auth.signInWithPassword({email,password});
-  b.disabled=false;if(result.error){setAuthLoading(false);notify(result.error.message);return;}
-  idleTracking=true;writeLastActivity();
-  await loadSession();
+  try{
+    const email=$("login-email").value.trim(),password=$("login-password").value;
+    const result=await supabase.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    idleTracking=true;writeLastActivity();
+    await loadSession();
+  }catch(error){setAuthLoading(false);notify(error?.message||"Unable to sign in. Please try again.");}
+  finally{b.disabled=false;}
 });
 $("mfa-login-form").addEventListener("submit",async(e)=>{
   e.preventDefault();const btn=e.currentTarget.querySelector("button[type=submit]");btn.disabled=true;setAuthLoading(true,"Verifying your identity");
