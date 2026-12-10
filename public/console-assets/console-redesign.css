@@ -409,3 +409,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .vv-calendar-legend .client-follow-up{background:#2ec4b6}
 .vv-calendar-event.client-follow-up{border-color:#0d8d87;background:#e8f7f4}
+
+#vv-console-dock-root *,#modal-overlay *{font-family:"Montserrat",Arial,sans-serif!important}
