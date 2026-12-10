@@ -28,7 +28,7 @@ document.querySelectorAll(".console-theme-toggle").forEach(button=>{
 applyConsoleTheme(document.documentElement.dataset.consoleTheme,false);
 
 const esc=(value)=>String(value??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const state={user:null,membership:null,view:"overview",taskView:"board",projectView:"timeline",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:""};
+const state={user:null,membership:null,view:"overview",taskView:"board",projectView:"timeline",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:"",requestTarget:null,clientTarget:null};
 const nice=(s)=>String(s??"").replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
 const isAdmin=()=>["super_admin","admin"].includes(state.membership?.role);
 const canEdit=()=>["super_admin","admin","project_manager"].includes(state.membership?.role);
@@ -138,6 +138,15 @@ async function loadSession(){
   const assurance=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if(assurance.error){showLogin();notify(assurance.error.message);return;}
   state.mfaAal=assurance.data?.currentLevel??"aal1";
+  const factors=await supabase.auth.mfa.listFactors();
+  if(factors.error){showLogin();notify(factors.error.message);return;}
+  const verifiedFactor=factors.data?.totp?.find(f=>f.status==="verified");
+  if(!verifiedFactor){
+    const enrollment=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"Visual Verse Console"});
+    if(enrollment.error){showLogin();notify("Authenticator setup is required. "+enrollment.error.message);return;}
+    state.mfaPending=enrollment.data.id;state.mfaQr=enrollment.data.totp.qr_code;state.mfaSecret=enrollment.data.totp.secret;
+    showLogin("mfa-setup");openModal("mfa");return;
+  }
   if(assurance.data?.currentLevel==="aal1"&&assurance.data?.nextLevel==="aal2"){
     showLogin("mfa");return;
   }
@@ -159,10 +168,10 @@ async function loadSession(){
 }
 async function refresh(){
   const [clients,projects,tasks,documents]=await Promise.all([
-    supabase.from("clients").select("id,name,email,phone,created_at").order("created_at",{ascending:false}),
-    supabase.from("projects").select("id,name,client_id,status,due_date,created_at").order("created_at",{ascending:false}),
-    supabase.from("tasks").select("id,title,project_id,status,due_date,assigned_to").order("created_at",{ascending:false}),
-    supabase.from("documents").select("id,file_name,storage_path,project_id,created_at,size_bytes").order("created_at",{ascending:false}),
+    supabase.from("clients").select("id,name,email,phone,notes,relationship_status,follow_up_date,follow_up_note,client_source,created_at").order("created_at",{ascending:false}),
+    supabase.from("projects").select("id,name,client_id,status,due_date,planned_start_date,project_type,budget,health_status,created_at").order("created_at",{ascending:false}),
+    supabase.from("tasks").select("id,title,project_id,status,start_date,due_date,priority,estimated_hours,actual_hours,assigned_to,created_at").order("created_at",{ascending:false}),
+    supabase.from("documents").select("id,file_name,storage_path,project_id,client_id,website_request_id,document_category,created_at,size_bytes").order("created_at",{ascending:false}),
   ]);
   for(const [name,result] of [["Clients",clients],["Projects",projects],["Tasks",tasks],["Documents",documents]])if(result.error)notify(name+": "+result.error.message);
   state.clients=clients.data??[];state.projects=projects.data??[];state.tasks=tasks.data??[];state.documents=documents.data??[];
@@ -222,9 +231,14 @@ function renderOverview(){
     '<button class="btn minimal" type="button" data-nav="documents">Project files</button></div></section></div>';
 }
 function renderClients(){
-  return heading("PEOPLE WE CREATE WITH","Clients","Keep every relationship organized and close to the work.",isAdmin()?addButton("Add client","client"):"")+
-    '<div class="table-card"><div class="table-row heading"><span>Client</span><span>Email</span><span>Phone</span><span></span></div>'+
-    (state.clients.length?state.clients.map(c=>'<div class="table-row"><strong>'+esc(c.name)+'</strong><span>'+esc(c.email??"—")+'</span><span>'+esc(c.phone??"—")+'</span><span>'+tag("Active")+'</span></div>').join(""):empty("No clients yet.","Add a client to start planning work together."))+'</div>';
+  const statusLabel={active:"Active",inactive:"Inactive",one_time:"One-time"};
+  const followups=state.clients.filter(c=>c.relationship_status==="active"&&c.follow_up_date).sort((a,b)=>a.follow_up_date.localeCompare(b.follow_up_date));
+  const cards=state.clients.map(c=>{
+    const projects=state.projects.filter(p=>p.client_id===c.id).length;
+    return '<article class="vv-client-card"><div class="vv-client-card-head"><span class="vv-client-avatar">'+esc((c.name||"C").trim().slice(0,1).toUpperCase())+'</span><div class="vv-client-identity"><strong>'+esc(c.name)+'</strong><small>'+esc(c.email||"No email added")+' · '+esc(c.phone||"No phone added")+'</small></div><span class="vv-client-project-count">'+projects+' projects</span></div><div class="vv-client-controls"><label>Relationship status<select data-client-status="'+esc(c.id)+'">'+["active","inactive","one_time"].map(v=>'<option value="'+v+'" '+((c.relationship_status||"active")===v?"selected":"")+'>'+statusLabel[v]+'</option>').join("")+'</select></label><label>Next reach-out<input type="date" data-client-followup="'+esc(c.id)+'" value="'+esc(c.follow_up_date||"")+'"></label></div><div class="vv-client-card-foot"><span>'+esc(c.follow_up_note||"Keep the relationship warm.")+'</span><button type="button" class="vv-text-action" data-client-note="'+esc(c.id)+'">Add note</button></div></article>';
+  }).join("");
+  const reminders=followups.length?followups.map(c=>'<div class="vv-reminder-row"><div class="vv-reminder-date"><strong>'+esc(new Date(c.follow_up_date+"T12:00:00").toLocaleDateString("en-GB",{day:"2-digit"}))+'</strong><small>'+esc(new Date(c.follow_up_date+"T12:00:00").toLocaleDateString("en-GB",{month:"short"}))+'</small></div><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.follow_up_note||"Reach out and check in.")+'</small></div><a href="'+(c.email?'mailto:'+esc(c.email):'tel:'+esc(c.phone||''))+'" class="vv-text-action">Reach out</a></div>').join(""):empty("No reach-outs scheduled","Set a next contact date on an active client to build your follow-up list.");
+  return heading("THE PEOPLE BEHIND THE WORK","Clients","A clear view of who the studio serves, who needs attention and when to reconnect.",isAdmin()?addButton("Add client","client"):"")+'<div class="vv-client-summary"><article><span>Active clients</span><strong>'+state.clients.filter(c=>(c.relationship_status||"active")==="active").length+'</strong></article><article><span>Inactive</span><strong>'+state.clients.filter(c=>c.relationship_status==="inactive").length+'</strong></article><article><span>One-time</span><strong>'+state.clients.filter(c=>c.relationship_status==="one_time").length+'</strong></article><article><span>Follow-ups due</span><strong>'+followups.filter(c=>c.follow_up_date<=new Date().toISOString().slice(0,10)).length+'</strong></article></div><section class="vv-client-followups"><div class="vv-section-title"><div><span class="page-eyebrow">STAY IN TOUCH</span><h3>Reach-out reminders</h3><p>Plan the next conversation, then open an email or call directly.</p></div><span class="vv-reminder-count">'+followups.length+' scheduled</span></div>'+reminders+'</section><div class="vv-section-title vv-client-list-title"><div><span class="page-eyebrow">YOUR CLIENT BOOK</span><h3>Every relationship</h3><p>Update client status or set the next follow-up date from each card.</p></div></div><div class="vv-client-grid">'+(cards||empty("No clients yet","Add your first client to begin building the studio relationship book."))+'</div>';
 }
 function renderRequests(compact=false){
   const pending=state.requests.filter(r=>r.status==="new").length;
@@ -244,7 +258,7 @@ function renderAnalytics(){
   const taskStates=[["To do","todo","#9ba8ad"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Done","done","#398b83"]].map(([label,key,color])=>({label,value:state.tasks.filter(t=>t.status===key).length,color}));
   return '<div class="vv-analytics-grid">'+pieCard("Project portfolio","A live breakdown of every project status.",projectStates)+pieCard("Task health","Where the studio’s work currently stands.",taskStates)+'</div>';
 }
-const projectStages=[["planning","Planning"],["in_progress","In progress"],["in_review","In review"],["delivered","Delivered"],["on_hold","On hold"],["cancelled","Cancelled"]];
+const projectStages=[["planning","To Do"],["in_progress","In Progress"],["in_review","In Review"],["delivered","Delivered"],["on_hold","On Hold"],["cancelled","Cancelled"]];
 const taskStages=[["todo","To do"],["in_progress","In progress"],["in_review","In review"],["done","Done"]];
 function viewTabs(kind,current,items){
   return '<div class="vv-view-tabs" role="group" aria-label="'+kind+' views">'+items.map(([id,label])=>'<button type="button" data-'+kind+'-view="'+id+'" class="'+(current===id?"active":"")+'" aria-pressed="'+(current===id)+'">'+label+'</button>').join("")+'</div>';
@@ -258,7 +272,7 @@ function renderGantt(rows,kind){
   const span=finish-start;
   const ticks=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i*14);return d;});
   const bars=rows.map(row=>{
-    const created=dateValue(row.created_at,start),due=row.due_date?dateValue(row.due_date,created):new Date(created.getTime()+(kind==="project"?14:4)*86400000);
+    const created=dateValue(kind==="project"?row.planned_start_date:row.start_date,row.created_at||start),due=row.due_date?dateValue(row.due_date,created):new Date(created.getTime()+(kind==="project"?14:4)*86400000);
     const left=Math.max(0,Math.min(100,(created-start)/span*100));
     const right=Math.max(left+2,Math.min(100,(due-start)/span*100));
     const related=kind==="project"?state.tasks.filter(t=>t.project_id===row.id):[];
@@ -269,19 +283,18 @@ function renderGantt(rows,kind){
   return '<div class="vv-gantt-wrap"><div class="vv-gantt-axis"><div>WORK ITEM</div><div class="vv-gantt-ticks">'+ticks.map(d=>'<span>'+esc(shortDate(d))+'</span>').join("")+'</div><div>DUE</div></div>'+(rows.length?bars:empty("No scheduled work yet.","Add projects or task deadlines to build your timeline."))+'</div>';
 }
 function renderProjectBoard(){
-  return '<div class="vv-kanban-scroll"><div class="vv-kanban vv-project-kanban">'+projectStages.map(([key,label])=>{
+  return '<div class="vv-board-guide"><span class="vv-guide-number">01</span><div><strong>Move a project through its delivery journey</strong><p>Drag a project card into another stage, or use its status menu. Cards are stacked vertically in six stages, arranged from left to right.</p></div></div><div class="vv-kanban-scroll"><div class="vv-kanban vv-project-kanban">'+projectStages.map(([key,label])=>{
     const rows=state.projects.filter(p=>p.status===key);
-    return '<section class="vv-kanban-column"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(p=>'<article class="vv-kanban-card"><strong>'+esc(p.name)+'</strong><small>'+esc(findClient(p.client_id))+'</small><div class="vv-kanban-card-foot">'+tag(p.status)+'<span>'+(p.due_date?esc(shortDate(dateValue(p.due_date,new Date()))):"No deadline")+'</span></div></article>').join(""):'<div class="vv-kanban-empty">No projects</div>')+'</div></section>';
+    return '<section class="vv-kanban-column vv-project-column" data-drop-project-status="'+key+'"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(p=>'<article class="vv-kanban-card vv-project-card" draggable="'+canEdit()+'" data-drag-project="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><small>'+esc(findClient(p.client_id))+'</small><div class="vv-kanban-card-foot"><span>'+esc(p.project_type||"Creative project")+'</span><span>'+(p.due_date?esc(shortDate(dateValue(p.due_date,new Date()))):"No deadline")+'</span></div>'+(canEdit()?'<label class="vv-task-move-label">Project status<select data-project-status="'+esc(p.id)+'">'+projectStages.map(([v,l])=>'<option value="'+v+'" '+(v===key?"selected":"")+'>'+l+'</option>').join("")+'</select></label><label class="vv-task-move-label">Deadline<input type="date" data-project-due="'+esc(p.id)+'" value="'+esc(p.due_date||"")+'"></label>':"")+'</article>').join(""):'<div class="vv-kanban-empty">Drop a project here</div>')+'</div></section>';
   }).join("")+'</div></div>';
 }
 function renderProjects(){
-  const tabs=viewTabs("project",state.projectView,[["portfolio","Portfolio"],["timeline","Gantt timeline"],["board","Kanban board"]]);
+  const tabs=viewTabs("project",state.projectView,[["portfolio","Project overview"],["timeline","Gantt timeline"],["board","Kanban board"]]);
   let content="";
   if(state.projectView==="board")content=renderProjectBoard();
-  else if(state.projectView==="timeline")content='<section class="panel vv-gantt-panel"><div class="panel-head"><div><h3>Project schedule</h3><p class="panel-subtitle">A rolling 12-week view of project delivery dates.</p></div><span class="vv-chart-total">'+state.projects.length+' PROJECTS</span></div>'+renderGantt(state.projects,"project")+'</section>';
-  else content='<div class="table-card"><div class="table-row heading"><span>Project</span><span>Client</span><span>Status</span><span>Deadline</span></div>'+(state.projects.length?state.projects.map(p=>'<div class="table-row"><strong>'+esc(p.name)+'</strong><span>'+esc(findClient(p.client_id))+'</span><span>'+tag(p.status)+'</span><span>'+esc(p.due_date??"Not set")+'</span></div>').join(""):empty("No projects yet.","Create your first project to track its work."))+'</div>';
-  return heading("THE WORK IN MOTION","Projects","Plan the work, see the delivery path and keep every project moving.",isAdmin()?'<div class="page-actions">'+addButton("New project","project")+addButton("Assign teammate","assign")+"</div>":"")+
-  (isAdmin()?renderRequests(): "")+tabs+content;
+  else if(state.projectView==="timeline")content='<section class="panel vv-gantt-panel"><div class="panel-head"><div><h3>Project schedule</h3><p class="panel-subtitle">A Gantt chart maps each project's planned start and deadline. The bar is the scheduled window; its filled section shows progress from completed tasks.</p></div><span class="vv-chart-total">'+state.projects.length+' PROJECTS</span></div><div class="vv-chart-key"><span><i class="vv-key-plan"></i> Scheduled work</span><span><i class="vv-key-progress"></i> Completed task progress</span><span><i class="vv-key-today"></i> Today</span></div>'+renderGantt(state.projects,"project")+'</section>';
+  else content='<section class="vv-portfolio-intro"><div><span class="page-eyebrow">PROJECT REGISTER</span><h3>All studio projects</h3><p>This is the master list. Use it to scan client, current stage and deadline. Switch to Gantt to understand timing or Kanban to move work between stages.</p></div><div class="vv-portfolio-stats"><strong>'+state.projects.length+'</strong><span>projects in view</span></div></section><div class="vv-project-register">'+(state.projects.length?state.projects.map(p=>'<article class="vv-project-register-row"><div class="vv-project-register-main"><span class="vv-project-monogram">'+esc((p.name||"P").slice(0,1).toUpperCase())+'</span><div><strong>'+esc(p.name)+'</strong><small>'+esc(findClient(p.client_id))+' · '+esc(p.project_type||"Creative project")+'</small></div></div><label>Stage<select data-project-status="'+esc(p.id)+'">'+projectStages.map(([v,l])=>'<option value="'+v+'" '+(v===p.status?"selected":"")+'>'+l+'</option>').join("")+'</select></label><label>Deadline<input type="date" data-project-due="'+esc(p.id)+'" value="'+esc(p.due_date||"")+'"></label></article>').join(""):empty("No projects yet","Create your first project to see it in the register."))+'</div>';
+  return heading("THE WORK IN MOTION","Projects","One clear project workspace: understand the register, timeline and delivery stages.",isAdmin()?'<div class="page-actions">'+addButton("New project","project")+addButton("Assign teammate","assign")+"</div>":"")+tabs+'<div class="vv-view-explainer">'+(state.projectView==="portfolio"?"Project overview · Your master register of every project and its current delivery stage.":state.projectView==="timeline"?"Gantt timeline · See when work is planned to start, how long it runs and when it is due.":"Kanban board · Move project cards from left to right as work progresses.")+'</div>'+content;
 }
 function renderTaskBoard(){
   return '<div class="vv-kanban-scroll"><div class="vv-kanban">'+taskStages.map(([key,label])=>{
@@ -295,13 +308,21 @@ function renderTasks(){
   if(state.taskView==="board")content=renderTaskBoard();
   else if(state.taskView==="timeline")content='<section class="panel vv-gantt-panel"><div class="panel-head"><div><h3>Task delivery timeline</h3><p class="panel-subtitle">Created dates plotted against target deadlines across a rolling 12-week window.</p></div><span class="vv-chart-total">'+state.tasks.length+' TASKS</span></div>'+renderGantt(state.tasks,"task")+'</section>';
   else content='<div class="table-card"><div class="table-row heading"><span>Task</span><span>Project</span><span>Status</span><span></span></div>'+(state.tasks.length?state.tasks.map(t=>'<div class="table-row"><strong>'+esc(t.title)+'</strong><span>'+esc(findProject(t.project_id))+'</span><span>'+tag(t.status)+'</span>'+(canEdit()?'<button type="button" data-task="'+esc(t.id)+'">'+(t.status==="done"?"Reopen":"Mark done")+'</button>':"<span></span>")+'</div>').join(""):empty("No tasks yet.","Break a project down into achievable steps."))+'</div>';
-  return heading("THE NEXT STEPS","Tasks & deadlines","Move work through the studio with a clear view of every next step.",canEdit()?addButton("New task","task"):"")+tabs+content;
+  return heading("THE NEXT STEPS","Tasks & deadlines","Each task is a clear action assigned to a project. Move cards through the stages, or use the timeline to plan delivery.",canEdit()?addButton("New task","task"):"")+(state.taskView==="board"?'<div class="vv-board-guide"><span class="vv-guide-number">02</span><div><strong>How the task board works</strong><p>Each column is a task stage. Cards stack vertically; drag a card left or right to update its status. You can also use the status menu on each card.</p></div></div>':"")+tabs+content;
 }
 function renderDocuments(){
-  return heading("CREATIVE FILES, SECURELY KEPT","Documents","Upload briefs, references and deliverables to protected project folders.",canUpload()?addButton("Upload document","upload"):"")+
-  '<div class="table-card"><div class="table-row heading"><span>File</span><span>Project</span><span>Added</span><span></span></div>'+
-  (state.documents.length?state.documents.map(d=>'<div class="table-row"><strong>'+esc(d.file_name)+'</strong><span>'+esc(findProject(d.project_id))+'</span><span>'+esc(d.created_at?.slice(0,10))+'</span><button type="button" data-download="'+esc(d.id)+'">Open file</button></div>').join(""):empty("No documents yet.","Upload a file to a project to keep your team in sync."))+'</div>'+
-  '<p class="secondary-note">Private storage · Up to 25 MB per file · Access follows project assignments.</p>';
+  const projectDocs=state.documents.filter(d=>d.document_category==="project"||!d.document_category);
+  const clientDocs=state.documents.filter(d=>d.document_category==="sourced_client");
+  const requestDocs=state.documents.filter(d=>d.document_category==="website_request");
+  const rows=(items,context)=>items.length?items.map(d=>'<div class="vv-document-row"><div class="vv-document-icon">FILE</div><div><strong>'+esc(d.file_name)+'</strong><small>'+esc(context(d))+' · '+esc((d.created_at||"").slice(0,10))+'</small></div><button type="button" data-download="'+esc(d.id)+'">Open</button></div>').join(""):empty("Nothing filed here yet","Add documents to keep this client record complete.");
+  const requests=isAdmin()?state.requests:[];
+  return heading("THE STUDIO LIBRARY","Documents","A secure home for project files, sourced-client records and website enquiries.",canUpload()?addButton("Upload project file","upload"):"")+
+    '<section class="vv-document-section"><div class="vv-document-section-head"><div><span class="page-eyebrow">01 / PROJECT FILES</span><h3>Project documents</h3><p>Briefs, references, working files and final handover assets.</p></div><span>'+projectDocs.length+' files</span></div>'+rows(projectDocs,d=>findProject(d.project_id))+'</section>'+
+    '<section class="vv-document-section"><div class="vv-document-section-head"><div><span class="page-eyebrow">02 / SOURCED CLIENTS</span><h3>Client records</h3><p>Contracts, brand references, proposals and onboarding material for clients sourced by the studio.</p></div><span>'+clientDocs.length+' files</span></div>'+(canUpload()?'<div class="vv-document-upload-row"><select id="client-document-target"><option value="">Choose a sourced client</option>'+options(state.clients.filter(c=>c.client_source!=="website_request"),c=>c.name)+'</select><button class="btn secondary" type="button" data-upload-client>Upload client document</button></div>':"")+rows(clientDocs,d=>state.clients.find(c=>c.id===d.client_id)?.name||"Sourced client")+'</section>'+
+    '<section class="vv-document-section"><div class="vv-document-section-head"><div><span class="page-eyebrow">03 / WEBSITE REQUESTS</span><h3>Website enquiry records</h3><p>Keep discovery notes, quotations and source documents alongside incoming website requests.</p></div><span>'+requestDocs.length+' files</span></div>'+
+    (isAdmin()?'<div class="vv-request-document-list">'+(requests.length?requests.map(r=>'<div class="vv-request-document-row"><div><strong>'+esc(r.name)+' · '+esc(r.subject)+'</strong><small>'+esc(r.email)+' · '+esc(r.source==="quote"?"Let’s Talk / Quote":"Contact")+'</small></div><button type="button" class="btn secondary" data-upload-request="'+esc(r.id)+'">Add documents</button></div>').join(""):empty("No website enquiries yet","New website enquiries will appear here."))+'</div>':empty("Admin access required","Website enquiry documents are restricted to administrators."))+
+    rows(requestDocs,d=>requests.find(r=>r.id===d.website_request_id)?.name||"Website request")+'</section>'+
+    '<p class="secondary-note">Private storage · Up to 25 MB per file · Document access follows client, project and administrator permissions.</p>';
 }
 function renderSecurity(){
   return heading("PROTECT YOUR WORKSPACE","Security","Keep your workspace account and client information protected.")+
@@ -316,14 +337,20 @@ function renderSecurity(){
 }
 function renderTeam(){
   if(!isAdmin())return empty("Restricted area","Only administrators can access the team directory.");
-  return heading("THE PEOPLE BEHIND THE WORK","Team & access","Invite trusted collaborators and manage their console permissions.",addButton("Invite teammate","invite"))+
-  '<div class="table-card"><div class="table-row heading"><span>Member</span><span>Role</span><span>Status</span><span></span></div>'+
-  (state.members.length?state.members.map(m=>'<div class="table-row"><strong>'+esc(m.email||m.display_name||m.user_id)+'</strong><span>'+esc(nice(m.role))+'</span><span>'+tag(m.status)+'</span><span>'+(m.role==="super_admin"?"Owner":'<div class="row-actions"><button type="button" data-role="'+esc(m.user_id)+'">Change role</button><button type="button" data-member="'+esc(m.user_id)+'" data-change="'+(m.status==="active"?"suspend":"reactivate")+'">'+(m.status==="active"?"Suspend":"Reactivate")+'</button></div>')+'</span></div>').join(""):empty("Your team","Invite collaborators to build together."))+'</div>'+
-  '<p class="secondary-note">Each person has individual credentials. Suspended accounts lose access to protected project data immediately.</p>';
+  const cards=state.members.map(m=>{
+    const assigned=state.tasks.filter(t=>t.assigned_to===m.user_id&&t.status!=="done");
+    const done=state.tasks.filter(t=>t.assigned_to===m.user_id&&t.status==="done").length;
+    const initials=(m.display_name||m.email||"VV").split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+    return '<article class="vv-team-card"><div class="vv-team-card-top"><span class="vv-team-avatar">'+esc(initials)+'</span><span class="vv-team-presence '+(m.status==="active"?"is-active":"")+'">'+esc(nice(m.status))+'</span></div><h3>'+esc(m.display_name||m.email||"Team member")+'</h3><p>'+esc(m.email||"")+'</p><span class="vv-team-role">'+esc(nice(m.role))+'</span><div class="vv-team-workload"><div><span>Open tasks</span><strong>'+assigned.length+'</strong></div><div><span>Completed</span><strong>'+done+'</strong></div></div><div class="vv-team-card-actions">'+(m.role==="super_admin"?"Workspace owner":'<button type="button" data-role="'+esc(m.user_id)+'">Manage role</button><button type="button" data-member="'+esc(m.user_id)+'" data-change="'+(m.status==="active"?"suspend":"reactivate")+'">'+(m.status==="active"?"Suspend access":"Restore access")+'</button>')+'</div></article>';
+  }).join("");
+  return heading("THE PEOPLE BEHIND THE WORK","Studio team","Meet the people, understand each role and see how the workload is distributed.",addButton("Invite teammate","invite"))+
+    '<div class="vv-team-overview"><div><span>STUDIO ROSTER</span><strong>'+state.members.filter(m=>m.status==="active").length+'</strong><small>active collaborators</small></div><div><span>OPEN WORK</span><strong>'+state.tasks.filter(t=>t.status!=="done").length+'</strong><small>tasks in progress</small></div><div><span>COMPLETED</span><strong>'+state.tasks.filter(t=>t.status==="done").length+'</strong><small>tasks delivered</small></div></div>'+
+    '<div class="vv-team-grid">'+(cards||empty("Your team starts here","Invite trusted collaborators to bring the studio together."))+'</div>'+
+    '<p class="secondary-note">Each person has individual credentials and authenticator protection. Suspended accounts lose access to protected project data immediately.</p>';
 }
 function render(){
   if($("workspace").hidden)return;
-  const titles={overview:"Overview",clients:"Clients",projects:"Projects",tasks:"Tasks & deadlines",documents:"Documents",team:"Team & access",security:"Security"};
+  const titles={overview:"Overview",clients:"Clients",projects:"Projects",tasks:"Tasks & deadlines",documents:"Documents",team:"Team & access",security:"Security",planning:"Planning",relationships:"Relationships",reports:"Reports"};
   $("page-crumb").textContent=(titles[state.view]??"Overview").toUpperCase();
 
   const pages={overview:renderOverview,clients:renderClients,projects:renderProjects,tasks:renderTasks,documents:renderDocuments,team:renderTeam,security:renderSecurity};
@@ -344,16 +371,19 @@ function openModal(kind){
       '<div class="mfa-setup"><img id="mfa-setup-qr" alt="Authenticator QR code"/><code>'+esc(state.mfaSecret||"")+'</code></div>'+
       field("Six-digit verification code","code");
   }else if(kind==="client"){
-    name="Add client";content=field("Client or company name","name")+field("Email address","email","email",false)+field("Phone number","phone","tel",false);
+    name="Add client";content=field("Client or company name","name")+field("Email address","email","email",false)+field("Phone number","phone","tel",false)+selectField("Relationship status","relationship_status",'<option value="active">Active client</option><option value="inactive">Inactive client</option><option value="one_time">One-time client</option>')+field("Next reach-out date","follow_up_date","date",false)+field("Follow-up note","follow_up_note","text",false);
   }else if(kind==="project"){
     if(!state.clients.length){notify("Create a client first.");return;}
-    name="Create project";content=field("Project name","name")+selectField("Client","client_id",options(state.clients,c=>c.name))+field("Due date","due_date","date",false);
+    name="Create project";content=field("Project name","name")+selectField("Client","client_id",options(state.clients,c=>c.name))+field("Project type","project_type","text",false)+selectField("Project status","status",projectStages.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join(""))+field("Planned start","planned_start_date","date",false)+field("Deadline","due_date","date",false);
   }else if(kind==="task"){
     if(!state.projects.length){notify("Create a project first.");return;}
-    name="Create task";content=field("Task title","title")+selectField("Project","project_id",options(state.projects,p=>p.name))+field("Due date","due_date","date",false);
-  }else if(kind==="upload"){
-    if(!state.projects.length){notify("Create a project first.");return;}
-    name="Upload document";content=selectField("Project","project_id",options(state.projects,p=>p.name))+'<label>Choose a file (max 25 MB)</label><div id="vv-upload-mount"><input id="upload-file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx,.txt,.zip" aria-label="Choose a document to upload"/></div><p class="secondary-note">Files are privately stored against the chosen project. Only authorized team members can access them.</p>';
+    name="Create task";content=field("Task title","title")+selectField("Project","project_id",options(state.projects,p=>p.name))+field("Start date","start_date","date",false)+field("Deadline","due_date","date",false)+selectField("Priority","priority",'<option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option>');
+  }else if(kind==="upload"||kind==="upload-client"||kind==="upload-request"){
+    if(kind==="upload"&&!state.projects.length){notify("Create a project first.");return;}
+    if(kind==="upload-client"&&!state.clientTarget){notify("Choose a sourced client first.");return;}
+    if(kind==="upload-request"&&!state.requestTarget){notify("Choose a website request first.");return;}
+    name=kind==="upload"?"Upload project document":kind==="upload-client"?"Upload sourced-client document":"Upload website enquiry documents";
+    content=(kind==="upload"?selectField("Project","project_id",options(state.projects,p=>p.name)):kind==="upload-client"?'<p class="secondary-note">Client: '+esc(state.clients.find(c=>c.id===state.clientTarget)?.name||"Sourced client")+'</p>':'<p class="secondary-note">Website request: '+esc(state.requests.find(r=>r.id===state.requestTarget)?.name||"Website enquiry")+'</p>')+'<label>Choose a file (max 25 MB)</label><div id="vv-upload-mount"><input id="upload-file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx,.txt,.zip" aria-label="Choose a document to upload"/></div><p class="secondary-note">Private studio storage · Only authorized team members can access these files.</p>';
   }else if(kind==="assign"){
     const candidates=state.members.filter(m=>m.role!=="super_admin"&&m.status==="active");
     if(!state.projects.length||!candidates.length){notify("Create a project and invite a teammate first.");return;}
@@ -402,13 +432,12 @@ async function submitModal(event){
       const file=state.uploadFiles?.[0]??$("upload-file")?.files?.[0];
       if(!file||file.size<=0||file.size>26214400)throw new Error("Please choose a document under 25 MB.");
       if(!/\.(pdf|png|jpe?g|webp|docx?|pptx?|txt|zip)$/i.test(file.name))throw new Error("That file type is not supported.");
-      const path=raw.project_id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^A-Za-z0-9._-]/g,"_").slice(-100);
+      const folder=kind==="upload"?(raw.project_id+"/"):kind==="upload-client"?("clients/"+state.clientTarget+"/"):("website-requests/"+state.requestTarget+"/");
+      const path=folder+crypto.randomUUID()+"-"+file.name.replace(/[^A-Za-z0-9._-]/g,"_").slice(-100);
       const upload=await supabase.storage.from("studio-documents").upload(path,file,{upsert:false});
       if(upload.error)throw upload.error;
-      const result=await supabase.from("documents").insert({
-        project_id:raw.project_id,storage_path:path,file_name:file.name,
-        content_type:file.type||"application/octet-stream",size_bytes:file.size,uploaded_by:state.user.id,
-      });
+      const documentPayload={project_id:kind==="upload"?raw.project_id:null,client_id:kind==="upload-client"?state.clientTarget:null,website_request_id:kind==="upload-request"?state.requestTarget:null,document_category:kind==="upload"?"project":kind==="upload-client"?"sourced_client":"website_request",storage_path:path,file_name:file.name,content_type:file.type||"application/octet-stream",size_bytes:file.size,uploaded_by:state.user.id};
+      const result=await supabase.from("documents").insert(documentPayload);
       if(result.error){await supabase.storage.from("studio-documents").remove([path]);throw result.error;}
     }else{
       const map={client:"clients",project:"projects",task:"tasks"};
@@ -546,7 +575,7 @@ document.addEventListener("vv:console-toggle-theme",()=>{
 document.addEventListener("vv:console-navigate",(event)=>{
   if($("workspace").hidden||!state.membership)return;
   const section=event.detail?.section;
-  const allowed=["overview","clients","projects","tasks","documents","team","security"];
+  const allowed=["overview","clients","projects","tasks","documents","team","security","planning","relationships","reports"];
   if(!allowed.includes(section)||(section==="team"&&!isAdmin()))return;
   state.view=section;
   render();
@@ -615,6 +644,12 @@ $("screen-content").addEventListener("drop",async(e)=>{
   const task=e.target.closest("[data-task]");
   if(task){const t=state.tasks.find(x=>x.id===task.dataset.task);if(!t)return;const status=t.status==="done"?"todo":"done";
     const res=await supabase.from("tasks").update({status}).eq("id",t.id);if(res.error)notify(res.error.message);else{notify("Task updated.");await refresh();}return;}
+  const uploadClient=e.target.closest("[data-upload-client]");
+  if(uploadClient){state.clientTarget=$("client-document-target")?.value||null;if(!state.clientTarget){notify("Choose a sourced client first.");return;}openModal("upload-client");return;}
+  const uploadRequest=e.target.closest("[data-upload-request]");
+  if(uploadRequest){state.requestTarget=uploadRequest.dataset.uploadRequest;openModal("upload-request");return;}
+  const clientNote=e.target.closest("[data-client-note]");
+  if(clientNote){const client=state.clients.find(c=>c.id===clientNote.dataset.clientNote);if(!client)return;const note=prompt("Add a follow-up note for "+client.name,client.follow_up_note||"");if(note===null)return;const result=await supabase.from("clients").update({follow_up_note:note}).eq("id",client.id);if(result.error)notify(result.error.message);else await refresh();return;}
   const download=e.target.closest("[data-download]");
   if(download){const d=state.documents.find(x=>x.id===download.dataset.download);if(!d)return;
     const res=await supabase.storage.from("studio-documents").createSignedUrl(d.storage_path,60);
@@ -625,6 +660,22 @@ $("screen-content").addEventListener("drop",async(e)=>{
     const res=await supabase.functions.invoke("studio-team",{body:{action,user_id:member.dataset.member}});
     if(res.error||!res.data?.ok)notify(res.data?.error||res.error?.message||"Update failed");else{notify("Team updated.");await refresh();}}
 });
+
+$("screen-content").addEventListener("change",async(e)=>{
+  const status=e.target.closest("[data-client-status]"),follow=e.target.closest("[data-client-followup]"),pstatus=e.target.closest("[data-project-status]"),pdue=e.target.closest("[data-project-due]");
+  if(status){const result=await supabase.from("clients").update({relationship_status:status.value}).eq("id",status.dataset.clientStatus);if(result.error){notify(result.error.message);return;}notify("Client status updated.");await refresh();return;}
+  if(follow){const result=await supabase.from("clients").update({follow_up_date:follow.value||null}).eq("id",follow.dataset.clientFollowup);if(result.error){notify(result.error.message);return;}notify("Client follow-up reminder saved.");await refresh();return;}
+  if(pstatus){if(!canEdit())return;const result=await supabase.from("projects").update({status:pstatus.value}).eq("id",pstatus.dataset.projectStatus);if(result.error){notify(result.error.message);return;}notify("Project stage updated.");await refresh();return;}
+  if(pdue){if(!canEdit())return;const result=await supabase.from("projects").update({due_date:pdue.value||null}).eq("id",pdue.dataset.projectDue);if(result.error){notify(result.error.message);return;}notify("Project deadline updated.");await refresh();return;}
+});
+$("screen-content").addEventListener("dragstart",(e)=>{const card=e.target.closest("[data-drag-project]");if(!card||!canEdit())return;e.dataTransfer.setData("text/plain",card.dataset.dragProject);e.dataTransfer.effectAllowed="move";card.classList.add("is-dragging");});
+$("screen-content").addEventListener("dragend",(e)=>e.target.closest("[data-drag-project]")?.classList.remove("is-dragging"));
+$("screen-content").addEventListener("dragover",(e)=>{const col=e.target.closest("[data-drop-project-status]");if(col&&canEdit()){e.preventDefault();col.classList.add("is-drop-target");}});
+$("screen-content").addEventListener("dragleave",(e)=>{const col=e.target.closest("[data-drop-project-status]");if(col&&!col.contains(e.relatedTarget))col.classList.remove("is-drop-target");});
+$("screen-content").addEventListener("drop",async(e)=>{const col=e.target.closest("[data-drop-project-status]");if(!col||!canEdit())return;e.preventDefault();col.classList.remove("is-drop-target");const id=e.dataTransfer.getData("text/plain"),project=state.projects.find(p=>p.id===id),next=col.dataset.dropProjectStatus;if(!project||project.status===next||!projectStages.some(([v])=>v===next))return;const result=await supabase.from("projects").update({status:next}).eq("id",id);if(result.error)notify(result.error.message);else{notify("Project moved to "+nice(next)+".");await refresh();}});
+document.addEventListener("click",(e)=>{const show=e.target.closest("[data-password-toggle]");if(show){const input=$(show.dataset.passwordToggle);if(!input)return;input.type=input.type==="password"?"text":"password";show.textContent=input.type==="password"?"Show":"Hide";}});
+document.addEventListener("input",(e)=>{if(e.target.id==="new-password"){const n=e.target.value.length,meter=$("password-strength-fill"),label=$("password-strength-label");if(meter)meter.style.width=Math.min(100,n/16*100)+"%";if(label)label.textContent=n<12?"Use at least 12 characters":n<16?"Good password length":"Strong password length";}});
+
 document.addEventListener("vv:upload-selection",(event)=>{state.uploadFiles=Array.from(event.detail?.files??[]);});
 $("modal-form").addEventListener("submit",submitModal);
 $("modal-close").addEventListener("click",closeModal);
