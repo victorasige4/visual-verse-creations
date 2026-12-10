@@ -18,8 +18,11 @@ const heroSelector = [
 type Tile = {x:number;y:number;a:number;b:number};
 type Point = [number,number];
 
-export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement):()=>void {
-  const dark=hero.matches(".vvx-hero,.vv-contact-signal-hero");
+export type HeroCubesOptions={dark?:boolean;transparent?:boolean};
+
+export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,options:HeroCubesOptions={}):()=>void {
+  const dark=options.dark??hero.matches(".vvx-hero,.vv-contact-signal-hero");
+  const transparent=options.transparent??false;
   hero.classList.add("vv-has-hero-cubes");
   hero.dataset.vvHeroCubes="ready";
   const canvas=ownedCanvas??document.createElement("canvas");
@@ -31,7 +34,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
   const remove=()=>{if(!ownedCanvas)canvas.remove();else delete canvas.dataset.vvPainted;hero.classList.remove("vv-has-hero-cubes");delete hero.dataset.vvHeroCubes;};
   if(!ctx)return remove;
   const base=document.createElement("canvas");
-  const baseCtx=base.getContext("2d",{alpha:false});
+  const baseCtx=base.getContext("2d",{alpha:transparent});
   if(!baseCtx)return remove;
   const color=dark
     ? {top:"#10495d",topLit:"#2ec4b6",left:"#0a3b51",right:"#062f46",edge:"rgba(137,224,211,.34)"}
@@ -87,7 +90,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
     const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));
     base.width=bw;base.height=bh;
     baseCtx!.setTransform(1,0,0,1,0,0);
-    baseCtx!.fillStyle=ground;baseCtx!.fillRect(0,0,bw,bh);
+    if(transparent)baseCtx!.clearRect(0,0,bw,bh);else{baseCtx!.fillStyle=ground;baseCtx!.fillRect(0,0,bw,bh);}
     baseCtx!.setTransform(dpr,0,0,dpr,0,0);
     const half=Math.max(32,Math.min(58,Math.floor(width/21)));
     const halfH=half*.47;
@@ -119,7 +122,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement)
     ctx!.save();
     ctx!.beginPath();ctx!.rect(x,y,w,h);ctx!.clip();
     // An opaque base avoids transparent gaps between lifted cube faces.
-    ctx!.fillStyle=ground;ctx!.fillRect(x,y,w,h);
+    if(transparent)ctx!.clearRect(x,y,w,h);else{ctx!.fillStyle=ground;ctx!.fillRect(x,y,w,h);}
     for(const t of tiles){
       const dx=t.x-pointer.x,dy=t.y-pointer.y;
       if(t.x+t.a<x-margin||t.x-t.a>x+w+margin||t.y+t.b<y-margin||t.y-t.b>y+h+margin)continue;
