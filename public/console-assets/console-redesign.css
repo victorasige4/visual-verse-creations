@@ -601,11 +601,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Login composition v3: half-height cube hero with a floating sign-in card. */
 #auth-screen.auth-layout{position:relative;display:block;min-height:100svh;overflow:hidden;background:#f5fbfa;isolation:isolate}
-#auth-screen .auth-left{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:20px;width:100%;height:54svh;min-height:390px;max-height:590px;padding:clamp(22px,3.2vw,38px) clamp(22px,6vw,88px) clamp(26px,3vw,38px);overflow:hidden;background:radial-gradient(ellipse 80% 100% at 50% -20%,#0c6c7a 0%,transparent 72%),linear-gradient(125deg,#003f5c 0%,#002a40 70%,#063b50 100%);color:#fff}
+#auth-screen .auth-left{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:20px;width:100%;height:50svh;min-height:300px;max-height:none;padding:clamp(22px,3.2vw,38px) clamp(22px,6vw,88px) clamp(26px,3vw,38px);overflow:hidden;background:radial-gradient(ellipse 80% 100% at 50% -20%,#0c6c7a 0%,transparent 72%),linear-gradient(125deg,#003f5c 0%,#002a40 70%,#063b50 100%);color:#fff}
 #auth-screen .auth-left:before,#auth-screen .auth-left:after{display:none}
-#vv-auth-cubes-root{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:.88;pointer-events:none;mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%)}
+#vv-auth-cubes-root{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:1;pointer-events:none}
 #vv-auth-cubes-root .vv-background-cubes-grid{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-#vv-auth-cubes-root .vv-cubes-canvas{display:block;width:100%;height:100%;opacity:.9}
+#vv-auth-cubes-root .vv-cubes-canvas{display:block;width:100%;height:100%;opacity:.5}
 #auth-screen .brand-row,#auth-screen .auth-pitch,#auth-screen .auth-footer{position:relative;z-index:2;width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
 #auth-screen .brand-row{gap:12px}
 #auth-screen .brand-row img{width:44px;height:44px}
@@ -634,7 +634,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root[data-console-theme="dark"] #auth-screen .auth-card:hover{box-shadow:0 38px 100px -44px #000d,0 12px 30px #0005}
 @keyframes vv-auth-card-drop{0%{opacity:0;transform:translateY(-34px) scale(.985)}100%{opacity:1;transform:translateY(-12px) scale(1)}}
 @media(max-width:760px){
- #auth-screen .auth-left{height:51svh;min-height:330px;max-height:440px;padding:20px 20px 30px}
+ #auth-screen .auth-left{height:50svh;min-height:280px;max-height:none;padding:20px 20px 30px}
  #auth-screen .auth-pitch{padding:12px 0 20px}
  #auth-screen .auth-pitch h1{font-size:clamp(36px,8.5vw,51px)}
  #auth-screen .auth-pitch p{max-width:470px;font-size:11px}
