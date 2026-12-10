@@ -1,148 +1,260 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export type BackgroundCubesGridProps = {
   className?: string;
-  /** Controls the spacing of the flat homepage-style cube tiles. */
+  variant?: "isometric" | "perspective";
   cellSize?: number;
   gap?: number;
   topColor?: string;
   leftColor?: string;
   rightColor?: string;
-  /** Strength of the pointer-reactive lift. */
   amplitude?: number;
-  /** Speed of the subtle pointer ripple. */
   speed?: number;
-  idleRipples?: boolean;
+  damping?: number;
+  idleDelay?: number;
   glowColor?: string;
+  glow?: number;
+  gridSize?: number;
+  baseColor?: string;
+  waveColor?: string;
+  backgroundColor?: string;
+  tilt?: number;
 };
 
 /**
- * Visual Verse adaptation of Aceternity's Background Cubes Grid.
- * It uses the same flat 2D isometric canvas treatment as the Visual Verse
- * homepage hero, rather than a tilted Three.js camera.
+ * Aceternity-style Background Cubes Grid.
+ * The default isometric variant uses an orthographic camera: the field stays
+ * flat and evenly scaled, while individual cubes rise and ripple under the
+ * pointer. Perspective is available as an explicit opt-in variant.
  */
 export function BackgroundCubesGrid({
   className,
-  cellSize = 54,
-  gap = 0.12,
-  topColor = "#ffffff",
-  leftColor = "#ebf9f6",
-  rightColor = "#d8f2ef",
-  amplitude = 1,
+  variant = "isometric",
+  cellSize = 150,
+  gap = 0.025,
+  topColor = "#fafaf9",
+  leftColor = "#e7e5e4",
+  rightColor = "#d6d3d1",
+  amplitude = 0.7,
   speed = 7,
-  idleRipples = false,
-  glowColor = "#2ec4b6",
+  damping = 0.08,
+  idleDelay = 1.5,
+  glowColor = "#a8a29e",
+  glow = 0.5,
+  gridSize = 44,
+  baseColor = "#2a2a30",
+  waveColor = "#ff6a2b",
+  backgroundColor = "#0b0b0d",
+  tilt = 0.7,
 }: BackgroundCubesGridProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "vv-home-cubes-canvas";
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.style.position = "absolute";
-    canvas.style.inset = "0";
-    canvas.style.display = "block";
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.opacity = "0.5";
-    canvas.style.pointerEvents = "none";
-    canvas.style.userSelect = "none";
-    host.appendChild(canvas);
+    const scene = new THREE.Scene();
+    const isometricCamera = variant === "isometric";
+    const camera: THREE.OrthographicCamera | THREE.PerspectiveCamera =
+      isometricCamera
+        ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 160)
+        : new THREE.PerspectiveCamera(38, 1, 0.1, 160);
 
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) {
-      canvas.remove();
-      return;
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.className = "vv-aceternity-cubes-canvas";
+    renderer.domElement.setAttribute("aria-hidden", "true");
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.pointerEvents = "none";
+    host.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 1.75);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(-6, 14, 9);
+    scene.add(ambient, keyLight);
+
+    const lightColor = isometricCamera ? glowColor : waveColor;
+    const glowLight = new THREE.PointLight(
+      new THREE.Color(lightColor),
+      Math.max(0, glow) * 2.2,
+      25,
+    );
+    glowLight.position.set(0, 5, 0);
+    scene.add(glowLight);
+
+    if (!isometricCamera) {
+      scene.background = new THREE.Color(backgroundColor);
+      scene.fog = new THREE.Fog(backgroundColor, 18, 58);
     }
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const coarse = window.matchMedia("(pointer: coarse)");
-    let width = 1;
-    let height = 1;
-    let dpr = 1;
-    let tiles: Array<{ x: number; y: number; a: number; b: number }> = [];
+    const sideLeft = new THREE.MeshStandardMaterial({
+      color: isometricCamera ? leftColor : baseColor,
+      roughness: 0.55,
+      metalness: 0.04,
+    });
+    const sideRight = new THREE.MeshStandardMaterial({
+      color: isometricCamera ? rightColor : baseColor,
+      roughness: 0.58,
+      metalness: 0.04,
+    });
+    const top = new THREE.MeshStandardMaterial({
+      color: isometricCamera ? topColor : baseColor,
+      roughness: 0.42,
+      metalness: 0.05,
+      emissive: new THREE.Color(isometricCamera ? glowColor : waveColor),
+      emissiveIntensity: Math.max(0, glow) * 0.12,
+    });
+    const underside = new THREE.MeshStandardMaterial({
+      color: isometricCamera ? rightColor : baseColor,
+      roughness: 0.65,
+    });
+    const materials: THREE.Material[] = [
+      sideRight, sideLeft, top, underside, sideRight, sideLeft,
+    ];
+
+    const dummy = new THREE.Object3D();
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2(2, 2);
+    const hit = new THREE.Vector3();
+    const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const pointerWorld = new THREE.Vector2();
+    let pointerInside = false;
+    let pointerEnergy = 0;
+    let lastPointerAt = performance.now();
+    const startedAt = performance.now();
+    let lastFrameAt = 0;
     let frame = 0;
     let running = false;
     let visible = false;
-    let lastDraw = 0;
-    const pointer = { x: 0, y: 0, active: false, energy: 0 };
-    const color = {
-      top: topColor,
-      topLit: glowColor,
-      left: leftColor,
-      right: rightColor,
-      edge: "rgba(0,63,92,.16)",
-    };
+    let width = 1;
+    let height = 1;
+    let viewWidth = 1;
+    let viewHeight = 1;
+    let columns = 0;
+    let rows = 0;
+    let spacing = 1 + Math.max(0, gap);
+    let cubeGeometry: THREE.BoxGeometry | null = null;
+    let cubes: THREE.InstancedMesh | null = null;
 
-    const mix = (hexA: string, hexB: string, amount: number) => {
-      const t = Math.max(0, Math.min(1, amount));
-      const a = Number.parseInt(hexA.slice(1), 16);
-      const b = Number.parseInt(hexB.slice(1), 16);
-      const channel = (shift: number) =>
-        Math.round(((a >> shift) & 255) * (1 - t) + ((b >> shift) & 255) * t);
-      return `rgb(${channel(16)}, ${channel(8)}, ${channel(0)})`;
-    };
-
-    const poly = (points: number[][], fill: string) => {
-      ctx.beginPath();
-      ctx.moveTo(points[0][0], points[0][1]);
-      for (let index = 1; index < points.length; index += 1) {
-        ctx.lineTo(points[index][0], points[index][1]);
+    const buildGrid = () => {
+      if (cubes) {
+        scene.remove(cubes);
+        cubes.dispose();
+        cubes = null;
       }
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
+      cubeGeometry?.dispose();
+
+      if (isometricCamera) {
+        columns = Math.max(7, Math.ceil(width / Math.max(48, cellSize)) + 8);
+        viewWidth = columns * spacing;
+        viewHeight = viewWidth * (height / width);
+        rows = Math.max(
+          8,
+          Math.ceil(viewHeight / (Math.SQRT1_2 * spacing)) + 8,
+        );
+        const ortho = camera as THREE.OrthographicCamera;
+        ortho.left = -viewWidth / 2;
+        ortho.right = viewWidth / 2;
+        ortho.top = viewHeight / 2;
+        ortho.bottom = -viewHeight / 2;
+        ortho.near = 0.1;
+        ortho.far = 160;
+        ortho.position.set(0, 28, 28);
+        ortho.lookAt(0, 0, 0);
+        ortho.updateProjectionMatrix();
+      } else {
+        columns = Math.max(8, Math.min(64, Math.round(gridSize)));
+        rows = columns;
+        viewWidth = columns * spacing;
+        viewHeight = viewWidth / Math.max(0.1, width / height);
+        const perspective = camera as THREE.PerspectiveCamera;
+        perspective.aspect = width / height;
+        perspective.position.set(
+          0,
+          Math.max(8, 28 * Math.sin(Math.min(1.2, Math.max(0.1, tilt)))),
+          Math.max(12, 28 * Math.cos(Math.min(1.2, Math.max(0.1, tilt)))),
+        );
+        perspective.lookAt(0, 0, 0);
+        perspective.updateProjectionMatrix();
+      }
+
+      cubeGeometry = new THREE.BoxGeometry(0.94, 0.94, 0.94);
+      cubes = new THREE.InstancedMesh(
+        cubeGeometry,
+        materials,
+        columns * rows,
+      );
+      cubes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      cubes.frustumCulled = false;
+      scene.add(cubes);
+    };
+
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      renderer.setSize(width, height, false);
+      buildGrid();
+      draw(performance.now());
     };
 
     const draw = (now: number) => {
-      ctx.clearRect(0, 0, width, height);
-      const seconds = now / 1000;
-      pointer.energy += (Number(pointer.active) - pointer.energy) * 0.085;
+      if (!cubes) return;
+      const elapsed = (now - startedAt) / 1000;
+      const idleSeconds = (now - lastPointerAt) / 1000;
+      const hasPointerWave = pointerEnergy > 0.008;
+      const idleWaveActive = !hasPointerWave && idleSeconds >= idleDelay;
+      const idleStrength = idleRipples && idleWaveActive ? 0.24 : 0;
+      const centerX = hasPointerWave
+        ? pointerWorld.x
+        : Math.sin(elapsed * 0.34) * Math.max(1, viewWidth * 0.22);
+      const centerZ = hasPointerWave
+        ? pointerWorld.y
+        : Math.cos(elapsed * 0.29) * Math.max(1, rows * spacing * 0.12);
+      const strength = hasPointerWave ? pointerEnergy : idleStrength;
 
-      for (const tile of tiles) {
-        const distance = Math.hypot(tile.x - pointer.x, tile.y - pointer.y);
-        const interactive =
-          pointer.energy *
-          Math.exp(-distance / 230) *
-          (0.45 + 0.55 * Math.cos(distance * 0.026 - seconds * speed));
-        const idle = idleRipples && !pointer.active
-          ? Math.max(0, Math.sin(seconds * 0.35 - distance * 0.008)) * 0.025
-          : 0;
-        const wave = Math.min(1, Math.max(0, interactive + idle));
-        const lift = wave * 23 * amplitude;
-        const depth = 3 + wave * 13;
-        const x = tile.x;
-        const y = tile.y - lift;
-        const a = tile.a;
-        const b = tile.b;
-        const left = [x - a, y];
-        const top = [x, y - b];
-        const right = [x + a, y];
-        const bottom = [x, y + b];
+      glowLight.position.set(centerX, 4.8, centerZ);
+      let index = 0;
 
-        poly(
-          [left, bottom, [bottom[0], bottom[1] + depth], [left[0], left[1] + depth]],
-          mix(color.left, color.topLit, wave * 0.4),
-        );
-        poly(
-          [bottom, right, [right[0], right[1] + depth], [bottom[0], bottom[1] + depth]],
-          mix(color.right, color.topLit, wave * 0.33),
-        );
-        poly([left, top, right, bottom], mix(color.top, color.topLit, wave * 0.95));
-        ctx.beginPath();
-        ctx.moveTo(left[0], left[1]);
-        ctx.lineTo(top[0], top[1]);
-        ctx.lineTo(right[0], right[1]);
-        ctx.strokeStyle = color.edge;
-        ctx.lineWidth = 0.55;
-        ctx.stroke();
+      for (let z = 0; z < rows; z += 1) {
+        for (let x = 0; x < columns; x += 1) {
+          const px = (x - (columns - 1) / 2) * spacing;
+          const pz = (z - (rows - 1) / 2) * spacing;
+          const dx = px - centerX;
+          const dz = pz - centerZ;
+          const distance = Math.hypot(dx, dz);
+          const wave = strength > 0
+            ? Math.sin(distance * 2.55 - elapsed * speed) *
+              Math.exp(-distance * 0.235) *
+              amplitude *
+              strength
+            : 0;
+          const cubeHeight = Math.max(0.2, 0.76 + wave * 0.48);
+          dummy.position.set(px, cubeHeight / 2 + Math.max(0, wave) * 0.12, pz);
+          dummy.scale.set(0.94, cubeHeight, 0.94);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          cubes.setMatrixAt(index, dummy.matrix);
+          index += 1;
+        }
       }
+
+      cubes.instanceMatrix.needsUpdate = true;
+      renderer.render(scene, camera);
     };
 
     const stop = () => {
@@ -151,130 +263,113 @@ export function BackgroundCubesGrid({
       frame = 0;
     };
 
-    const tick = (now: number) => {
-      if (!running) return;
-      frame = window.requestAnimationFrame(tick);
-      if (now - lastDraw < (coarse.matches ? 50 : 40)) return;
-      lastDraw = now;
-      draw(now);
-      if (!pointer.active && pointer.energy < 0.005) {
-        pointer.energy = 0;
-        draw(0);
-        stop();
+    const animate = (now: number) => {
+      frame = 0;
+      if (!running || !visible || document.hidden) return;
+
+      const delta = lastFrameAt
+        ? Math.min(0.08, Math.max(0, (now - lastFrameAt) / 1000))
+        : 1 / 30;
+      lastFrameAt = now;
+
+      if (!pointerInside && pointerEnergy > 0) {
+        // Aceternity's damping value is the energy retained per second.
+        pointerEnergy *= Math.pow(Math.max(0.001, damping), delta);
       }
+
+      if (now - (animate as unknown as { lastDraw?: number }).lastDraw! < 30) {
+        frame = window.requestAnimationFrame(animate);
+        return;
+      }
+      (animate as unknown as { lastDraw?: number }).lastDraw = now;
+      draw(now);
+      frame = window.requestAnimationFrame(animate);
     };
 
     const start = () => {
-      if (
-        running ||
-        reduced.matches ||
-        !visible ||
-        document.hidden ||
-        (!pointer.active && pointer.energy < 0.005)
-      ) return;
+      if (running || reduceMotion || !visible || document.hidden) return;
       running = true;
-      frame = window.requestAnimationFrame(tick);
+      lastFrameAt = 0;
+      frame = window.requestAnimationFrame(animate);
     };
 
     const handlePointer = (event: PointerEvent) => {
-      if (event.pointerType === "touch" && event.type === "pointermove") return;
       const rect = host.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
-      pointer.active =
-        pointer.x >= 0 &&
-        pointer.x <= rect.width &&
-        pointer.y >= 0 &&
-        pointer.y <= rect.height;
-      start();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+
+      pointerInside = inside;
+      if (!inside) {
+        start();
+        return;
+      }
+
+      ndc.set(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(ndc, camera);
+      if (raycaster.ray.intersectPlane(floor, hit)) {
+        pointerWorld.set(hit.x, hit.z);
+        pointerEnergy = 1;
+        lastPointerAt = performance.now();
+        start();
+      }
     };
 
     const handlePointerEnd = () => {
-      pointer.active = false;
-      start();
+      pointerInside = false;
     };
 
-    const resize = () => {
-      const rect = host.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(
-        window.devicePixelRatio || 1,
-        coarse.matches ? 1 : 1.4,
-        Math.sqrt((coarse.matches ? 850000 : 3200000) / (width * height)),
-      );
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const handleVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
 
-      // At the default density this matches the landing-page hero's tile scale.
-      const half = Math.max(32, Math.min(58, Math.floor(width / (cellSize / 2.57))));
-      const halfHeight = half * 0.47;
-      const rowGap = halfHeight * (1 + (gap - 0.12) * 0.15);
-      const columnGap = half * 2;
-      tiles = [];
-      for (let row = -2; row < Math.ceil(height / rowGap) + 3; row += 1) {
-        const y = row * rowGap;
-        for (let column = -2; column < Math.ceil(width / columnGap) + 3; column += 1) {
-          tiles.push({
-            x: column * columnGap + (row % 2 ? half : 0),
-            y,
-            a: half,
-            b: halfHeight,
-          });
-        }
+    const handleMotionChange = () => {
+      if (reduceMotion) {
+        stop();
+        draw(performance.now());
+      } else {
+        start();
       }
-      draw(0);
     };
 
-    const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(resize) : null;
+    const resizeObserver = "ResizeObserver" in window
+      ? new ResizeObserver(resize)
+      : null;
     if (resizeObserver) resizeObserver.observe(host);
     else window.addEventListener("resize", resize, { passive: true });
 
     const intersectionObserver = "IntersectionObserver" in window
       ? new IntersectionObserver((entries) => {
           visible = Boolean(entries[0]?.isIntersecting);
-          if (visible) start();
-          else stop();
+          if (visible) {
+            draw(performance.now());
+            start();
+          } else {
+            stop();
+          }
         }, { threshold: 0.01 })
       : null;
-    if (intersectionObserver) intersectionObserver.observe(host);
-    else visible = true;
-
-    const handleVisibility = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-    const handleMotionChange = () => {
-      if (reduced.matches) {
-        stop();
-        pointer.active = false;
-        pointer.energy = 0;
-        draw(0);
-      } else {
-        start();
-      }
-    };
-    const handleBlur = () => {
-      pointer.active = false;
-      pointer.energy = 0;
-      stop();
-      draw(0);
-    };
+    if (intersectionObserver) {
+      intersectionObserver.observe(host);
+    } else {
+      visible = true;
+    }
 
     window.addEventListener("pointermove", handlePointer, { passive: true });
     window.addEventListener("pointerdown", handlePointer, { passive: true });
     window.addEventListener("pointerup", handlePointerEnd, { passive: true });
     window.addEventListener("pointercancel", handlePointerEnd, { passive: true });
-    window.addEventListener("pointerleave", handlePointerEnd, { passive: true });
-    window.addEventListener("blur", handleBlur);
+    window.addEventListener("blur", handlePointerEnd);
     document.addEventListener("visibilitychange", handleVisibility);
-    if (typeof reduced.addEventListener === "function") {
-      reduced.addEventListener("change", handleMotionChange);
-    }
 
     resize();
-    if (reduced.matches) draw(0);
+    if (reduceMotion) draw(performance.now());
     else start();
 
     return () => {
@@ -286,15 +381,18 @@ export function BackgroundCubesGrid({
       window.removeEventListener("pointerdown", handlePointer);
       window.removeEventListener("pointerup", handlePointerEnd);
       window.removeEventListener("pointercancel", handlePointerEnd);
-      window.removeEventListener("pointerleave", handlePointerEnd);
-      window.removeEventListener("blur", handleBlur);
+      window.removeEventListener("blur", handlePointerEnd);
       document.removeEventListener("visibilitychange", handleVisibility);
-      if (typeof reduced.removeEventListener === "function") {
-        reduced.removeEventListener("change", handleMotionChange);
-      }
-      canvas.remove();
+      cubeGeometry?.dispose();
+      materials.forEach((material) => material.dispose());
+      renderer.dispose();
+      renderer.domElement.remove();
     };
-  }, [amplitude, cellSize, gap, glowColor, idleRipples, leftColor, rightColor, speed, topColor]);
+  }, [
+    amplitude, backgroundColor, baseColor, cellSize, damping, gap, glow,
+    glowColor, gridSize, idleDelay, idleRipples, leftColor, reduceMotion,
+    rightColor, speed, tilt, topColor, variant, waveColor,
+  ]);
 
   return (
     <div
