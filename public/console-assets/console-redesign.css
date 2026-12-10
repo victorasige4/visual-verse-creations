@@ -495,3 +495,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root[data-console-theme="dark"] .vv-finance-month-table-row{border-color:#2c4954;color:#b9d4d4}
 :root[data-console-theme="dark"] .vv-finance-month-table-row strong:last-child{color:#70d5c8}
 @media(max-width:600px){.vv-finance-monthly{padding:15px}.vv-finance-monthly .vv-finance-ledger-head{align-items:stretch;flex-direction:column}.vv-finance-monthly-total{width:100%}.vv-finance-month-chart{height:155px;gap:4px}.vv-finance-month-bar strong{font-size:7px}.vv-finance-month-bar small{font-size:8px}}
+
+
+/* Reports: replace the native blue billable checkbox with a clean brand toggle. */
+.vv-report-billable{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:9px 12px;border:1px solid var(--vv-line,#dce8e7);border-radius:999px;background:var(--vv-surface-soft,#f5f9f8);color:var(--vv-text,#24434b);font-size:12px;font-weight:650;cursor:pointer}
+.vv-report-billable input[type="checkbox"]{-webkit-appearance:none;appearance:none;position:relative;flex:0 0 34px;width:34px;height:19px;margin:0;border:0;border-radius:999px;background:#c5d1d2;cursor:pointer;transition:background .18s ease;outline-offset:3px}
+.vv-report-billable input[type="checkbox"]::before{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #173b432e;transition:transform .18s ease}
+.vv-report-billable input[type="checkbox"]:checked{background:#159c99}
+.vv-report-billable input[type="checkbox"]:checked::before{transform:translateX(15px)}
+.vv-report-billable input[type="checkbox"]:focus-visible{outline:2px solid #159c99}
+:root[data-console-theme="dark"] .vv-report-billable{background:#1b3440;border-color:#36515b;color:#e5f1ef}
+:root[data-console-theme="dark"] .vv-report-billable input[type="checkbox"]{background:#52666d}
+:root[data-console-theme="dark"] .vv-report-billable input[type="checkbox"]:checked{background:#159c99}
