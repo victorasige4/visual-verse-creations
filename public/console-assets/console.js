@@ -335,7 +335,7 @@ function renderTeam(){
 }
 function render(){
   if($("workspace").hidden)return;
-  const titles={overview:"Overview",clients:"Clients",projects:"Projects",tasks:"Tasks & deadlines",documents:"Documents",team:"Team & access",security:"Security",planning:"Planning",relationships:"Relationships",reports:"Reports"};
+  const titles={overview:"Overview",clients:"Clients",projects:"Projects",tasks:"Tasks & deadlines",documents:"Documents",team:"Team & access",security:"Security",planning:"Planning",relationships:"Relationships",reports:"Reports",finance:"Finance"};
   $("page-crumb").textContent=(titles[state.view]??"Overview").toUpperCase();
 
   const pages={overview:renderOverview,clients:renderClients,projects:renderProjects,tasks:renderTasks,documents:renderDocuments,team:renderTeam,security:renderSecurity};
@@ -560,15 +560,21 @@ document.addEventListener("vv:console-toggle-theme",()=>{
 document.addEventListener("vv:console-navigate",(event)=>{
   if($("workspace").hidden||!state.membership)return;
   const section=event.detail?.section;
-  const allowed=["overview","clients","projects","tasks","documents","team","security","planning","relationships","reports"];
-  if(!allowed.includes(section)||(section==="team"&&!isAdmin()))return;
+  const allowed=["overview","clients","projects","tasks","documents","team","security","planning","relationships","reports","finance"];
+  if(!allowed.includes(section)||(["team","finance"].includes(section)&&!isAdmin()))return;
   state.view=section;
+  if(["planning","relationships","reports","finance"].includes(section)){
+    $("page-crumb").textContent=section.toUpperCase();
+    const dock=$("vv-console-dock-root");if(dock)dock.dataset.view=section;
+    document.dispatchEvent(new CustomEvent("vv:console-dock-state",{detail:{view:section,admin:isAdmin(),theme:document.documentElement.dataset.consoleTheme==="dark"?"dark":"light"}}));
+    return;
+  }
   render();
-  window.scrollTo({top:0,behavior:"instant"});
+  window.scrollTo({top:0,behavior:"auto"});
 });
 $("screen-content").addEventListener("click",async(e)=>{
   const jump=e.target.closest("[data-nav]");
-  if(jump){const page=jump.dataset.nav;if(["planning","relationships","reports"].includes(page)){document.dispatchEvent(new CustomEvent("vv:console-navigate",{detail:{section:page}}));return;}if(["overview","clients","projects","tasks","documents","security","team"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"instant"});}return;}
+  if(jump){const page=jump.dataset.nav;if(["planning","relationships","reports","finance"].includes(page)){document.dispatchEvent(new CustomEvent("vv:console-navigate",{detail:{section:page}}));return;}if(["overview","clients","projects","tasks","documents","security","team"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"auto"});}return;}
   if(e.target.closest("[data-refresh-requests]")&&isAdmin()){await refresh();return;}
   const request=e.target.closest("[data-request-id]");
   if(request&&isAdmin()){
