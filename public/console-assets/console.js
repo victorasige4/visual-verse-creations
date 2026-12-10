@@ -107,7 +107,7 @@ function showLogin(mode="email"){
     complete:"Your password is saved. You can now sign in securely to your console.",
     mfa:"Enter the six-digit code from your authenticator app.",mfa-setup:"Set up your authenticator before entering the private workspace."
   };
-  const steps={email:"STEP 01 / YOUR EMAIL",sent:"CHECK YOUR INBOX",login:"EXISTING TEAM MEMBER",password:"STEP 02 / CREATE PASSWORD",complete:"STEP 03 / SIGN IN",mfa:"VERIFY YOUR IDENTITY"};
+  const steps={email:"STEP 01 / YOUR EMAIL",sent:"CHECK YOUR INBOX",login:"EXISTING TEAM MEMBER",password:"STEP 02 / CREATE PASSWORD",complete:"STEP 03 / SIGN IN",mfa:"VERIFY YOUR IDENTITY",mfa-setup:"STEP 04 / AUTHENTICATOR REQUIRED"};
   $("auth-heading").textContent=headings[mode]??headings.email;
   $("auth-description").textContent=descriptions[mode]??descriptions.email;
   $("auth-step").textContent=steps[mode]??steps.email;
