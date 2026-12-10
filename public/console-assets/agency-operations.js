@@ -138,7 +138,7 @@ function renderFinance(){
  const typeChart=pie("Payment categories","Deposits, instalments and final payments.",typeRows);
  const statusLabel={received:"Received",pending:"Pending",failed:"Failed"};
  const ledger=filtered.map(t=>{
-  const client=S.clients.find(c=>c.id===t.client_id)?.name||"—",project=S.projects.find(p=>p.id===t.project_id)?.name||"—";
+  const projectRow=S.projects.find(p=>p.id===t.project_id),client=S.clients.find(c=>c.id===t.client_id)?.name||S.clients.find(c=>c.id===projectRow?.client_id)?.name||"—",project=projectRow?.name||"—";
   const method=financeMethods.find(x=>x[0]===t.payment_method)?.[1]||nice(t.payment_method),kind=financeTypes.find(x=>x[0]===t.payment_type)?.[1]||nice(t.payment_type);
   const signed=t.transaction_type==="refund"?"−":"";
   return '<article class="vv-finance-row"><div class="vv-finance-row-main"><div><strong>'+esc(client)+'</strong><small>'+esc(project)+' · '+esc(t.transaction_date)+'</small></div><div class="vv-finance-amount '+(t.transaction_type==="refund"?"is-refund":"")+'">'+signed+esc(financeMoney(Number(t.amount),t.currency||"KES"))+'</div></div><div class="vv-finance-row-meta"><span>'+esc(kind)+'</span><span>'+esc(method)+'</span><span class="vv-finance-status '+esc(t.status)+'">'+statusLabel[t.status]+'</span>'+(t.reference?'<span>Ref: '+esc(t.reference)+'</span>':"")+'</div>'+(t.notes?'<p>'+esc(t.notes)+'</p>':"")+'<div class="vv-finance-row-actions"><button type="button" class="vv-text-action" data-finance-edit="'+esc(t.id)+'">Edit</button><button type="button" class="vv-text-action danger" data-finance-delete="'+esc(t.id)+'">Delete</button></div></article>';
@@ -183,7 +183,8 @@ root.addEventListener("submit",async e=>{
   let result;
   if(form.dataset.form==="Record a transaction"){
    if(!admin())throw Error("Administrator access required.");
-   const payload={client_id:v.client_id||null,project_id:v.project_id||null,amount:Number(v.amount),currency:String(v.currency||"KES").toUpperCase(),transaction_type:v.transaction_type,payment_type:v.payment_type,payment_method:v.payment_method,status:v.status,transaction_date:v.transaction_date,reference:v.reference||null,notes:v.notes||null,updated_at:new Date().toISOString()};
+   const linkedProject=S.projects.find(p=>p.id===v.project_id);if(linkedProject&&v.client_id&&linkedProject.client_id!==v.client_id)throw Error("The selected client does not match the selected project.");
+   const payload={client_id:v.client_id||linkedProject?.client_id||null,project_id:v.project_id||null,amount:Number(v.amount),currency:String(v.currency||"KES").toUpperCase(),transaction_type:v.transaction_type,payment_type:v.payment_type,payment_method:v.payment_method,status:v.status,transaction_date:v.transaction_date,reference:v.reference||null,notes:v.notes||null,updated_at:new Date().toISOString()};
    if(!Number.isFinite(payload.amount)||payload.amount<=0)throw Error("Enter an amount greater than zero.");
    result=form.dataset.transactionId?await db.from("finance_transactions").update(payload).eq("id",form.dataset.transactionId):await db.from("finance_transactions").insert({...payload,created_by:S.user.id});
   }else if(form.dataset.form==="Add a milestone"){
