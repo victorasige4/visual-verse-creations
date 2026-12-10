@@ -31,8 +31,8 @@ export default function BackgroundCubesGridDemo({
     >
       <BackgroundCubesGrid
         variant="isometric"
-        cellSize={108}
-        gap={0.035}
+        cellSize={150}
+        gap={0.025}
         topColor="#b8eee4"
         leftColor="#2ec4b6"
         rightColor="#087b80"
@@ -41,7 +41,7 @@ export default function BackgroundCubesGridDemo({
         damping={0.08}
         idleDelay={1.5}
         glowColor="#8cf5df"
-        glow={0.58}
+        glow={0.5}
         idleRipples
       />
     </div>
