@@ -137,6 +137,7 @@ export function BackgroundCubesGrid({
     let lastPointerAt = performance.now();
     const startedAt = performance.now();
     let lastFrameAt = 0;
+    let lastDrawAt = 0;
     let frame = 0;
     let running = false;
     let visible = false;
@@ -277,11 +278,11 @@ export function BackgroundCubesGrid({
         pointerEnergy *= Math.pow(Math.max(0.001, damping), delta);
       }
 
-      if (now - (animate as unknown as { lastDraw?: number }).lastDraw! < 30) {
+      if (now - lastDrawAt < 30) {
         frame = window.requestAnimationFrame(animate);
         return;
       }
-      (animate as unknown as { lastDraw?: number }).lastDraw = now;
+      lastDrawAt = now;
       draw(now);
       frame = window.requestAnimationFrame(animate);
     };
@@ -327,15 +328,6 @@ export function BackgroundCubesGrid({
     const handleVisibility = () => {
       if (document.hidden) stop();
       else start();
-    };
-
-    const handleMotionChange = () => {
-      if (reduceMotion) {
-        stop();
-        draw(performance.now());
-      } else {
-        start();
-      }
     };
 
     const resizeObserver = "ResizeObserver" in window
