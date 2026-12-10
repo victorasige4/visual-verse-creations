@@ -74,7 +74,7 @@ function renderPlanning(){
  return heading("PLAN THE WORK, NOT JUST THE DEADLINE","Planning","Move through the calendar month by month, then track the milestones that keep projects on course.")+stats+renderCalendar()+renderMilestones()+'<div class="vv-agency-grid">'+(form?panel("Create a checkpoint",form):"")+(schedule?panel("Project scheduling",schedule):"")+'</div>';
 }
 function renderRelationships(){
- const today=new Date().toISOString().slice(0,10);
+ const today=localIso(new Date());
  const due=S.clients.filter(c=>c.relationship_status==="active"&&c.follow_up_date).sort((a,b)=>a.follow_up_date.localeCompare(b.follow_up_date));
  const overdue=due.filter(c=>c.follow_up_date<=today);
  const recent=S.touches.slice(0,30);
@@ -91,7 +91,7 @@ function pie(title,sub,rows){
  return '<section class="vv-report-chart"><div class="vv-report-chart-head"><div><h3>'+title+'</h3><p>'+sub+'</p></div><span>'+total+'</span></div><div class="vv-report-chart-body"><div class="vv-report-pie" style="--report-stops:'+(total?stops.join(","):"#e8e4df 0% 100%")+'"><div><strong>'+total+'</strong><small>TOTAL</small></div></div><div class="vv-report-legend">'+rows.map(x=>'<div><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'</strong></div>').join("")+'</div></div></section>';
 }
 function renderReports(){
- const today=new Date().toISOString().slice(0,10),open=S.tasks.filter(t=>t.status!=="done"),done=S.tasks.length-open.length,over=open.filter(t=>t.due_date&&t.due_date<today).length;
+ const today=localIso(new Date()),open=S.tasks.filter(t=>t.status!=="done"),done=S.tasks.length-open.length,over=open.filter(t=>t.due_date&&t.due_date<today).length;
  const hours=S.times.reduce((n,x)=>n+Number(x.hours),0),billable=S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0),budget=S.projects.reduce((n,x)=>n+Number(x.budget||0),0);
  const pct=S.tasks.length?Math.round(done/S.tasks.length*100):0;
  const kpis=[["Task completion",pct+"%"],["Open tasks",open.length],["Overdue tasks",over],["Tracked hours",hours.toFixed(1)],["Billable hours",billable.toFixed(1)],["Planned budget",budget.toLocaleString()]];
@@ -122,7 +122,7 @@ root.addEventListener("click",async e=>{
  const shift=e.target.closest("[data-month-shift]");if(shift){calendarMonth.setMonth(calendarMonth.getMonth()+Number(shift.dataset.monthShift));root.innerHTML=renderPlanning();return;}
  if(e.target.closest("[data-month-today]")){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);root.innerHTML=renderPlanning();return;}
  if(e.target.closest("[data-export-report]")){
-  const rows=[["Metric","Value"],["Projects",S.projects.length],["Tasks",S.tasks.length],["Tasks completed",S.tasks.filter(t=>t.status==="done").length],["Overdue tasks",S.tasks.filter(t=>t.status!=="done"&&t.due_date&&t.due_date<new Date().toISOString().slice(0,10)).length],["Clients",S.clients.length],["Hours logged",S.times.reduce((n,x)=>n+Number(x.hours),0)],["Billable hours",S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0)],["Project budget",S.projects.reduce((n,x)=>n+Number(x.budget||0),0)]];
+  const rows=[["Metric","Value"],["Projects",S.projects.length],["Tasks",S.tasks.length],["Tasks completed",S.tasks.filter(t=>t.status==="done").length],["Overdue tasks",S.tasks.filter(t=>t.status!=="done"&&t.due_date&&t.due_date<localIso(new Date())).length],["Clients",S.clients.length],["Hours logged",S.times.reduce((n,x)=>n+Number(x.hours),0)],["Billable hours",S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0)],["Project budget",S.projects.reduce((n,x)=>n+Number(x.budget||0),0)]];
   const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="visual-verse-studio-report.csv";a.click();URL.revokeObjectURL(url);return;
  }
 });
@@ -145,7 +145,7 @@ root.addEventListener("submit",async e=>{
    if(!admin())throw Error("Administrator access required.");
    const patch={planned_start_date:v.planned_start_date||null,due_date:v.due_date||null,health_status:v.health_status};if(v.budget!=="")patch.budget=Number(v.budget);result=await db.from("projects").update(patch).eq("id",v.project_id);
   }else if(form.dataset.form==="Log project time"){
-   result=await db.from("time_entries").insert({project_id:v.project_id,task_id:v.task_id||null,user_id:S.user.id,work_date:v.work_date,hours:Number(v.hours),description:v.description||null,billable:v.billable==="on"});
+   const selectedTask=S.tasks.find(t=>t.id===v.task_id);if(selectedTask&&selectedTask.project_id!==v.project_id)throw Error("Choose a task from the selected project.");result=await db.from("time_entries").insert({project_id:v.project_id,task_id:v.task_id||null,user_id:S.user.id,work_date:v.work_date,hours:Number(v.hours),description:v.description||null,billable:v.billable==="on"});
   }
   if(result?.error)throw result.error;notify("Saved successfully.");await render(S.page);
  }catch(error){notify(error.message||"Unable to save.");button.disabled=false;}
