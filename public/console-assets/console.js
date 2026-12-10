@@ -338,6 +338,12 @@ function render(){
   const titles={overview:"Overview",clients:"Clients",projects:"Projects",tasks:"Tasks & deadlines",documents:"Documents",team:"Team & access",security:"Security",planning:"Planning",relationships:"Relationships",reports:"Reports",finance:"Finance"};
   $("page-crumb").textContent=(titles[state.view]??"Overview").toUpperCase();
 
+  if(["planning","relationships","reports","finance"].includes(state.view)){
+    const dock=$("vv-console-dock-root");if(dock){dock.dataset.view=state.view;dock.dataset.admin=String(isAdmin());dock.dataset.theme=document.documentElement.dataset.consoleTheme==="dark"?"dark":"light";}
+    document.dispatchEvent(new CustomEvent("vv:console-dock-state",{detail:{view:state.view,admin:isAdmin(),theme:document.documentElement.dataset.consoleTheme==="dark"?"dark":"light"}}));
+    document.dispatchEvent(new CustomEvent("vv:console-navigate",{detail:{section:state.view}}));
+    return;
+  }
   const pages={overview:renderOverview,clients:renderClients,projects:renderProjects,tasks:renderTasks,documents:renderDocuments,team:renderTeam,security:renderSecurity};
   $("screen-content").innerHTML=(pages[state.view]??renderOverview)();
   const dock=$("vv-console-dock-root");
