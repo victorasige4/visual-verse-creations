@@ -406,3 +406,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* Match the current public website typography across every console surface. */
 #auth-screen *,#workspace *{font-family:"Montserrat",Arial,sans-serif!important}
+
+.vv-calendar-legend .client-follow-up{background:#2ec4b6}
+.vv-calendar-event.client-follow-up{border-color:#0d8d87;background:#e8f7f4}
