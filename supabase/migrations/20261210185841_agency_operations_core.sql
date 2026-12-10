@@ -157,21 +157,21 @@ create policy studio_mfa_required_when_enrolled on public.client_interactions as
 drop policy if exists studio_password_required on public.client_interactions;
 create policy studio_password_required on public.client_interactions as restrictive for all to authenticated
   using (app_private.has_password_session()) with check (app_private.has_password_session());
-drop policy if exists studio_mfa_required_when_enrolled on public.client_interactions;
+drop policy if exists studio_mfa_required_when_enrolled on public.project_milestones;
 create policy studio_mfa_required_when_enrolled on public.project_milestones as restrictive for all to authenticated
   using (app_private.mfa_access_allowed()) with check (app_private.mfa_access_allowed());
-drop policy if exists studio_password_required on public.client_interactions;
+drop policy if exists studio_password_required on public.project_milestones;
 create policy studio_password_required on public.project_milestones as restrictive for all to authenticated
   using (app_private.has_password_session()) with check (app_private.has_password_session());
-drop policy if exists studio_mfa_required_when_enrolled on public.client_interactions;
+drop policy if exists studio_mfa_required_when_enrolled on public.deliverables;
 create policy studio_mfa_required_when_enrolled on public.deliverables as restrictive for all to authenticated
   using (app_private.mfa_access_allowed()) with check (app_private.mfa_access_allowed());
-drop policy if exists studio_password_required on public.client_interactions;
+drop policy if exists studio_password_required on public.deliverables;
 create policy studio_password_required on public.deliverables as restrictive for all to authenticated
   using (app_private.has_password_session()) with check (app_private.has_password_session());
-drop policy if exists studio_mfa_required_when_enrolled on public.client_interactions;
+drop policy if exists studio_mfa_required_when_enrolled on public.time_entries;
 create policy studio_mfa_required_when_enrolled on public.time_entries as restrictive for all to authenticated
   using (app_private.mfa_access_allowed()) with check (app_private.mfa_access_allowed());
-drop policy if exists studio_password_required on public.client_interactions;
+drop policy if exists studio_password_required on public.time_entries;
 create policy studio_password_required on public.time_entries as restrictive for all to authenticated
   using (app_private.has_password_session()) with check (app_private.has_password_session());
