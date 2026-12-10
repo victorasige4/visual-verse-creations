@@ -11,13 +11,12 @@ import {
   LogOut,
   ContactRound,
   CalendarRange,
-  Workflow,
   ChartNoAxesCombined,
 } from "lucide-react";
 import { FloatingDock, type FloatingDockItem } from "@/components/ui/floating-dock";
 import dockCss from "./console-floating-dock.css?inline";
 
-type View = "overview" | "clients" | "projects" | "tasks" | "planning" | "relationships" | "deliverables" | "documents" | "reports" | "team" | "security";
+type View = "overview" | "clients" | "projects" | "tasks" | "planning" | "relationships" | "documents" | "reports" | "team" | "security";
 type ConsoleDockState = { view: View; admin: boolean };
 
 const dockRoot = document.getElementById("vv-console-dock-root");
@@ -69,7 +68,6 @@ function ConsoleDock() {
     { id: "tasks", title: "Tasks", icon: <ListTodo /> },
     { id: "planning", title: "Planning", icon: <CalendarRange /> },
     { id: "relationships", title: "Relationships", icon: <ContactRound /> },
-    { id: "deliverables", title: "Deliverables", icon: <Workflow /> },
     { id: "documents", title: "Documents", icon: <Files /> },
     { id: "reports", title: "Reports", icon: <ChartNoAxesCombined /> },
     ...(state.admin ? [{ id: "team" as const, title: "Team", icon: <Users /> }] : []),
