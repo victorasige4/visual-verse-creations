@@ -142,6 +142,9 @@ async function loadSession(){
   if(factors.error){showLogin();notify(factors.error.message);return;}
   const verifiedFactor=factors.data?.totp?.find(f=>f.status==="verified");
   if(!verifiedFactor){
+    for(const pending of (factors.data?.totp||[]).filter(f=>f.status==="unverified")){
+      await supabase.auth.mfa.unenroll({factorId:pending.id});
+    }
     const enrollment=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"Visual Verse Console"});
     if(enrollment.error){showLogin();notify("Authenticator setup is required. "+enrollment.error.message);return;}
     state.mfaPending=enrollment.data.id;state.mfaQr=enrollment.data.totp.qr_code;state.mfaSecret=enrollment.data.totp.secret;
@@ -307,7 +310,7 @@ function renderDocuments(){
 }
 function renderSecurity(){
   return heading("PROTECT YOUR WORKSPACE","Security","Keep your workspace account and client information protected.")+
-   '<div class="content-grid"><div class="panel"><h3>Authenticator protection</h3><p class="page-copy">Use an authenticator app for a second verification step. Team invitations and permission changes require this extra protection.</p>'+
+   '<div class="content-grid"><div class="panel"><h3>Authenticator protection</h3><p class="page-copy">Every team member must set up an authenticator before accessing the workspace. A verified second factor is required for all protected studio data.</p>'+
    '<p class="secondary-note">Current session: <strong>'+esc(state.mfaAal==="aal2"?"Two-factor verified":"Password verified")+'</strong></p>'+
    (state.mfaAal==="aal2"?'<span class="status">Two-factor authentication is active for this session.</span>':addButton("Set up authenticator","mfa"))+
    '</div><div class="panel"><h3>Private by design</h3><div class="item-list">'+
