@@ -729,10 +729,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #auth-screen .auth-card{top:-76px}
 }
 @media(max-width:760px){
-  #auth-screen .auth-pitch{margin-top:clamp(14px,2vh,20px)}
+  #auth-screen .auth-pitch{margin-top:clamp(30px,4vh,36px)}
   #auth-screen .auth-pitch h1{font-size:clamp(32px,7.5vw,44px)}
   #auth-screen .auth-pitch p{font-size:11px;line-height:1.45}
-  #auth-screen .auth-footer{display:none}
+  #auth-screen .auth-footer{
+    display:block;
+    position:absolute;
+    top:64px;
+    left:20px;
+    right:20px;
+    width:auto;
+    max-width:none;
+    margin:0;
+    padding:0;
+    font-size:6px;
+    text-align:left;
+    z-index:2;
+  }
   #auth-screen .auth-card{top:-64px}
 }
 @media(max-width:390px){
