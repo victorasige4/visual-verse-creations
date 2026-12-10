@@ -90,6 +90,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)recordStud
 window.addEventListener("focus",recordStudioActivity);
 setInterval(()=>{if(idleTracking&&isPastIdleDeadline())void enforceIdleLogout();},10000);
 let completingPasswordSetup=false;
+function setAuthLoading(active,label="Preparing your workspace"){const overlay=$("auth-loading-overlay");if(!overlay)return;overlay.hidden=!active;$("auth-loading-label").textContent=label;$("auth-screen").setAttribute("aria-busy",String(active));}
 function showLogin(mode="email"){
   $("workspace").hidden=true;$("auth-screen").hidden=false;
   $("setup-email-form").hidden=mode!=="email";
@@ -124,6 +125,8 @@ function passwordWasEnteredForSession(session){
   }catch{return false;}
 }
 async function loadSession(){
+  setAuthLoading(true,"Preparing your workspace");
+  try{
   const {data:{session},error}=await supabase.auth.getSession();
   if(error||!session){showLogin("email");return;}
   const {data:{user},error:identityError}=await supabase.auth.getUser();
@@ -169,6 +172,7 @@ async function loadSession(){
   $("signed-in-email").textContent=user.email??"";
   $("profile-circle").textContent=(user.email??"VV").slice(0,2).toUpperCase();
   await refresh();
+  }finally{setAuthLoading(false);}
 }
 async function refresh(){
   const [clients,projects,tasks,documents]=await Promise.all([
@@ -443,15 +447,15 @@ async function submitModal(event){
   }catch(error){notify(error?.message||"Unable to save. Please try again.");}finally{submit.disabled=false;}
 }
 $("login-form").addEventListener("submit",async(e)=>{
-  e.preventDefault();const b=e.currentTarget.querySelector("button[type=submit]");b.disabled=true;
+  e.preventDefault();const b=e.currentTarget.querySelector("button[type=submit]");b.disabled=true;setAuthLoading(true,"Signing you in securely");
   const email=$("login-email").value.trim(),password=$("login-password").value;
   const result=await supabase.auth.signInWithPassword({email,password});
-  b.disabled=false;if(result.error){notify(result.error.message);return;}
+  b.disabled=false;if(result.error){setAuthLoading(false);notify(result.error.message);return;}
   idleTracking=true;writeLastActivity();
   await loadSession();
 });
 $("mfa-login-form").addEventListener("submit",async(e)=>{
-  e.preventDefault();const btn=e.currentTarget.querySelector("button[type=submit]");btn.disabled=true;
+  e.preventDefault();const btn=e.currentTarget.querySelector("button[type=submit]");btn.disabled=true;setAuthLoading(true,"Verifying your identity");
   try{
     const factors=await supabase.auth.mfa.listFactors();
     if(factors.error)throw factors.error;
@@ -461,7 +465,7 @@ $("mfa-login-form").addEventListener("submit",async(e)=>{
     if(verified.error)throw verified.error;
     idleTracking=true;writeLastActivity();
     await loadSession();
-  }catch(error){notify(error.message||"Verification failed.");}finally{btn.disabled=false;}
+  }catch(error){notify(error.message||"Verification failed.");}finally{btn.disabled=false;setAuthLoading(false);}
 });
 $("mfa-logout").addEventListener("click",async()=>{await supabase.auth.signOut();showLogin();});
 function openExistingLogin(){
@@ -513,7 +517,7 @@ $("setup-email-form").addEventListener("submit",async(e)=>{
   if(!email)return;
   setupFeedback.hidden=true;
   setupSubmit.disabled=true;
-  setupSubmit.textContent="Requesting secure email…";
+  setupSubmit.textContent="Requesting secure email…";setAuthLoading(true,"Preparing your secure invitation link");
   try{
     const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:baseUrl});
     if(error)throw error;
@@ -534,7 +538,7 @@ $("setup-email-form").addEventListener("submit",async(e)=>{
       showSetupFeedback("We could not request your setup link. "+(message||"Please try again later or contact the account administrator."));
       renderEmailCooldown();
     }
-  }finally{renderEmailCooldown();}
+  }finally{renderEmailCooldown();setAuthLoading(false);}
 });
 $("continue-signin").addEventListener("click",()=>{
   completingPasswordSetup=false;
@@ -545,17 +549,21 @@ $("continue-signin").addEventListener("click",()=>{
 $("set-password-form").addEventListener("submit",async(e)=>{
   e.preventDefault();const a=$("new-password").value,b=$("confirm-password").value;
   if(a.length<12||a!==b){notify("Passwords must match and contain at least 12 characters.");return;}
-  const result=await supabase.auth.updateUser({password:a});
-  if(result.error){notify(result.error.message);return;}
-  const registeredEmail=state.user?.email??"";
-  $("login-email").value=registeredEmail||$("login-email").value;
-  $("setup-email").value=registeredEmail||$("setup-email").value;
-  inviteLink=false;recovering=false;history.replaceState(null,"",baseUrl);
-  completingPasswordSetup=true;
-  const logout=await supabase.auth.signOut();
-  if(logout.error){completingPasswordSetup=false;notify("Password saved. Please sign out before signing in again.");showLogin("login");return;}
-  clearIdleTracking();state.user=null;state.membership=null;
-  showLogin("complete");
+  setAuthLoading(true,"Securing your new password");
+  try{
+    const result=await supabase.auth.updateUser({password:a});
+    if(result.error)throw result.error;
+    const registeredEmail=state.user?.email??"";
+    $("login-email").value=registeredEmail||$("login-email").value;
+    $("setup-email").value=registeredEmail||$("setup-email").value;
+    inviteLink=false;recovering=false;history.replaceState(null,"",baseUrl);
+    completingPasswordSetup=true;
+    const logout=await supabase.auth.signOut();
+    if(logout.error){completingPasswordSetup=false;notify("Password saved. Please sign out before signing in again.");showLogin("login");return;}
+    clearIdleTracking();state.user=null;state.membership=null;
+    showLogin("complete");
+  }catch(error){notify(error?.message||"Could not update your password.");}
+  finally{setAuthLoading(false);}
 });
 async function signOut(){clearIdleTracking();closeModal();state.user=null;state.membership=null;showLogin("login");await supabase.auth.signOut({scope:"local"});}
 // The React FloatingDock is the single navigation and account-control surface.
@@ -684,4 +692,4 @@ supabase.auth.onAuthStateChange((event)=>{
   if(event==="PASSWORD_RECOVERY")setTimeout(()=>showLogin("password"),0);
   if(event==="SIGNED_OUT"&&!completingPasswordSetup)setTimeout(()=>showLogin("login"),0);
 });
-loadSession().catch((err)=>{showLogin();notify("Could not load the console: "+(err?.message||"network error"));});
+loadSession().catch((err)=>{setAuthLoading(false);showLogin();notify("Could not load the console: "+(err?.message||"network error"));});
