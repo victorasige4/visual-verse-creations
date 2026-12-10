@@ -28,7 +28,7 @@ document.querySelectorAll(".console-theme-toggle").forEach(button=>{
 applyConsoleTheme(document.documentElement.dataset.consoleTheme,false);
 
 const esc=(value)=>String(value??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const state={user:null,membership:null,view:"overview",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:""};
+const state={user:null,membership:null,view:"overview",taskView:"board",projectView:"timeline",clients:[],projects:[],tasks:[],documents:[],members:[],requests:[],requestsError:""};
 const nice=(s)=>String(s??"").replaceAll("_"," ").replace(/\b\w/g,(c)=>c.toUpperCase());
 const isAdmin=()=>["super_admin","admin"].includes(state.membership?.role);
 const canEdit=()=>["super_admin","admin","project_manager"].includes(state.membership?.role);
@@ -203,6 +203,7 @@ function renderOverview(){
     '<article class="kpi"><span class="kpi-mark" aria-hidden="true"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 3 6-8M15 7h5v5"/></svg></span><span class="name">Projects in motion</span><strong>'+active+'</strong><small>ACTIVE PROJECTS</small></article>'+
     '<article class="kpi"><span class="kpi-mark" aria-hidden="true"><svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="name">On your to-do list</span><strong>'+todo.length+'</strong><small>'+esc(overdue?overdue+" OVERDUE · REVIEW":"OPEN TASKS")+'</small></article></div>'+
     (isAdmin()?renderRequests(true):"")+
+    renderAnalytics()+
     '<div class="content-grid">'+
     '<section class="panel"><div class="panel-head"><h3>Recent projects</h3><button class="panel-link" type="button" data-nav="projects">View all</button></div>'+
     '<p class="panel-subtitle">The creative work on your radar</p><div class="item-list">'+
@@ -231,16 +232,70 @@ function renderRequests(compact=false){
   const refreshButton='<button class="panel-link" type="button" data-refresh-requests>Refresh requests</button>';
   return '<section class="panel" style="margin:16px 0"><div class="panel-head"><h3>Website requests · '+pending+' new</h3><div class="page-actions">'+(compact?'<button class="panel-link" type="button" data-nav="projects">View inbox</button>':"")+refreshButton+'</div></div><p class="panel-subtitle">Contact and Let’s Talk enquiries · Pending review, not confirmed projects</p>'+(state.requestsError?empty("Inbox unavailable",state.requestsError):rows.length?rows.map(r=>'<details style="padding:14px 0;border-bottom:1px solid var(--line,#b5c6c655)"><summary style="cursor:pointer;overflow-wrap:anywhere"><strong>'+esc(r.subject)+'</strong> · '+esc(r.name)+' · '+tag(r.status)+'</summary><div style="padding:12px 0;overflow-wrap:anywhere"><p class="page-copy">'+esc(r.source==="quote"?"Let’s Talk / Quote":"Contact")+' · '+esc(nice(r.channel))+' · '+esc(new Date(r.created_at).toLocaleString("en-KE",{timeZone:"Africa/Nairobi"}))+' · VV-'+esc(r.id.slice(0,8).toUpperCase())+'</p><p class="page-copy">Reply to: '+esc(r.email)+'</p><pre style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:12px 0">'+esc(r.brief)+'</pre><div class="page-actions"><button class="btn secondary" type="button" data-request-id="'+esc(r.id)+'" data-request-status="reviewed">Mark reviewed</button><button class="btn secondary" type="button" data-request-id="'+esc(r.id)+'" data-request-status="closed">Close request</button><button class="btn minimal" type="button" data-request-id="'+esc(r.id)+'" data-request-status="new">Reopen</button><a class="btn secondary" href="mailto:'+esc(encodeURIComponent(r.email))+'?subject='+esc(encodeURIComponent("Re: "+r.subject))+'">Reply by email</a></div></div></details>').join(""):empty("No "+(compact?"new ":"")+"website requests","New enquiries submitted through the website will appear here."))+'</section>';
 }
+function percent(count,total){return total?Math.round(count/total*100):0;}
+function pieCard(title,subtitle,segments){
+  const total=segments.reduce((n,x)=>n+x.value,0);
+  let cursor=0;
+  const stops=segments.map(x=>{const from=cursor;cursor+=total?x.value/total*100:0;return x.color+" "+from+"% "+cursor+"%";});
+  return '<section class="panel vv-chart-panel"><div class="panel-head"><h3>'+esc(title)+'</h3><span class="vv-chart-total">'+total+' TOTAL</span></div><p class="panel-subtitle">'+esc(subtitle)+'</p><div class="vv-pie-layout"><div class="vv-pie" role="img" aria-label="'+esc(title)+': '+segments.map(x=>x.label+" "+x.value).join(", ")+'" style="--pie-stops:'+(total?stops.join(","):"#dfe8e5 0% 100%")+'"><div class="vv-pie-hole"><strong>'+total+'</strong><small>ITEMS</small></div></div><div class="vv-pie-legend">'+segments.map(x=>'<div class="vv-legend-row"><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'</strong></div>').join("")+'</div></div></section>';
+}
+function renderAnalytics(){
+  const projectStates=[["Planning","planning","#9a789d"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Delivered","delivered","#398b83"],["On hold","on_hold","#71879a"],["Cancelled","cancelled","#9ba8ad"]].map(([label,key,color])=>({label,value:state.projects.filter(p=>p.status===key).length,color}));
+  const taskStates=[["To do","todo","#9ba8ad"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Done","done","#398b83"]].map(([label,key,color])=>({label,value:state.tasks.filter(t=>t.status===key).length,color}));
+  return '<div class="vv-analytics-grid">'+pieCard("Project portfolio","A live breakdown of every project status.",projectStates)+pieCard("Task health","Where the studio’s work currently stands.",taskStates)+'</div>';
+}
+const projectStages=[["planning","Planning"],["in_progress","In progress"],["in_review","In review"],["delivered","Delivered"],["on_hold","On hold"],["cancelled","Cancelled"]];
+const taskStages=[["todo","To do"],["in_progress","In progress"],["in_review","In review"],["done","Done"]];
+function viewTabs(kind,current,items){
+  return '<div class="vv-view-tabs" role="group" aria-label="'+kind+' views">'+items.map(([id,label])=>'<button type="button" data-'+kind+'-view="'+id+'" class="'+(current===id?"active":"")+'" aria-pressed="'+(current===id)+'">'+label+'</button>').join("")+'</div>';
+}
+function dateValue(value,fallback){const d=value?new Date(value):new Date(fallback);return Number.isNaN(d.getTime())?new Date(fallback):d;}
+function shortDate(d){return new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short"}).format(d);}
+function renderGantt(rows,kind){
+  const today=new Date();today.setHours(0,0,0,0);
+  const start=new Date(today);start.setDate(start.getDate()-14);
+  const finish=new Date(today);finish.setDate(finish.getDate()+70);
+  const span=finish-start;
+  const ticks=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i*14);return d;});
+  const bars=rows.map(row=>{
+    const created=dateValue(row.created_at,start),due=row.due_date?dateValue(row.due_date,created):new Date(created.getTime()+(kind==="project"?14:4)*86400000);
+    const left=Math.max(0,Math.min(100,(created-start)/span*100));
+    const right=Math.max(left+2,Math.min(100,(due-start)/span*100));
+    const related=kind==="project"?state.tasks.filter(t=>t.project_id===row.id):[];
+    const done=related.filter(t=>t.status==="done").length;
+    const progress=related.length?Math.round(done/related.length*100):(row.status==="delivered"||row.status==="done"?100:0);
+    return '<div class="vv-gantt-row"><div class="vv-gantt-label"><strong>'+esc(kind==="project"?row.name:row.title)+'</strong><small>'+esc(kind==="project"?findClient(row.client_id):findProject(row.project_id))+'</small></div><div class="vv-gantt-track"><div class="vv-gantt-bar '+(kind==="task"?"task-bar":"")+'" style="--bar-left:'+left+'%;--bar-width:'+(right-left)+'%;--bar-progress:'+progress+'%" title="'+progress+'% complete"><span></span></div><i class="vv-gantt-today" style="--today-pos:'+Math.max(0,Math.min(100,(today-start)/span*100))+'%"></i></div><div class="vv-gantt-date">'+(row.due_date?esc(shortDate(dateValue(row.due_date,today))):"No due date")+'</div></div>';
+  }).join("");
+  return '<div class="vv-gantt-wrap"><div class="vv-gantt-axis"><div>WORK ITEM</div><div class="vv-gantt-ticks">'+ticks.map(d=>'<span>'+esc(shortDate(d))+'</span>').join("")+'</div><div>DUE</div></div>'+(rows.length?bars:empty("No scheduled work yet.","Add projects or task deadlines to build your timeline."))+'</div>';
+}
+function renderProjectBoard(){
+  return '<div class="vv-kanban-scroll"><div class="vv-kanban vv-project-kanban">'+projectStages.map(([key,label])=>{
+    const rows=state.projects.filter(p=>p.status===key);
+    return '<section class="vv-kanban-column"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(p=>'<article class="vv-kanban-card"><strong>'+esc(p.name)+'</strong><small>'+esc(findClient(p.client_id))+'</small><div class="vv-kanban-card-foot">'+tag(p.status)+'<span>'+(p.due_date?esc(shortDate(dateValue(p.due_date,new Date()))):"No deadline")+'</span></div></article>').join(""):'<div class="vv-kanban-empty">No projects</div>')+'</div></section>';
+  }).join("")+'</div></div>';
+}
 function renderProjects(){
-  return heading("THE WORK IN MOTION","Projects","Your creative work, organized from first idea to delivery.",isAdmin()?'<div class="page-actions">'+addButton("New project","project")+addButton("Assign teammate","assign")+"</div>":"")+
-  (isAdmin()?renderRequests():"")+
-  '<div class="table-card"><div class="table-row heading"><span>Project</span><span>Client</span><span>Status</span><span>Deadline</span></div>'+
-  (state.projects.length?state.projects.map(p=>'<div class="table-row"><strong>'+esc(p.name)+'</strong><span>'+esc(findClient(p.client_id))+'</span><span>'+tag(p.status)+'</span><span>'+esc(p.due_date??"Not set")+'</span></div>').join(""):empty("No projects yet.","Create your first project to track its work."))+'</div>';
+  const tabs=viewTabs("project",state.projectView,[["portfolio","Portfolio"],["timeline","Gantt timeline"],["board","Kanban board"]]);
+  let content="";
+  if(state.projectView==="board")content=renderProjectBoard();
+  else if(state.projectView==="timeline")content='<section class="panel vv-gantt-panel"><div class="panel-head"><div><h3>Project schedule</h3><p class="panel-subtitle">A rolling 12-week view of project delivery dates.</p></div><span class="vv-chart-total">'+state.projects.length+' PROJECTS</span></div>'+renderGantt(state.projects,"project")+'</section>';
+  else content='<div class="table-card"><div class="table-row heading"><span>Project</span><span>Client</span><span>Status</span><span>Deadline</span></div>'+(state.projects.length?state.projects.map(p=>'<div class="table-row"><strong>'+esc(p.name)+'</strong><span>'+esc(findClient(p.client_id))+'</span><span>'+tag(p.status)+'</span><span>'+esc(p.due_date??"Not set")+'</span></div>').join(""):empty("No projects yet.","Create your first project to track its work."))+'</div>';
+  return heading("THE WORK IN MOTION","Projects","Plan the work, see the delivery path and keep every project moving.",isAdmin()?'<div class="page-actions">'+addButton("New project","project")+addButton("Assign teammate","assign")+"</div>":"")+
+  (isAdmin()?renderRequests(): "")+tabs+content;
+}
+function renderTaskBoard(){
+  return '<div class="vv-kanban-scroll"><div class="vv-kanban">'+taskStages.map(([key,label])=>{
+    const rows=state.tasks.filter(t=>t.status===key);
+    return '<section class="vv-kanban-column" data-drop-status="'+key+'"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(t=>'<article class="vv-kanban-card" draggable="'+canEdit()+'" data-drag-task="'+esc(t.id)+'"><div class="vv-kanban-card-top"><span class="vv-task-dot '+key+'"></span><small>'+esc(findProject(t.project_id))+'</small></div><strong>'+esc(t.title)+'</strong>'+(t.due_date?'<small class="vv-kanban-due">Due '+esc(shortDate(dateValue(t.due_date,new Date())))+'</small>':'')+(canEdit()?'<label class="vv-task-move-label">Move to<select data-task-status="'+esc(t.id)+'" aria-label="Change status for '+esc(t.title)+'">'+taskStages.map(([v,l])=>'<option value="'+v+'" '+(v===key?"selected":"")+'>'+l+'</option>').join("")+'</select></label>':'')+'</article>').join(""):'<div class="vv-kanban-empty">Drop tasks here</div>')+'</div></section>';
+  }).join("")+'</div></div>';
 }
 function renderTasks(){
-  return heading("THE NEXT STEPS","Tasks & deadlines","Stay focused on what matters most, one task at a time.",canEdit()?addButton("New task","task"):"")+
-  '<div class="table-card"><div class="table-row heading"><span>Task</span><span>Project</span><span>Status</span><span></span></div>'+
-  (state.tasks.length?state.tasks.map(t=>'<div class="table-row"><strong>'+esc(t.title)+'</strong><span>'+esc(findProject(t.project_id))+'</span><span>'+tag(t.status)+'</span>'+(canEdit()?'<button type="button" data-task="'+esc(t.id)+'">'+(t.status==="done"?"Reopen":"Mark done")+'</button>':"<span></span>")+'</div>').join(""):empty("No tasks yet.","Break a project down into achievable steps."))+'</div>';
+  const tabs=viewTabs("task",state.taskView,[["board","Kanban board"],["timeline","Gantt timeline"],["list","List view"]]);
+  let content="";
+  if(state.taskView==="board")content=renderTaskBoard();
+  else if(state.taskView==="timeline")content='<section class="panel vv-gantt-panel"><div class="panel-head"><div><h3>Task delivery timeline</h3><p class="panel-subtitle">Tasks arranged by creation date and target deadline.</p></div><span class="vv-chart-total">'+state.tasks.length+' TASKS</span></div>'+renderGantt(state.tasks,"task")+'</section>';
+  else content='<div class="table-card"><div class="table-row heading"><span>Task</span><span>Project</span><span>Status</span><span></span></div>'+(state.tasks.length?state.tasks.map(t=>'<div class="table-row"><strong>'+esc(t.title)+'</strong><span>'+esc(findProject(t.project_id))+'</span><span>'+tag(t.status)+'</span>'+(canEdit()?'<button type="button" data-task="'+esc(t.id)+'">'+(t.status==="done"?"Reopen":"Mark done")+'</button>':"<span></span>")).join(""):empty("No tasks yet.","Break a project down into achievable steps."))+'</div>';
+  return heading("THE NEXT STEPS","Tasks & deadlines","Move work through the studio with a clear view of every next step.",canEdit()?addButton("New task","task"):"")+tabs+content;
 }
 function renderDocuments(){
   return heading("CREATIVE FILES, SECURELY KEPT","Documents","Upload briefs, references and deliverables to protected project folders.",canUpload()?addButton("Upload document","upload"):"")+
@@ -509,6 +564,10 @@ $("screen-content").addEventListener("click",async(e)=>{
     const result=await supabase.from("website_requests").update({status}).eq("id",row.id).select("id").maybeSingle();
     if(result.error||!result.data){notify("Unable to update request.");request.disabled=false;}else{notify("Request "+nice(status)+".");await refresh();}return;
   }
+  const pv=e.target.closest("[data-project-view]");
+  if(pv){state.projectView=pv.dataset.projectView;render();return;}
+  const tv=e.target.closest("[data-task-view]");
+  if(tv){state.taskView=tv.dataset.taskView;render();return;}
   const create=e.target.closest("[data-create]");
   if(create){
     if(create.dataset.create==="mfa"){
@@ -518,6 +577,41 @@ $("screen-content").addEventListener("click",async(e)=>{
     }else openModal(create.dataset.create);
     return;
   }
+$( "screen-content" ).addEventListener("change",async(e)=>{
+  const select=e.target.closest("[data-task-status]");
+  if(!select||!canEdit())return;
+  const task=state.tasks.find(t=>t.id===select.dataset.taskStatus);
+  const next=select.value;
+  if(!task||!taskStages.some(([v])=>v===next))return;
+  select.disabled=true;
+  const result=await supabase.from("tasks").update({status:next}).eq("id",task.id);
+  if(result.error){notify(result.error.message);select.disabled=false;}else{notify("Task moved to "+nice(next)+".");await refresh();}
+});
+$("screen-content").addEventListener("dragstart",(e)=>{
+  const card=e.target.closest("[data-drag-task]");
+  if(!card||!canEdit())return;
+  e.dataTransfer.setData("text/plain",card.dataset.dragTask);
+  e.dataTransfer.effectAllowed="move";
+  card.classList.add("is-dragging");
+});
+$("screen-content").addEventListener("dragend",(e)=>e.target.closest("[data-drag-task]")?.classList.remove("is-dragging"));
+$("screen-content").addEventListener("dragover",(e)=>{
+  const column=e.target.closest("[data-drop-status]");
+  if(column&&canEdit()){e.preventDefault();column.classList.add("is-drop-target");}
+});
+$("screen-content").addEventListener("dragleave",(e)=>{
+  const column=e.target.closest("[data-drop-status]");
+  if(column&&!column.contains(e.relatedTarget))column.classList.remove("is-drop-target");
+});
+$("screen-content").addEventListener("drop",async(e)=>{
+  const column=e.target.closest("[data-drop-status]");
+  if(!column||!canEdit())return;
+  e.preventDefault();column.classList.remove("is-drop-target");
+  const id=e.dataTransfer.getData("text/plain"),task=state.tasks.find(t=>t.id===id),next=column.dataset.dropStatus;
+  if(!task||task.status===next||!taskStages.some(([v])=>v===next))return;
+  const result=await supabase.from("tasks").update({status:next}).eq("id",id);
+  if(result.error)notify(result.error.message);else{notify("Task moved to "+nice(next)+".");await refresh();}
+});
   const task=e.target.closest("[data-task]");
   if(task){const t=state.tasks.find(x=>x.id===task.dataset.task);if(!t)return;const status=t.status==="done"?"todo":"done";
     const res=await supabase.from("tasks").update({status}).eq("id",t.id);if(res.error)notify(res.error.message);else{notify("Task updated.");await refresh();}return;}
