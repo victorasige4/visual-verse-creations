@@ -23,3 +23,10 @@ jobs:
           cat /tmp/background-boxes-demo.json
           echo "===== OFFICIAL REGISTRY JSON END ====="
           echo "Registry bytes: $(wc -c < /tmp/background-boxes-demo.json)"
+          curl --fail --location --silent --show-error \
+            "https://ui.aceternity.com/registry/background-boxes.json" \
+            -o /tmp/background-boxes.json
+          echo "===== OFFICIAL BOXES UI JSON BEGIN ====="
+          cat /tmp/background-boxes.json
+          echo "===== OFFICIAL BOXES UI JSON END ====="
+          echo "Boxes registry bytes: $(wc -c < /tmp/background-boxes.json)"
