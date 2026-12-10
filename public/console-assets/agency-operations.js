@@ -104,9 +104,11 @@ function renderReports(){
  const trend='<section class="vv-report-chart vv-report-trend"><div class="vv-report-chart-head"><div><h3>Time investment</h3><p>Hours logged by month over the last six months.</p></div><span>'+hours.toFixed(1)+'h</span></div><div class="vv-month-bars">'+monthly.map(x=>'<div><strong>'+x.value.toFixed(1)+'h</strong><i style="--month-height:'+Math.max(4,x.value/max*100)+'%"></i><small>'+x.label+'</small></div>').join("")+'</div></section>';
  const workload=admin()?S.members.map(m=>{const count=S.tasks.filter(t=>t.assigned_to===m.user_id&&t.status!=="done").length;return {name:m.display_name||m.email||"Team member",count};}).sort((a,b)=>b.count-a.count):[];
  const loadHtml=workload.length?workload.map(x=>'<div class="vv-report-workload"><span>'+esc(x.name)+'</span><div><i style="--workload:'+Math.min(100,x.count/Math.max(1,...workload.map(y=>y.count))*100)+'%"></i></div><strong>'+x.count+'</strong></div>').join(""):empty("No team workload data","Assign tasks to teammates to see workload distribution.");
+ const timeForm=formBox("Log project time",'<select name="project_id" required><option value="">Choose a project</option>'+options(S.projects,p=>p.name)+'</select><select name="task_id"><option value="">No specific task</option>'+options(S.tasks,t=>t.title)+'</select>'+field("Work date","work_date","date",true)+field("Hours worked","hours","number",true)+'<label>Work summary<textarea name="description" rows="2"></textarea></label><label class="vv-report-billable"><input type="checkbox" name="billable" checked> Billable time</label><button class="btn primary">Save time entry</button>');
+ const recent=S.times.slice(0,8).map(t=>'<div class="vv-agency-row"><div><strong>'+esc(pn(t.project_id))+'</strong><small>'+esc(t.work_date)+' · '+esc(t.description||"Time logged")+'</small></div><span>'+Number(t.hours).toFixed(1)+'h</span></div>').join("")||empty("No time entries yet","Log project time to build a reliable effort report.");
  return heading("MEASURE THE WORK THAT MATTERS","Studio reports","A live picture of delivery, client mix, time investment and team capacity.",'<button class="btn secondary" type="button" data-export-report>Export CSV</button>')+cards+
  '<div class="vv-report-chart-grid">'+pie("Project portfolio","Project count by delivery stage.",pRows)+pie("Task health","Task count by completion stage.",tRows)+pie("Client relationships","Your current client mix.",cRows)+trend+'</div>'+
- panel("Team workload",loadHtml,"CAPACITY & OWNERSHIP")+
+ '<div class="vv-agency-grid">'+panel("Team workload",loadHtml,"CAPACITY & OWNERSHIP")+panel("Recent time entries",recent,"TIME INVESTMENT")+'</div>'+panel("Time tracking",timeForm,"RECORD THE EFFORT")+
  '<p class="secondary-note">Reports are calculated from the records your account can access. Budget totals use the amounts entered in project plans; time trends use logged time entries.</p>';
 }
 async function render(page){
@@ -141,6 +143,8 @@ root.addEventListener("submit",async e=>{
   }else if(form.dataset.form==="Update project schedule"){
    if(!admin())throw Error("Administrator access required.");
    const patch={planned_start_date:v.planned_start_date||null,due_date:v.due_date||null,health_status:v.health_status};if(v.budget!=="")patch.budget=Number(v.budget);result=await db.from("projects").update(patch).eq("id",v.project_id);
+  }else if(form.dataset.form==="Log project time"){
+   result=await db.from("time_entries").insert({project_id:v.project_id,task_id:v.task_id||null,user_id:S.user.id,work_date:v.work_date,hours:Number(v.hours),description:v.description||null,billable:v.billable==="on"});
   }
   if(result?.error)throw result.error;notify("Saved successfully.");await render(S.page);
  }catch(error){notify(error.message||"Unable to save.");button.disabled=false;}
