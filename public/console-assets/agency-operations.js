@@ -1,14 +1,14 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
 const db=createClient("https://jajkrkeaatksmleohzif.supabase.co","sb_publishable_PTHazoDBGgz9Jnjil1SyVQ_XZpvFpsG",{auth:{persistSession:true,autoRefreshToken:true,storage:sessionStorage,storageKey:"vv-studio-console-session-v2",flowType:"implicit",detectSessionInUrl:true}});
 const root=document.getElementById("screen-content");
-const S={user:null,role:"",projects:[],clients:[],tasks:[],milestones:[],touches:[],times:[],members:[],requests:[],page:""};
+const S={user:null,role:"",projects:[],clients:[],tasks:[],milestones:[],touches:[],times:[],members:[],requests:[],finance:[],financeCurrency:"all",page:""};
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-const pages=["planning","relationships","reports"],admin=()=>["admin","super_admin"].includes(S.role),manager=()=>["admin","super_admin","project_manager"].includes(S.role);
+const pages=["planning","relationships","reports","finance"],admin=()=>["admin","super_admin"].includes(S.role),manager=()=>["admin","super_admin","project_manager"].includes(S.role);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nice=v=>String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 const pn=id=>S.projects.find(x=>x.id===id)?.name||"Project";
 const cn=id=>S.clients.find(x=>x.id===id)?.name||"Client";
-const notify=t=>{const n=document.getElementById("notice");if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,4500)}};
+let notifyTimer;const notify=t=>{const n=document.getElementById("notice");if(n){clearTimeout(notifyTimer);n.textContent=t;n.hidden=false;notifyTimer=setTimeout(()=>n.hidden=true,4500)}};
 const options=(a,fn)=>a.map(x=>'<option value="'+esc(x.id)+'">'+esc(fn(x))+'</option>').join("");
 const field=(label,name,type="text",required=false)=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+(required?"required":"")+'></label>';
 const panel=(title,body,eyebrow="")=>'<section class="panel vv-os-panel"><div class="vv-os-panel-head">'+(eyebrow?'<span class="page-eyebrow">'+eyebrow+'</span>':"")+'<h3>'+title+'</h3></div>'+body+'</section>';
@@ -37,7 +37,10 @@ async function load(){
   ]);
   S.members=members.data?.ok?members.data.members.filter(x=>x.status==="active"):[];
   S.requests=requests.data||[];
- }
+  const finance=await db.from("finance_transactions").select("id,client_id,project_id,amount,currency,transaction_type,payment_type,payment_method,status,transaction_date,reference,notes,created_by,created_at,updated_at").order("transaction_date",{ascending:false}).order("created_at",{ascending:false}).limit(1000);
+  if(finance.error)throw finance.error;
+  S.finance=finance.data||[];
+ }else{S.finance=[];}
 }
 function heading(k,t,d,action=""){return '<div class="page-heading"><div><span class="page-eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-copy">'+d+'</p></div>'+action+'</div>'}
 function formBox(title,body){return '<form class="vv-os-form" data-form="'+title+'"><h4>'+title+'</h4>'+body+'</form>'}
@@ -112,21 +115,63 @@ function renderReports(){
  '<div class="vv-agency-grid">'+panel("Team workload",loadHtml,"CAPACITY & OWNERSHIP")+panel("Recent time entries",recent,"TIME INVESTMENT")+'</div>'+panel("Time tracking",timeForm,"RECORD THE EFFORT")+
  '<p class="secondary-note">Reports are calculated from the records your account can access. Budget totals use the amounts entered in project plans; time trends use logged time entries.</p>';
 }
+
+const financeMethods=[["mpesa","M-Pesa"],["bank_transfer","Bank transfer"],["cash","Cash"],["card","Card"],["paypal","PayPal"],["cheque","Cheque"],["other","Other"]];
+const financeTypes=[["deposit","Deposit"],["instalment","Instalment"],["one_time","One-time payment"],["balance","Final balance"],["other","Other"]];
+function financeMoney(amount,currency){try{return new Intl.NumberFormat("en-KE",{style:"currency",currency,maximumFractionDigits:2}).format(amount)}catch{return currency+" "+Number(amount||0).toLocaleString("en-KE",{maximumFractionDigits:2})}}
+function financeTotals(rows,filter,net=false){
+ const totals={};rows.filter(filter).forEach(t=>{const c=t.currency||"KES";const sign=net&&t.transaction_type==="refund"?-1:1;totals[c]=(totals[c]||0)+Number(t.amount||0)*sign;});
+ return Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0])).map(([c,v])=>financeMoney(v,c)).join(" · ")||"—";
+}
+function financeCount(rows,filter){return rows.filter(filter).length;}
+function renderFinance(){
+ if(!admin())return heading("PRIVATE BUSINESS RECORDS","Finance","Financial records are restricted to studio administrators.")+empty("Administrator access required","Only authorized administrators can view revenue and payment records.");
+ const now=localIso(new Date()),month=now.slice(0,7),received=t=>t.status==="received",paid=t=>received(t)&&t.transaction_type==="payment",refund=t=>received(t)&&t.transaction_type==="refund";
+ const net=financeTotals(S.finance,received,true),monthNet=financeTotals(S.finance,t=>received(t)&&t.transaction_date?.slice(0,7)===month,true),pending=financeTotals(S.finance,t=>t.status==="pending"&&t.transaction_type==="payment"),refunds=financeTotals(S.finance,refund);
+ const currencies=[...new Set(["KES",...S.finance.map(t=>t.currency||"KES")])].sort((a,b)=>a==="KES"?-1:b==="KES"?1:a);
+ const filterOptions=[["all","All currencies"],...currencies.map(c=>[c,c])].map(([v,l])=>'<option value="'+esc(v)+'" '+(S.financeCurrency===v?"selected":"")+'>'+esc(l)+'</option>').join("");
+ const filtered=S.financeCurrency==="all"?S.finance:S.finance.filter(t=>(t.currency||"KES")===S.financeCurrency);
+ const form=formBox("Record a transaction",'<div class="vv-finance-form-grid"><label>Client<select name="client_id"><option value="">No linked client</option>'+options(S.clients,c=>c.name)+'</select></label><label>Project<select name="project_id"><option value="">No linked project</option>'+options(S.projects,p=>p.name)+'</select></label><label>Transaction kind<select name="transaction_type"><option value="payment">Payment received / expected</option><option value="refund">Refund issued</option></select></label><label>Payment category<select name="payment_type">'+financeTypes.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("")+'</select></label><label>Payment method<select name="payment_method">'+financeMethods.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("")+'</select></label><label>Payment status<select name="status"><option value="received">Received</option><option value="pending">Pending</option><option value="failed">Failed</option></select></label><label>Amount<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label>Currency<select name="currency">'+currencies.map(c=>'<option value="'+esc(c)+'" '+(c==="KES"?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select></label><label>Transaction date<input name="transaction_date" type="date" value="'+now+'" required></label><label>Payment reference<input name="reference" type="text" maxlength="120" placeholder="M-Pesa code / bank reference"></label><label class="vv-finance-notes">Notes<textarea name="notes" rows="2" placeholder="Additional payment details"></textarea></label></div><div class="vv-finance-form-actions"><button class="btn primary" type="submit">Record transaction</button><button class="btn secondary" type="button" data-finance-reset hidden>Cancel edit</button></div>');
+ const methodRows=financeMethods.map(([v,l],i)=>({label:l,value:financeCount(S.finance,t=>t.payment_method===v&&t.status==="received"),color:["#0d6476","#2ec4b6","#c49a43","#8b2945","#6c8ca0","#9b8065","#aab8b8"][i]}));
+ const typeRows=financeTypes.map(([v,l],i)=>({label:l,value:financeCount(S.finance,t=>t.payment_type===v&&t.status==="received"),color:["#0d6476","#2ec4b6","#c49a43","#8b2945","#8da8b0"][i]}));
+ const methodChart=pie("Payment methods","Received transactions by how clients paid.",methodRows);
+ const typeChart=pie("Payment categories","Deposits, instalments and final payments.",typeRows);
+ const statusLabel={received:"Received",pending:"Pending",failed:"Failed"};
+ const ledger=filtered.map(t=>{
+  const client=S.clients.find(c=>c.id===t.client_id)?.name||"—",project=S.projects.find(p=>p.id===t.project_id)?.name||"—";
+  const method=financeMethods.find(x=>x[0]===t.payment_method)?.[1]||nice(t.payment_method),kind=financeTypes.find(x=>x[0]===t.payment_type)?.[1]||nice(t.payment_type);
+  const signed=t.transaction_type==="refund"?"−":"";
+  return '<article class="vv-finance-row"><div class="vv-finance-row-main"><div><strong>'+esc(client)+'</strong><small>'+esc(project)+' · '+esc(t.transaction_date)+'</small></div><div class="vv-finance-amount '+(t.transaction_type==="refund"?"is-refund":"")+'">'+signed+esc(financeMoney(Number(t.amount),t.currency||"KES"))+'</div></div><div class="vv-finance-row-meta"><span>'+esc(kind)+'</span><span>'+esc(method)+'</span><span class="vv-finance-status '+esc(t.status)+'">'+statusLabel[t.status]+'</span>'+(t.reference?'<span>Ref: '+esc(t.reference)+'</span>':"")+'</div>'+(t.notes?'<p>'+esc(t.notes)+'</p>':"")+'<div class="vv-finance-row-actions"><button type="button" class="vv-text-action" data-finance-edit="'+esc(t.id)+'">Edit</button><button type="button" class="vv-text-action danger" data-finance-delete="'+esc(t.id)+'">Delete</button></div></article>';
+ }).join("");
+ const exportButton='<button class="btn secondary" type="button" data-finance-export>Export transactions</button>';
+ return heading("THE BUSINESS BEHIND THE CREATIVE WORK","Finance","Track money received, deposits, instalments, refunds and outstanding payments in one private ledger.",'<div class="page-actions">'+addButton("Record transaction","finance-transaction")+'</div>')+
+ '<div class="vv-finance-kpis"><article><span>Net revenue received</span><strong>'+esc(net)+'</strong><small>Payments received less recorded refunds</small></article><article><span>Received this month</span><strong>'+esc(monthNet)+'</strong><small>Net received in '+esc(new Date().toLocaleDateString("en-GB",{month:"long",year:"numeric"}))+'</small></article><article><span>Pending payments</span><strong>'+esc(pending)+'</strong><small>'+financeCount(S.finance,t=>t.status==="pending")+' awaiting confirmation</small></article><article><span>Refunds issued</span><strong>'+esc(refunds)+'</strong><small>'+financeCount(S.finance,refund)+' completed refunds</small></article></div>'+
+ '<div class="vv-finance-chart-grid">'+methodChart+typeChart+'</div>'+
+ '<section class="vv-finance-ledger"><div class="vv-finance-ledger-head"><div><span class="page-eyebrow">MONEY MOVEMENT</span><h3>Transaction ledger</h3><p>Use the filters to review payments by currency. Pending and failed items are not counted as collected revenue.</p></div><div class="vv-finance-filter"><label for="finance-currency-filter">Currency</label><select id="finance-currency-filter" data-finance-currency>'+filterOptions+'</select></div></div><div class="vv-finance-ledger-tools">'+exportButton+'<span>'+filtered.length+' transactions shown</span></div><div class="vv-finance-rows">'+(ledger||empty("No transactions recorded yet","Add the first client payment to begin tracking business revenue."))+'</div></section>'+
+ '<div class="vv-finance-entry-panel">'+form+'</div>'+
+ '<p class="secondary-note">Revenue totals are calculated from transactions marked Received. Refunds reduce net revenue; pending and failed payments are kept in the ledger but excluded from collected revenue. Financial data is visible to administrators only.</p>';
+}
+
 async function render(page){
- try{await load();S.page=page;root.innerHTML=({planning:renderPlanning,relationships:renderRelationships,reports:renderReports})[page]();window.scrollTo({top:0,behavior:"instant"});}
- catch(e){notify(e.message||"Could not load this workspace view");}
+ try{await load();S.page=page;const pagesMap={planning:renderPlanning,relationships:renderRelationships,reports:renderReports,finance:renderFinance};root.innerHTML=pagesMap[page]();window.scrollTo({top:0,behavior:"auto"});}
+ catch(e){notify(e.message||"Could not load this workspace view");root.innerHTML=heading("WORKSPACE","Unable to load this page","Please try again. If the issue continues, contact the console administrator.")+empty("Page unavailable",e.message||"A connection or permissions issue prevented this page from loading.");}
 }
 document.addEventListener("vv:console-navigate",e=>{const page=e.detail?.section;if(pages.includes(page))void render(page);});
 document.addEventListener("vv:console-sign-out",()=>{S.user=null;S.role="";S.page="";});
 root.addEventListener("click",async e=>{
+ const editFinance=e.target.closest("[data-finance-edit]");if(editFinance&&admin()){const tx=S.finance.find(x=>x.id===editFinance.dataset.financeEdit),form=root.querySelector('[data-form="Record a transaction"]');if(!tx||!form)return;for(const [key,value] of Object.entries(tx)){const input=form.elements.namedItem(key);if(input&&["client_id","project_id","amount","currency","transaction_type","payment_type","payment_method","status","transaction_date","reference","notes"].includes(key))input.value=value??"";}form.dataset.transactionId=tx.id;form.querySelector('button[type="submit"]').textContent="Update transaction";form.querySelector("[data-finance-reset]").hidden=false;form.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const deleteFinance=e.target.closest("[data-finance-delete]");if(deleteFinance&&admin()){const tx=S.finance.find(x=>x.id===deleteFinance.dataset.financeDelete);if(!tx||!confirm("Delete this finance transaction? This cannot be undone."))return;const result=await db.from("finance_transactions").delete().eq("id",tx.id);if(result.error){notify(result.error.message);return;}notify("Transaction deleted.");await render("finance");return;}
+ if(e.target.closest("[data-finance-export]")&&admin()){const cols=["transaction_date","client","project","transaction_type","payment_type","payment_method","status","amount","currency","reference","notes"];const rows=[cols,...S.finance.map(t=>[t.transaction_date,S.clients.find(c=>c.id===t.client_id)?.name||"",S.projects.find(p=>p.id===t.project_id)?.name||"",t.transaction_type,t.payment_type,t.payment_method,t.status,t.amount,t.currency,t.reference||"",t.notes||""])];const csv=rows.map(row=>row.map(v=>{let s=String(v??"");if(/^[=+@-]/.test(s))s="'"+s;return '"' + s.replaceAll('"','""') + '"' ;}).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="visual-verse-finance-transactions.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ if(e.target.closest("[data-finance-reset]")){const form=root.querySelector('[data-form="Record a transaction"]');if(form){form.reset();delete form.dataset.transactionId;form.querySelector('button[type="submit"]').textContent="Record transaction";form.querySelector("[data-finance-reset]").hidden=true;}return;}
  const shift=e.target.closest("[data-month-shift]");if(shift){calendarMonth.setMonth(calendarMonth.getMonth()+Number(shift.dataset.monthShift));root.innerHTML=renderPlanning();return;}
  if(e.target.closest("[data-month-today]")){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);root.innerHTML=renderPlanning();return;}
  if(e.target.closest("[data-export-report]")){
   const rows=[["Metric","Value"],["Projects",S.projects.length],["Tasks",S.tasks.length],["Tasks completed",S.tasks.filter(t=>t.status==="done").length],["Overdue tasks",S.tasks.filter(t=>t.status!=="done"&&t.due_date&&t.due_date<localIso(new Date())).length],["Clients",S.clients.length],["Hours logged",S.times.reduce((n,x)=>n+Number(x.hours),0)],["Billable hours",S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0)],["Project budget",S.projects.reduce((n,x)=>n+Number(x.budget||0),0)]];
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="visual-verse-studio-report.csv";a.click();URL.revokeObjectURL(url);return;
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="visual-verse-studio-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
  }
 });
 root.addEventListener("change",async e=>{
+ const currency=e.target.closest("[data-finance-currency]");if(currency&&admin()){S.financeCurrency=currency.value;root.innerHTML=renderFinance();return;}
  const m=e.target.closest("[data-milestone]");if(!m||!manager())return;
  const result=await db.from("project_milestones").update({status:m.value,completed_at:m.value==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",m.dataset.milestone);
  if(result.error){notify(result.error.message);return;}notify("Milestone updated.");await render(S.page);
@@ -135,7 +180,12 @@ root.addEventListener("submit",async e=>{
  const form=e.target.closest("[data-form]");if(!form)return;e.preventDefault();const v=Object.fromEntries(new FormData(form).entries()),button=form.querySelector("button");button.disabled=true;
  try{
   let result;
-  if(form.dataset.form==="Add a milestone"){
+  if(form.dataset.form==="Record a transaction"){
+   if(!admin())throw Error("Administrator access required.");
+   const payload={client_id:v.client_id||null,project_id:v.project_id||null,amount:Number(v.amount),currency:String(v.currency||"KES").toUpperCase(),transaction_type:v.transaction_type,payment_type:v.payment_type,payment_method:v.payment_method,status:v.status,transaction_date:v.transaction_date,reference:v.reference||null,notes:v.notes||null,updated_at:new Date().toISOString()};
+   if(!Number.isFinite(payload.amount)||payload.amount<=0)throw Error("Enter an amount greater than zero.");
+   result=form.dataset.transactionId?await db.from("finance_transactions").update(payload).eq("id",form.dataset.transactionId):await db.from("finance_transactions").insert({...payload,created_by:S.user.id});
+  }else if(form.dataset.form==="Add a milestone"){
    if(!manager())throw Error("Project manager access required.");
    result=await db.from("project_milestones").insert({project_id:v.project_id,title:v.title,due_date:v.due_date||null,description:v.description||null,created_by:S.user.id});
   }else if(form.dataset.form==="Log a client interaction"){
@@ -147,6 +197,6 @@ root.addEventListener("submit",async e=>{
   }else if(form.dataset.form==="Log project time"){
    const selectedTask=S.tasks.find(t=>t.id===v.task_id);if(selectedTask&&selectedTask.project_id!==v.project_id)throw Error("Choose a task from the selected project.");result=await db.from("time_entries").insert({project_id:v.project_id,task_id:v.task_id||null,user_id:S.user.id,work_date:v.work_date,hours:Number(v.hours),description:v.description||null,billable:v.billable==="on"});
   }
-  if(result?.error)throw result.error;notify("Saved successfully.");await render(S.page);
+  if(result?.error)throw result.error;notify(form.dataset.transactionId?"Transaction updated.":"Saved successfully.");await render(S.page);
  }catch(error){notify(error.message||"Unable to save.");button.disabled=false;}
 });
