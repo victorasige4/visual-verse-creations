@@ -17,6 +17,7 @@ export type BackgroundCubesGridProps = {
   speed?: number;
   damping?: number;
   idleDelay?: number;
+  idleRipples?: boolean;
   glowColor?: string;
   glow?: number;
   gridSize?: number;
@@ -44,6 +45,7 @@ export function BackgroundCubesGrid({
   speed = 7,
   damping = 0.08,
   idleDelay = 1.5,
+  idleRipples = true,
   glowColor = "#a8a29e",
   glow = 0.5,
   gridSize = 44,
