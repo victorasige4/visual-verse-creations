@@ -105,15 +105,15 @@ export default defineConfig({
         quote: resolve(process.cwd(), "request-quote.html"),
         "console-uploader": resolve(process.cwd(), "src/console-file-upload.tsx"),
         "console-dock": resolve(process.cwd(), "src/console-floating-dock.tsx"),
-        "console-liquid-glass": resolve(process.cwd(), "src/console-login-liquid-glass.tsx"),
+        "console-background-boxes": resolve(process.cwd(), "src/console-login-background-boxes.tsx"),
       },
       output: {
         entryFileNames: (chunk) => chunk.name === "console-uploader"
           ? "console-assets/console-file-upload.js"
           : chunk.name === "console-dock"
             ? "console-assets/console-floating-dock.js"
-            : chunk.name === "console-liquid-glass"
-              ? "console-assets/console-liquid-glass.js"
+            : chunk.name === "console-background-boxes"
+              ? "console-assets/console-background-boxes.js"
               : "assets/[name]-[hash].js",
       },
     },
