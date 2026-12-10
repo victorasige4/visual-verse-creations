@@ -1,88 +1,142 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
 const db=createClient("https://jajkrkeaatksmleohzif.supabase.co","sb_publishable_PTHazoDBGgz9Jnjil1SyVQ_XZpvFpsG",{auth:{persistSession:true,autoRefreshToken:true,storage:sessionStorage,storageKey:"vv-studio-console-session-v2",flowType:"implicit",detectSessionInUrl:true}});
-const root=document.getElementById("screen-content"),dock=document.getElementById("vv-console-dock-root");
-const S={user:null,role:"",projects:[],clients:[],tasks:[],milestones:[],touches:[],deliverables:[],times:[],members:[],page:""};
-const pages=["planning","relationships","deliverables","reports"],admin=()=>["admin","super_admin"].includes(S.role),manager=()=>["admin","super_admin","project_manager"].includes(S.role);
+const root=document.getElementById("screen-content");
+const S={user:null,role:"",projects:[],clients:[],tasks:[],milestones:[],touches:[],times:[],members:[],requests:[],page:""};
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+const pages=["planning","relationships","reports"],admin=()=>["admin","super_admin"].includes(S.role),manager=()=>["admin","super_admin","project_manager"].includes(S.role);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nice=v=>String(v||"").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
-const pn=id=>S.projects.find(x=>x.id===id)?.name||"Project",cn=id=>S.clients.find(x=>x.id===id)?.name||"Client";
-const msg=t=>{const n=document.getElementById("notice");if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,4500)}};
-const opts=(a,fn)=>a.map(x=>'<option value="'+esc(x.id)+'">'+esc(fn(x))+'</option>').join("");
-const field=(label,name,type,required)=>'<label>'+label+'<input name="'+name+'" type="'+(type||"text")+'" '+(required?"required":"")+'></label>';
-const panel=(title,body)=>'<section class="panel vv-agency-panel"><h3>'+title+'</h3>'+body+'</section>';
+const pn=id=>S.projects.find(x=>x.id===id)?.name||"Project";
+const cn=id=>S.clients.find(x=>x.id===id)?.name||"Client";
+const notify=t=>{const n=document.getElementById("notice");if(n){n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,4500)}};
+const options=(a,fn)=>a.map(x=>'<option value="'+esc(x.id)+'">'+esc(fn(x))+'</option>').join("");
+const field=(label,name,type="text",required=false)=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+(required?"required":"")+'></label>';
+const panel=(title,body,eyebrow="")=>'<section class="panel vv-os-panel"><div class="vv-os-panel-head">'+(eyebrow?'<span class="page-eyebrow">'+eyebrow+'</span>':"")+'<h3>'+title+'</h3></div>'+body+'</section>';
 const empty=(a,b)=>'<div class="empty"><strong>'+a+'</strong>'+b+'</div>';
-const stages=[["brief","Brief"],["in_production","In production"],["internal_review","Internal review"],["client_review","Client review"],["revision","Revision"],["approved","Approved"],["delivered","Delivered"]];
+const statusPill=s=>'<span class="vv-os-pill '+esc(s||"")+'">'+esc(nice(s||"upcoming"))+'</span>';
+const stages=[["upcoming","Upcoming"],["in_progress","In progress"],["blocked","Blocked"],["completed","Completed"]];
 async function load(){
  const {data:{session}}=await db.auth.getSession();if(!session)throw Error("Session expired. Sign in again.");
- const {data:m}=await db.from("team_memberships").select("role,status").eq("user_id",session.user.id).maybeSingle();if(!m||m.status!=="active")throw Error("This account is not authorized.");
+ const {data:m,error}=await db.from("team_memberships").select("role,status").eq("user_id",session.user.id).maybeSingle();
+ if(error||!m||m.status!=="active")throw Error("This account is not authorized.");
  S.user=session.user;S.role=m.role;
- const qs=await Promise.all([
- db.from("projects").select("id,name,client_id,status,due_date,planned_start_date,budget,health_status").order("created_at",{ascending:false}),
- db.from("clients").select("id,name,email").order("name"),
- db.from("tasks").select("id,title,project_id,status,due_date,priority,assigned_to"),
- db.from("project_milestones").select("id,project_id,title,due_date,status,description").order("due_date"),
- db.from("client_interactions").select("id,client_id,project_id,interaction_type,subject,notes,interaction_date").order("interaction_date",{ascending:false}).limit(100),
- db.from("deliverables").select("id,project_id,title,deliverable_type,status,due_date,version").order("due_date"),
- db.from("time_entries").select("id,project_id,task_id,user_id,work_date,hours,description,billable").order("work_date",{ascending:false}).limit(300)
+ const q=await Promise.all([
+  db.from("projects").select("id,name,client_id,status,due_date,planned_start_date,budget,health_status,created_at").order("created_at",{ascending:false}),
+  db.from("clients").select("id,name,email,phone,relationship_status,follow_up_date,follow_up_note,client_source,created_at").order("name"),
+  db.from("tasks").select("id,title,project_id,status,due_date,start_date,priority,assigned_to,estimated_hours,actual_hours").order("due_date"),
+  db.from("project_milestones").select("id,project_id,title,due_date,status,description,sort_order,created_at").order("due_date"),
+  db.from("client_interactions").select("id,client_id,project_id,interaction_type,subject,notes,interaction_date").order("interaction_date",{ascending:false}).limit(150),
+  db.from("time_entries").select("id,project_id,task_id,user_id,work_date,hours,description,billable").order("work_date",{ascending:false}).limit(500)
  ]);
- [S.projects,S.clients,S.tasks,S.milestones,S.touches,S.deliverables,S.times]=qs.map(x=>x.data||[]);
- if(admin()){const r=await db.functions.invoke("studio-team",{body:{action:"members"}});S.members=r.data?.ok?r.data.members.filter(x=>x.status==="active"):[]}
+ [S.projects,S.clients,S.tasks,S.milestones,S.touches,S.times]=q.map(x=>x.data||[]);
+ for(let i=0;i<q.length;i++)if(q[i].error)throw q[i].error;
+ if(admin()){
+  const [members,requests]=await Promise.all([
+   db.functions.invoke("studio-team",{body:{action:"members"}}),
+   db.from("website_requests").select("id,created_at,source,channel,name,email,subject,brief,status").order("created_at",{ascending:false}).limit(250)
+  ]);
+  S.members=members.data?.ok?members.data.members.filter(x=>x.status==="active"):[];
+  S.requests=requests.data||[];
+ }
 }
-function header(k,t,c){return '<div class="page-heading"><div><span class="page-eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-copy">'+c+'</p></div></div>'}
-function setPage(p){S.page=p;dock.dataset.view=p;dock.dataset.admin=String(admin());document.getElementById("page-crumb").textContent=p.toUpperCase();document.dispatchEvent(new CustomEvent("vv:console-dock-state",{detail:{view:p,admin:admin()}}))}
+function heading(k,t,d,action=""){return '<div class="page-heading"><div><span class="page-eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-copy">'+d+'</p></div>'+action+'</div>'}
+function formBox(title,body){return '<form class="vv-os-form" data-form="'+title+'"><h4>'+title+'</h4>'+body+'</form>'}
+function eventList(date){
+ const iso=date.toISOString().slice(0,10);
+ const ev=[];
+ S.projects.filter(p=>p.due_date===iso||p.planned_start_date===iso).forEach(p=>ev.push({kind:p.planned_start_date===iso?"Project start":"Project deadline",title:p.name,project:p.id,status:p.status}));
+ S.tasks.filter(t=>t.due_date===iso||t.start_date===iso).forEach(t=>ev.push({kind:t.start_date===iso?"Task start":"Task deadline",title:t.title,project:t.project_id,status:t.status}));
+ S.milestones.filter(m=>m.due_date===iso).forEach(m=>ev.push({kind:"Milestone",title:m.title,project:m.project_id,status:m.status}));
+ return ev;
+}
+function renderCalendar(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=new Date();today.setHours(0,0,0,0);
+ const cells=[];
+ for(let i=0;i<offset;i++)cells.push('<div class="vv-calendar-blank"></div>');
+ for(let day=1;day<=days;day++){
+  const date=new Date(y,m,day),events=eventList(date),isToday=date.getTime()===today.getTime();
+  cells.push('<article class="vv-calendar-day '+(isToday?"is-today":"")+(events.length?" has-events":"")+'"><div class="vv-calendar-day-top"><span>'+day+'</span>'+(events.length?'<b>'+events.length+'</b>':"")+'</div><div class="vv-calendar-events">'+events.slice(0,3).map(ev=>'<div class="vv-calendar-event '+esc(ev.kind.toLowerCase().replaceAll(" ","-"))+'" title="'+esc(ev.kind+": "+ev.title)+'"><small>'+esc(ev.kind)+'</small><strong>'+esc(ev.title)+'</strong></div>').join("")+(events.length>3?'<small class="vv-calendar-more">+'+(events.length-3)+' more</small>':"")+'</div></article>');
+ }
+ const label=calendarMonth.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+ return '<section class="vv-calendar-shell"><div class="vv-calendar-toolbar"><div><span class="page-eyebrow">STUDIO SCHEDULE</span><h3>'+label+'</h3><p>Projects, tasks and milestones on one monthly calendar.</p></div><div class="vv-calendar-nav"><button type="button" data-month-shift="-1" aria-label="Previous month">←</button><button type="button" data-month-today>Today</button><button type="button" data-month-shift="1" aria-label="Next month">→</button></div></div><div class="vv-calendar-legend"><span><i class="project-start"></i> Project start</span><span><i class="project-deadline"></i> Project deadline</span><span><i class="task-deadline"></i> Task deadline</span><span><i class="milestone"></i> Milestone</span></div><div class="vv-calendar-grid vv-calendar-weekdays">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div>'+d+'</div>').join("")+'</div><div class="vv-calendar-grid vv-calendar-month">'+cells.join("")+'</div></section>';
+}
+function renderMilestones(){
+ const rows=S.milestones.slice().sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999"));
+ return '<section class="vv-milestone-section"><div class="vv-section-title"><div><span class="page-eyebrow">PROJECT CHECKPOINTS</span><h3>Milestone tracker</h3><p>Milestones are the meaningful moments between kickoff and final delivery.</p></div><span class="vv-reminder-count">'+rows.length+' milestones</span></div><div class="vv-milestone-grid">'+(rows.length?rows.map((m,i)=>'<article class="vv-milestone-card"><div class="vv-milestone-card-top"><span class="vv-milestone-index">'+String(i+1).padStart(2,"0")+'</span>'+statusPill(m.status)+'</div><h4>'+esc(m.title)+'</h4><p>'+esc(m.description||"A key checkpoint in the project journey.")+'</p><div class="vv-milestone-meta"><span>'+esc(pn(m.project_id))+'</span><strong>'+esc(m.due_date||"Date not set")+'</strong></div>'+(manager()?'<label class="vv-milestone-status">Update checkpoint<select data-milestone="'+m.id+'">'+stages.map(([v,l])=>'<option value="'+v+'" '+(m.status===v?"selected":"")+'>'+l+'</option>').join("")+'</select></label>':"")+'</article>').join(""):empty("No milestones yet","Add the first project checkpoint to map important approvals and handovers."))+'</div></section>';
+}
 function renderPlanning(){
- const proj=S.projects.map(p=>'<div class="vv-agency-row"><div><strong>'+esc(p.name)+'</strong><small>Start: '+esc(p.planned_start_date||"Not planned")+' · Due: '+esc(p.due_date||"Not set")+' · Budget: '+(p.budget??"—")+'</small></div><span class="vv-agency-pill">'+nice(p.health_status||"on_track")+'</span></div>').join("")||empty("No projects yet","Create a project first.");
- const milestones=S.milestones.map(m=>'<div class="vv-agency-row"><div><strong>'+esc(m.title)+'</strong><small>'+esc(pn(m.project_id))+' · '+esc(m.due_date||"No date")+'</small></div>'+(manager()?'<select data-milestone="'+m.id+'">'+["upcoming","in_progress","blocked","completed"].map(v=>'<option '+(m.status===v?"selected":"")+' value="'+v+'">'+nice(v)+'</option>').join("")+'</select>':'<b>'+nice(m.status)+'</b>')+'</div>').join("")||empty("No milestones planned","Add approval gates and delivery checkpoints.");
- const plan=admin()?'<form data-form="plan"><h4>Update project dates and budget</h4><select name="project_id" required>'+opts(S.projects,p=>p.name)+'</select>'+field("Project type","project_type","text")+field("Planned start","planned_start_date","date")+field("Target delivery","due_date","date")+field("Budget","budget","number")+'<select name="health_status"><option value="on_track">On track</option><option value="at_risk">At risk</option><option value="off_track">Off track</option></select><button class="btn primary">Save plan</button></form>':"";
- const mile=manager()?'<form data-form="milestone"><h4>Add milestone</h4><select name="project_id" required>'+opts(S.projects,p=>p.name)+'</select>'+field("Milestone title","title","text",true)+field("Target date","due_date","date")+'<button class="btn primary">Add milestone</button></form>':"";
- const assign=admin()&&S.members.length?'<form data-form="assign"><h4>Assign a task</h4><select name="task_id" required>'+opts(S.tasks,t=>t.title+" — "+pn(t.project_id))+'</select><select name="assigned_to" required>'+opts(S.members,m=>m.email||m.display_name||m.user_id)+'</select><select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option></select>'+field("Start date","start_date","date")+field("Due date","due_date","date")+field("Estimated hours","estimated_hours","number")+'<button class="btn primary">Save assignment</button></form>':"";
- return header("THE DELIVERY BLUEPRINT","Project planning","Set planned start dates, budgets, milestones and clear ownership.")+
- panel("Portfolio plans",proj)+panel("Milestone tracker",milestones)+
- '<div class="vv-agency-grid">'+(plan?panel("Project controls",plan):"")+(mile?panel("New milestone",mile):"")+(assign?panel("Team assignments",assign):"")+'</div>';
+ const form=manager()?formBox("Add a milestone",'<select name="project_id" required><option value="">Choose a project</option>'+options(S.projects,p=>p.name)+'</select>'+field("Milestone title","title","text",true)+field("Target date","due_date","date")+ '<label>What needs to happen?<textarea name="description" rows="3"></textarea></label><button class="btn primary">Add milestone</button>'):"";
+ const due=S.tasks.filter(t=>t.due_date&&t.status!=="done"&&t.due_date<new Date().toISOString().slice(0,10)).length;
+ const stats='<div class="vv-planning-stats"><article><span>Projects scheduled</span><strong>'+S.projects.filter(p=>p.due_date||p.planned_start_date).length+'</strong></article><article><span>Milestones</span><strong>'+S.milestones.length+'</strong></article><article><span>Overdue tasks</span><strong>'+due+'</strong></article></div>';
+ return heading("PLAN THE WORK, NOT JUST THE DEADLINE","Planning","Move through the calendar month by month, then track the milestones that keep projects on course.")+stats+renderCalendar()+renderMilestones()+(form?panel("Create a checkpoint",form):"");
 }
 function renderRelationships(){
- const rows=S.touches.map(x=>'<div class="vv-touchpoint"><strong>'+esc(x.subject)+'</strong><small>'+esc(cn(x.client_id))+' · '+nice(x.interaction_type)+' · '+new Date(x.interaction_date).toLocaleString()+'</small><p>'+esc(x.notes||"")+'</p></div>').join("")||empty("No client touchpoints yet","Log calls, meetings, reviews and important client decisions.");
- const form=admin()?'<form data-form="touch"><h4>Log client interaction</h4><select name="client_id" required>'+opts(S.clients,c=>c.name)+'</select><select name="project_id"><option value="">No project</option>'+opts(S.projects,p=>p.name)+'</select><select name="interaction_type"><option>meeting</option><option>call</option><option>email</option><option>message</option><option>review</option><option>note</option></select>'+field("Subject","subject","text",true)+'<label>Notes<textarea name="notes" rows="4"></textarea></label><button class="btn primary">Save interaction</button></form>':empty("Client relationship history","Administrators manage interaction records.");
- return header("EVERY RELATIONSHIP MATTERS","Client relationships","Keep conversations, feedback and next steps connected to the client and project.")+'<div class="vv-agency-grid">'+panel("Relationship timeline",rows)+(form?panel("Communication log",form):"")+'</div>';
+ const today=new Date().toISOString().slice(0,10);
+ const due=S.clients.filter(c=>c.relationship_status==="active"&&c.follow_up_date).sort((a,b)=>a.follow_up_date.localeCompare(b.follow_up_date));
+ const overdue=due.filter(c=>c.follow_up_date<=today);
+ const recent=S.touches.slice(0,30);
+ const follow=due.length?due.map(c=>'<article class="vv-relationship-followup"><div class="vv-rel-date"><strong>'+esc(new Date(c.follow_up_date+"T12:00:00").toLocaleDateString("en-GB",{day:"2-digit"}))+'</strong><small>'+esc(new Date(c.follow_up_date+"T12:00:00").toLocaleDateString("en-GB",{month:"short"}))+'</small></div><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.follow_up_note||"A relationship check-in is due.")+'</small></div><a class="vv-text-action" href="'+(c.email?'mailto:'+esc(c.email):'tel:'+esc(c.phone||''))+'">Reach out</a></article>').join(""):empty("No follow-ups scheduled","Set a reach-out date on the Clients page to see it here.");
+ const timeline=recent.length?recent.map(x=>'<article class="vv-interaction-card"><div class="vv-interaction-icon">'+esc((x.interaction_type||"note").slice(0,1).toUpperCase())+'</div><div class="vv-interaction-content"><div><strong>'+esc(x.subject)+'</strong><span>'+esc(nice(x.interaction_type))+'</span></div><small>'+esc(cn(x.client_id))+(x.project_id?" · "+esc(pn(x.project_id)):"")+' · '+esc(new Date(x.interaction_date).toLocaleString("en-GB"))+'</small><p>'+esc(x.notes||"No additional notes.")+'</p></div></article>').join(""):empty("No conversations logged yet","Record client calls, meetings, reviews and decisions to build a useful relationship history.");
+ const form=admin()?formBox("Log a client interaction",'<select name="client_id" required><option value="">Choose a client</option>'+options(S.clients,c=>c.name)+'</select><select name="project_id"><option value="">No related project</option>'+options(S.projects,p=>p.name)+'</select><select name="interaction_type"><option value="meeting">Meeting</option><option value="call">Call</option><option value="email">Email</option><option value="message">Message</option><option value="review">Review</option><option value="note">Note</option></select>'+field("Subject","subject","text",true)+'<label>Conversation notes<textarea name="notes" rows="4"></textarea></label><button class="btn primary">Save touchpoint</button>'):"";
+ return heading("RELATIONSHIPS ARE BUILT OVER TIME","Client relationships","A studio relationship timeline: know who needs attention, remember every conversation and keep the next step visible.")+
+ '<div class="vv-rel-overview"><article><span>Active relationships</span><strong>'+S.clients.filter(c=>c.relationship_status==="active").length+'</strong></article><article><span>Follow-ups due</span><strong>'+overdue.length+'</strong></article><article><span>Touchpoints logged</span><strong>'+S.touches.length+'</strong></article></div>'+
+ '<div class="vv-rel-layout"><div><section class="vv-rel-followups"><div class="vv-section-title"><div><span class="page-eyebrow">NEXT CONVERSATIONS</span><h3>Reach-out queue</h3><p>Upcoming and overdue check-ins for active clients.</p></div><span class="vv-reminder-count">'+due.length+' queued</span></div>'+follow+'</section>'+panel("Conversation timeline",timeline,"RELATIONSHIP HISTORY")+'</div>'+(form?panel("Capture a touchpoint",form,"KEEP THE CONTEXT"): "")+'</div>';
 }
-function renderDeliverables(){
- const form=manager()?'<form data-form="deliverable"><h4>Register a creative output</h4><select name="project_id" required>'+opts(S.projects,p=>p.name)+'</select>'+field("Deliverable title","title","text",true)+'<select name="deliverable_type"><option value="design">Design</option><option value="brand_asset">Brand asset</option><option value="website">Website</option><option value="video">Video</option><option value="photography">Photography</option><option value="document">Document</option><option value="campaign">Campaign</option><option value="other">Other</option></select>'+field("Deadline","due_date","date")+(admin()&&S.members.length?'<select name="assigned_to"><option value="">Unassigned</option>'+opts(S.members,m=>m.email||m.display_name||m.user_id)+'</select>':"")+'<label>Brief<textarea name="description" rows="3"></textarea></label><button class="btn primary">Create deliverable</button></form>':"";
- const board=stages.map(([v,l])=>'<section class="vv-production-column"><header>'+l+' <b>'+S.deliverables.filter(d=>d.status===v).length+'</b></header>'+S.deliverables.filter(d=>d.status===v).map(d=>'<article class="vv-production-card"><small>'+esc(pn(d.project_id))+' · v'+d.version+'</small><strong>'+esc(d.title)+'</strong><span>'+nice(d.deliverable_type)+' · '+esc(d.due_date||"No deadline")+'</span>'+(manager()?'<select data-deliverable="'+d.id+'">'+stages.map(([sv,sl])=>'<option value="'+sv+'" '+(sv===v?"selected":"")+'>'+sl+'</option>').join("")+'</select>':'<b>'+l+'</b>')+'</article>').join("")+'</section>').join("");
- return header("THE CREATIVE PRODUCTION LINE","Deliverables","Move creative work from brief through production, review, approval and final handoff.")+'<div class="vv-production-scroll"><div class="vv-production-board">'+board+'</div></div>'+(form?panel("Production intake",form):"");
+function pie(title,sub,rows){
+ const total=rows.reduce((n,x)=>n+x.value,0);let cursor=0;
+ const stops=rows.map(x=>{const start=cursor;cursor+=total?x.value/total*100:0;return x.color+" "+start+"% "+cursor+"%";});
+ return '<section class="vv-report-chart"><div class="vv-report-chart-head"><div><h3>'+title+'</h3><p>'+sub+'</p></div><span>'+total+'</span></div><div class="vv-report-chart-body"><div class="vv-report-pie" style="--report-stops:'+(total?stops.join(","):"#e8e4df 0% 100%")+'"><div><strong>'+total+'</strong><small>TOTAL</small></div></div><div class="vv-report-legend">'+rows.map(x=>'<div><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'</strong></div>').join("")+'</div></div></section>';
 }
 function renderReports(){
- const done=S.tasks.filter(t=>t.status==="done").length,over=S.tasks.filter(t=>t.status!=="done"&&t.due_date&&t.due_date<new Date().toISOString().slice(0,10)).length;
- const hours=S.times.reduce((n,x)=>n+Number(x.hours),0),bill=S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0);
- const pct=S.tasks.length?Math.round(done/S.tasks.length*100):0,budget=S.projects.reduce((n,x)=>n+Number(x.budget||0),0);
- const cards=[["Task completion",pct+"%"],["Open projects",S.projects.filter(p=>!["delivered","cancelled"].includes(p.status)).length],["Overdue tasks",over],["Hours logged",hours.toFixed(1)],["Billable hours",bill.toFixed(1)],["Planned budget",budget.toLocaleString()]];
- const kpis='<div class="vv-report-grid">'+cards.map(x=>'<article class="vv-report-card"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></article>').join("")+'</div>';
- const workload=admin()?S.members.map(m=>'<div class="vv-agency-row"><strong>'+esc(m.email||m.display_name||"Team member")+'</strong><span>'+S.tasks.filter(t=>t.assigned_to===m.user_id&&t.status!=="done").length+' open tasks</span></div>').join(""):empty("Team workload is restricted","Only administrators can see individual team capacity.");
- const time='<form data-form="time"><h4>Log time against a project</h4><select name="project_id" required>'+opts(S.projects,p=>p.name)+'</select><select name="task_id"><option value="">No task</option>'+opts(S.tasks,t=>t.title)+'</select>'+field("Work date","work_date","date",true)+field("Hours","hours","number",true)+'<label>Work summary<textarea name="description" rows="2"></textarea></label><label><input type="checkbox" name="billable" checked> Billable</label><button class="btn primary">Save time</button></form>';
- const recent=S.times.slice(0,10).map(x=>'<div class="vv-agency-row"><strong>'+esc(pn(x.project_id))+' · '+esc(x.work_date)+'</strong><span>'+Number(x.hours).toFixed(1)+'h</span></div>').join("")||empty("No time logged","Start recording effort to understand delivery economics.");
- return header("INSIGHT INTO THE WORK","Performance reports","Monitor delivery, overdue work, team capacity, time investment and project budgets.")+kpis+'<div class="vv-agency-grid">'+panel("Team workload",workload)+panel("Recent time entries",recent)+'</div>'+panel("Time tracking",time);
+ const today=new Date().toISOString().slice(0,10),open=S.tasks.filter(t=>t.status!=="done"),done=S.tasks.length-open.length,over=open.filter(t=>t.due_date&&t.due_date<today).length;
+ const hours=S.times.reduce((n,x)=>n+Number(x.hours),0),billable=S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0),budget=S.projects.reduce((n,x)=>n+Number(x.budget||0),0);
+ const pct=S.tasks.length?Math.round(done/S.tasks.length*100):0;
+ const kpis=[["Task completion",pct+"%"],["Open tasks",open.length],["Overdue tasks",over],["Tracked hours",hours.toFixed(1)],["Billable hours",billable.toFixed(1)],["Planned budget",budget.toLocaleString()]];
+ const cards='<div class="vv-report-kpis">'+kpis.map(x=>'<article><span>'+x[0]+'</span><strong>'+x[1]+'</strong></article>').join("")+'</div>';
+ const colors=["#8b2945","#c49a43","#3d7d79","#8d9da6","#b77a63","#c9b7a0"];
+ const pRows=[["To Do","planning"],["In Progress","in_progress"],["In Review","in_review"],["Delivered","delivered"],["On Hold","on_hold"],["Cancelled","cancelled"]].map((x,i)=>({label:x[0],value:S.projects.filter(p=>p.status===x[1]).length,color:colors[i]}));
+ const tRows=[["To Do","todo"],["In Progress","in_progress"],["In Review","in_review"],["Done","done"]].map((x,i)=>({label:x[0],value:S.tasks.filter(t=>t.status===x[1]).length,color:colors[i]}));
+ const cRows=[["Active","active"],["Inactive","inactive"],["One-time","one_time"]].map((x,i)=>({label:x[0],value:S.clients.filter(c=>(c.relationship_status||"active")===x[1]).length,color:colors[i]}));
+ const monthly=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.toISOString().slice(0,7);return {label:d.toLocaleDateString("en-GB",{month:"short"}),value:S.times.filter(t=>t.work_date?.slice(0,7)===key).reduce((n,t)=>n+Number(t.hours),0)};});
+ const max=Math.max(1,...monthly.map(x=>x.value));
+ const trend='<section class="vv-report-chart vv-report-trend"><div class="vv-report-chart-head"><div><h3>Time investment</h3><p>Hours logged by month over the last six months.</p></div><span>'+hours.toFixed(1)+'h</span></div><div class="vv-month-bars">'+monthly.map(x=>'<div><strong>'+x.value.toFixed(1)+'h</strong><i style="--month-height:'+Math.max(4,x.value/max*100)+'%"></i><small>'+x.label+'</small></div>').join("")+'</div></section>';
+ const workload=admin()?S.members.map(m=>{const count=S.tasks.filter(t=>t.assigned_to===m.user_id&&t.status!=="done").length;return {name:m.display_name||m.email||"Team member",count};}).sort((a,b)=>b.count-a.count):[];
+ const loadHtml=workload.length?workload.map(x=>'<div class="vv-report-workload"><span>'+esc(x.name)+'</span><div><i style="--workload:'+Math.min(100,x.count/Math.max(1,...workload.map(y=>y.count))*100)+'%"></i></div><strong>'+x.count+'</strong></div>').join(""):empty("No team workload data","Assign tasks to teammates to see workload distribution.");
+ return heading("MEASURE THE WORK THAT MATTERS","Studio reports","A live picture of delivery, client mix, time investment and team capacity.",'<button class="btn secondary" type="button" data-export-report>Export CSV</button>')+cards+
+ '<div class="vv-report-chart-grid">'+pie("Project portfolio","Project count by delivery stage.",pRows)+pie("Task health","Task count by completion stage.",tRows)+pie("Client relationships","Your current client mix.",cRows)+trend+'</div>'+
+ panel("Team workload",loadHtml,"CAPACITY & OWNERSHIP")+
+ '<p class="secondary-note">Reports are calculated from the records your account can access. Budget totals use the amounts entered in project plans; time trends use logged time entries.</p>';
 }
 async function render(page){
- try{await load();setPage(page);root.innerHTML=({planning:renderPlanning,relationships:renderRelationships,deliverables:renderDeliverables,reports:renderReports})[page]();window.scrollTo({top:0,behavior:"instant"})}
- catch(e){msg(e.message||"Could not load this workspace view")}
+ try{await load();S.page=page;root.innerHTML=({planning:renderPlanning,relationships:renderRelationships,reports:renderReports})[page]();window.scrollTo({top:0,behavior:"instant"});}
+ catch(e){notify(e.message||"Could not load this workspace view");}
 }
-root.addEventListener("submit",async e=>{
- const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f).entries()),kind=f.dataset.form,b=f.querySelector("button");b.disabled=true;
- try{
- let r;
- if(kind==="plan"){if(!admin())throw Error("Administrator access required.");const p={};["planned_start_date","due_date","budget","project_type","health_status"].forEach(k=>{if(v[k])p[k]=k==="budget"?Number(v[k]):v[k]});r=await db.from("projects").update(p).eq("id",v.project_id)}
- if(kind==="milestone")r=await db.from("project_milestones").insert({project_id:v.project_id,title:v.title,due_date:v.due_date||null,created_by:S.user.id});
- if(kind==="touch"){if(!admin())throw Error("Administrator access required.");r=await db.from("client_interactions").insert({client_id:v.client_id,project_id:v.project_id||null,interaction_type:v.interaction_type,subject:v.subject,notes:v.notes||null,created_by:S.user.id})}
- if(kind==="deliverable")r=await db.from("deliverables").insert({project_id:v.project_id,title:v.title,deliverable_type:v.deliverable_type,description:v.description||null,due_date:v.due_date||null,assigned_to:v.assigned_to||null,created_by:S.user.id});
- if(kind==="time")r=await db.from("time_entries").insert({project_id:v.project_id,task_id:v.task_id||null,user_id:S.user.id,work_date:v.work_date,hours:Number(v.hours),description:v.description||null,billable:f.querySelector('[name="billable"]').checked});
- if(kind==="assign"){if(!admin())throw Error("Administrator access required.");r=await db.from("tasks").update({assigned_to:v.assigned_to,priority:v.priority,start_date:v.start_date||null,due_date:v.due_date||null,estimated_hours:v.estimated_hours?Number(v.estimated_hours):null}).eq("id",v.task_id)}
- if(r?.error)throw r.error;msg("Saved successfully.");await render(S.page)
- }catch(err){msg(err.message||"Unable to save.");b.disabled=false}
+document.addEventListener("vv:console-navigate",e=>{const page=e.detail?.section;if(pages.includes(page))void render(page);});
+document.addEventListener("vv:console-sign-out",()=>{S.user=null;S.role="";S.page="";});
+root.addEventListener("click",async e=>{
+ const shift=e.target.closest("[data-month-shift]");if(shift){calendarMonth.setMonth(calendarMonth.getMonth()+Number(shift.dataset.monthShift));root.innerHTML=renderPlanning();return;}
+ if(e.target.closest("[data-month-today]")){calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);root.innerHTML=renderPlanning();return;}
+ if(e.target.closest("[data-export-report]")){
+  const rows=[["Metric","Value"],["Projects",S.projects.length],["Tasks",S.tasks.length],["Tasks completed",S.tasks.filter(t=>t.status==="done").length],["Overdue tasks",S.tasks.filter(t=>t.status!=="done"&&t.due_date&&t.due_date<new Date().toISOString().slice(0,10)).length],["Clients",S.clients.length],["Hours logged",S.times.reduce((n,x)=>n+Number(x.hours),0)],["Billable hours",S.times.filter(x=>x.billable).reduce((n,x)=>n+Number(x.hours),0)],["Project budget",S.projects.reduce((n,x)=>n+Number(x.budget||0),0)]];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="visual-verse-studio-report.csv";a.click();URL.revokeObjectURL(url);return;
+ }
 });
 root.addEventListener("change",async e=>{
- const m=e.target.closest("[data-milestone]"),d=e.target.closest("[data-deliverable]");if(!m&&!d)return;
- const table=m?"project_milestones":"deliverables",id=m?m.dataset.milestone:d.dataset.deliverable,status=e.target.value;
- const patch=m?{status,completed_at:status==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()}:{status,approved_at:status==="approved"?new Date().toISOString():null,updated_at:new Date().toISOString()};
- const r=await db.from(table).update(patch).eq("id",id);if(r.error)msg(r.error.message);else{msg("Workflow updated.");await render(S.page)}
+ const m=e.target.closest("[data-milestone]");if(!m||!manager())return;
+ const result=await db.from("project_milestones").update({status:m.value,completed_at:m.value==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",m.dataset.milestone);
+ if(result.error){notify(result.error.message);return;}notify("Milestone updated.");await render(S.page);
 });
-document.addEventListener("vv:console-navigate",e=>{const p=e.detail?.section;if(pages.includes(p))void render(p);else S.page=""});
-document.addEventListener("vv:console-sign-out",()=>{S.user=null;S.role="";S.page=""});
+root.addEventListener("submit",async e=>{
+ const form=e.target.closest("[data-form]");if(!form)return;e.preventDefault();const v=Object.fromEntries(new FormData(form).entries()),button=form.querySelector("button[type=submit]");button.disabled=true;
+ try{
+  let result;
+  if(form.dataset.form==="Add a milestone"){
+   if(!manager())throw Error("Project manager access required.");
+   result=await db.from("project_milestones").insert({project_id:v.project_id,title:v.title,due_date:v.due_date||null,description:v.description||null,created_by:S.user.id});
+  }else if(form.dataset.form==="Log a client interaction"){
+   if(!admin())throw Error("Administrator access required.");
+   result=await db.from("client_interactions").insert({client_id:v.client_id,project_id:v.project_id||null,interaction_type:v.interaction_type,subject:v.subject,notes:v.notes||null,created_by:S.user.id});
+  }
+  if(result?.error)throw result.error;notify("Saved successfully.");await render(S.page);
+ }catch(error){notify(error.message||"Unable to save.");button.disabled=false;}
+});
