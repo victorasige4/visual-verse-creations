@@ -223,3 +223,67 @@ button{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
   .workspace .screen-content{padding-top:30px}
 }
 @media(prefers-reduced-motion:reduce){.profile-menu{animation:none}.profile-chevron,.workspace .sidebar{transition:none}}
+
+
+/* Project intelligence: live charts, Gantt schedules and kanban workflows. */
+:root{--vv-chart-maroon:#8b2945;--vv-chart-gold:#c49a43;--vv-chart-teal:#398b83;--vv-chart-blue:#718fa6;--vv-chart-muted:#aab8bb}
+.vv-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 22px}
+.vv-chart-panel{min-width:0}
+.vv-chart-total{font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--console-subtle,#6c858b);white-space:nowrap}
+.vv-pie-layout{display:flex;align-items:center;gap:clamp(20px,4vw,42px);padding:18px 4px 4px}
+.vv-pie{width:154px;height:154px;flex:0 0 154px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pie-stops));position:relative}
+.vv-pie:after{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--console-surface,#fff)}
+.vv-pie-hole{position:relative;z-index:1;display:grid;justify-items:center;gap:1px}
+.vv-pie-hole strong{font-size:28px;letter-spacing:-.06em;color:var(--console-ink,#183e4b)}
+.vv-pie-hole small{font-size:8px;letter-spacing:.14em;color:var(--console-subtle,#667f88);font-weight:800}
+.vv-pie-legend{display:grid;gap:12px;min-width:0;flex:1}
+.vv-legend-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:11px;color:var(--console-subtle,#667f88)}
+.vv-legend-row i{width:8px;height:8px;border-radius:50%;background:var(--legend-color)}
+.vv-legend-row strong{color:var(--console-ink,#183e4b);font-size:12px}
+.vv-view-tabs{display:flex;gap:5px;align-items:center;width:max-content;max-width:100%;padding:5px;margin:0 0 18px;border:1px solid var(--console-outline,#dcebe7);border-radius:13px;background:var(--console-surface-soft,#f6fbfa);overflow:auto}
+.vv-view-tabs button{border:0;background:transparent;color:var(--console-subtle,#667f88);padding:9px 14px;border-radius:9px;font:600 11px inherit;white-space:nowrap;cursor:pointer}
+.vv-view-tabs button.active{background:var(--console-surface,#fff);color:var(--console-ink,#183e4b);box-shadow:0 2px 8px #123b4514}
+.vv-gantt-panel{margin:0 0 20px;min-width:0}
+.vv-gantt-wrap{overflow-x:auto;margin-top:22px;padding-bottom:6px}
+.vv-gantt-axis,.vv-gantt-row{display:grid;grid-template-columns:minmax(155px,1.1fr) minmax(440px,3fr) 88px;gap:14px;align-items:center;min-width:720px}
+.vv-gantt-axis{padding:0 0 12px;border-bottom:1px solid var(--console-outline,#dcebe7);font-size:8px;font-weight:800;letter-spacing:.12em;color:var(--console-subtle,#667f88)}
+.vv-gantt-ticks{display:flex;justify-content:space-between;gap:10px;font-size:9px;font-weight:650;letter-spacing:0}
+.vv-gantt-row{min-height:61px;border-bottom:1px solid var(--console-outline,#dcebe7)}
+.vv-gantt-label{display:grid;gap:3px;min-width:0}
+.vv-gantt-label strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--console-ink,#183e4b)}
+.vv-gantt-label small,.vv-gantt-date{font-size:9px;color:var(--console-subtle,#667f88)}
+.vv-gantt-track{height:28px;position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.285% - 1px),var(--console-outline,#dcebe7) calc(14.285% - 1px),var(--console-outline,#dcebe7) 14.285%);border-radius:6px;overflow:hidden}
+.vv-gantt-bar{position:absolute;left:var(--bar-left);width:var(--bar-width);top:5px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--vv-chart-maroon) 22%,transparent);overflow:hidden}
+.vv-gantt-bar span{display:block;width:var(--bar-progress);height:100%;background:linear-gradient(90deg,#8b2945,#c49a43);border-radius:6px}
+.vv-gantt-bar.task-bar{background:#c49a4333}
+.vv-gantt-bar.task-bar span{background:linear-gradient(90deg,#c49a43,#398b83)}
+.vv-gantt-today{position:absolute;top:0;bottom:0;left:var(--today-pos);width:1px;background:#d17b59;opacity:.85;pointer-events:none}
+.vv-kanban-scroll{overflow-x:auto;padding:2px 2px 12px}
+.vv-kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;min-width:940px;align-items:start}
+.vv-project-kanban{grid-template-columns:repeat(3,minmax(220px,1fr));min-width:720px}
+.vv-kanban-column{background:var(--console-surface-soft,#f6fbfa);border:1px solid var(--console-outline,#dcebe7);border-radius:15px;padding:11px;min-height:210px;transition:border-color .16s,background .16s}
+.vv-kanban-column.is-drop-target{border-color:var(--vv-chart-teal);background:color-mix(in srgb,var(--vv-chart-teal) 9%,var(--console-surface,#fff))}
+.vv-kanban-column>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 3px 12px;font-size:11px;font-weight:750;color:var(--console-ink,#183e4b)}
+.vv-kanban-column>header b{display:grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:8px;background:var(--console-outline,#dcebe7);font-size:10px}
+.vv-kanban-cards{display:grid;gap:9px}
+.vv-kanban-card{display:grid;gap:9px;padding:13px;border:1px solid var(--console-outline,#dcebe7);border-radius:12px;background:var(--console-surface,#fff);box-shadow:0 4px 14px #183e4b08;min-width:0}
+.vv-kanban-card[draggable=true]{cursor:grab}
+.vv-kanban-card.is-dragging{opacity:.45}
+.vv-kanban-card>strong{font-size:11px;line-height:1.5;color:var(--console-ink,#183e4b);overflow-wrap:anywhere}
+.vv-kanban-card>small,.vv-kanban-card-top small,.vv-kanban-card-foot{font-size:9px;color:var(--console-subtle,#667f88)}
+.vv-kanban-card-top,.vv-kanban-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vv-kanban-card-foot .badge{font-size:8px}
+.vv-kanban-due{padding-top:2px}
+.vv-kanban-empty{padding:18px 8px;text-align:center;font-size:10px;color:var(--console-subtle,#667f88);border:1px dashed var(--console-outline,#dcebe7);border-radius:10px}
+.vv-task-dot{width:7px;height:7px;border-radius:50%;background:var(--vv-chart-muted)}
+.vv-task-dot.in_progress{background:var(--vv-chart-maroon)}
+.vv-task-dot.in_review{background:var(--vv-chart-gold)}
+.vv-task-dot.done{background:var(--vv-chart-teal)}
+.vv-task-move-label{display:grid;gap:5px;font-size:9px;color:var(--console-subtle,#667f88)}
+.vv-task-move-label select{width:100%;min-height:32px;border:1px solid var(--console-outline,#dcebe7);border-radius:8px;padding:5px 8px;background:var(--console-surface,#fff);color:var(--console-ink,#183e4b);font:inherit;font-size:10px}
+:root[data-console-theme="dark"] .vv-pie:after{background:var(--console-surface,#13242d)}
+:root[data-console-theme="dark"] .vv-kanban-column{background:#13252e}
+:root[data-console-theme="dark"] .vv-kanban-card{background:#172c36;border-color:#29434d}
+:root[data-console-theme="dark"] .vv-gantt-track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.285% - 1px),#29434d calc(14.285% - 1px),#29434d 14.285%)}
+@media(max-width:900px){.vv-analytics-grid{grid-template-columns:1fr}.vv-pie-layout{gap:26px}}
+@media(max-width:560px){.vv-pie{width:126px;height:126px;flex-basis:126px}.vv-pie:after{inset:11px}.vv-pie-hole strong{font-size:24px}.vv-pie-layout{gap:18px}.vv-legend-row{font-size:10px}.vv-view-tabs{width:100%;overflow-x:auto}.vv-view-tabs button{flex:0 0 auto;padding:9px 11px}.vv-kanban{grid-template-columns:repeat(4,minmax(220px,1fr))}}
