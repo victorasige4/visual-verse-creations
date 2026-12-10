@@ -587,6 +587,26 @@ $("screen-content").addEventListener("click",async(e)=>{
     }else openModal(create.dataset.create);
     return;
   }
+  const task=e.target.closest("[data-task]");
+  if(task){const t=state.tasks.find(x=>x.id===task.dataset.task);if(!t)return;const status=t.status==="done"?"todo":"done";
+    const res=await supabase.from("tasks").update({status}).eq("id",t.id);if(res.error)notify(res.error.message);else{notify("Task updated.");await refresh();}return;}
+  const uploadClient=e.target.closest("[data-upload-client]");
+  if(uploadClient){state.clientTarget=$("client-document-target")?.value||null;if(!state.clientTarget){notify("Choose a sourced client first.");return;}openModal("upload-client");return;}
+  const uploadRequest=e.target.closest("[data-upload-request]");
+  if(uploadRequest){state.requestTarget=uploadRequest.dataset.uploadRequest;openModal("upload-request");return;}
+  const clientNote=e.target.closest("[data-client-note]");
+  if(clientNote){const client=state.clients.find(c=>c.id===clientNote.dataset.clientNote);if(!client)return;const note=prompt("Add a follow-up note for "+client.name,client.follow_up_note||"");if(note===null)return;const result=await supabase.from("clients").update({follow_up_note:note}).eq("id",client.id);if(result.error)notify(result.error.message);else await refresh();return;}
+  const download=e.target.closest("[data-download]");
+  if(download){const d=state.documents.find(x=>x.id===download.dataset.download);if(!d)return;
+    const res=await supabase.storage.from("studio-documents").createSignedUrl(d.storage_path,60);
+    if(res.error)notify(res.error.message);else window.open(res.data.signedUrl,"_blank","noopener,noreferrer");return;}
+  const role=e.target.closest("[data-role]");if(role){state.roleTarget=role.dataset.role;openModal("role");return;}
+  const member=e.target.closest("[data-member]");
+  if(member){const action=member.dataset.change;if(!confirm(action==="suspend"?"Suspend this teammate?":"Reactivate this teammate?"))return;
+    const res=await supabase.functions.invoke("studio-team",{body:{action,user_id:member.dataset.member}});
+    if(res.error||!res.data?.ok)notify(res.data?.error||res.error?.message||"Update failed");else{notify("Team updated.");await refresh();}}
+});
+
 $( "screen-content" ).addEventListener("change",async(e)=>{
   const select=e.target.closest("[data-task-status]");
   if(!select||!canEdit())return;
@@ -621,25 +641,6 @@ $("screen-content").addEventListener("drop",async(e)=>{
   if(!task||task.status===next||!taskStages.some(([v])=>v===next))return;
   const result=await supabase.from("tasks").update({status:next}).eq("id",id);
   if(result.error)notify(result.error.message);else{notify("Task moved to "+nice(next)+".");await refresh();}
-});
-  const task=e.target.closest("[data-task]");
-  if(task){const t=state.tasks.find(x=>x.id===task.dataset.task);if(!t)return;const status=t.status==="done"?"todo":"done";
-    const res=await supabase.from("tasks").update({status}).eq("id",t.id);if(res.error)notify(res.error.message);else{notify("Task updated.");await refresh();}return;}
-  const uploadClient=e.target.closest("[data-upload-client]");
-  if(uploadClient){state.clientTarget=$("client-document-target")?.value||null;if(!state.clientTarget){notify("Choose a sourced client first.");return;}openModal("upload-client");return;}
-  const uploadRequest=e.target.closest("[data-upload-request]");
-  if(uploadRequest){state.requestTarget=uploadRequest.dataset.uploadRequest;openModal("upload-request");return;}
-  const clientNote=e.target.closest("[data-client-note]");
-  if(clientNote){const client=state.clients.find(c=>c.id===clientNote.dataset.clientNote);if(!client)return;const note=prompt("Add a follow-up note for "+client.name,client.follow_up_note||"");if(note===null)return;const result=await supabase.from("clients").update({follow_up_note:note}).eq("id",client.id);if(result.error)notify(result.error.message);else await refresh();return;}
-  const download=e.target.closest("[data-download]");
-  if(download){const d=state.documents.find(x=>x.id===download.dataset.download);if(!d)return;
-    const res=await supabase.storage.from("studio-documents").createSignedUrl(d.storage_path,60);
-    if(res.error)notify(res.error.message);else window.open(res.data.signedUrl,"_blank","noopener,noreferrer");return;}
-  const role=e.target.closest("[data-role]");if(role){state.roleTarget=role.dataset.role;openModal("role");return;}
-  const member=e.target.closest("[data-member]");
-  if(member){const action=member.dataset.change;if(!confirm(action==="suspend"?"Suspend this teammate?":"Reactivate this teammate?"))return;
-    const res=await supabase.functions.invoke("studio-team",{body:{action,user_id:member.dataset.member}});
-    if(res.error||!res.data?.ok)notify(res.data?.error||res.error?.message||"Update failed");else{notify("Team updated.");await refresh();}}
 });
 
 $("screen-content").addEventListener("change",async(e)=>{
