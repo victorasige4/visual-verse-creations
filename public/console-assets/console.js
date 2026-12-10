@@ -280,7 +280,7 @@ function renderProjects(){
 function renderTaskBoard(){
   return '<div class="vv-kanban-scroll"><div class="vv-kanban">'+taskStages.map(([key,label])=>{
     const rows=state.tasks.filter(t=>t.status===key);
-    return '<section class="vv-kanban-column" data-drop-status="'+key+'"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(t=>'<article class="vv-kanban-card" draggable="'+canEdit()+'" data-drag-task="'+esc(t.id)+'"><div class="vv-kanban-card-top"><span class="vv-task-dot '+key+'"></span><small>'+esc(findProject(t.project_id))+'</small></div><strong>'+esc(t.title)+'</strong>'+(t.due_date?'<small class="vv-kanban-due">Due '+esc(shortDate(dateValue(t.due_date,new Date())))+'</small>':'')+(canEdit()?'<label class="vv-task-move-label">Move to<select data-task-status="'+esc(t.id)+'" aria-label="Change status for '+esc(t.title)+'">'+taskStages.map(([v,l])=>'<option value="'+v+'" '+(v===key?"selected":"")+'>'+l+'</option>').join("")+'</select></label>':'')+'</article>').join(""):'<div class="vv-kanban-empty">Drop tasks here</div>')+'</div></section>';
+    return '<section class="vv-kanban-column" data-drop-status="'+key+'"><header><span>'+label+'</span><b>'+rows.length+'</b></header><div class="vv-kanban-cards">'+(rows.length?rows.map(t=>'<article class="vv-kanban-card" draggable="'+canEdit()+'" data-drag-task="'+esc(t.id)+'"><div class="vv-kanban-card-top"><span class="vv-task-dot '+key+'"></span><small>'+esc(findProject(t.project_id))+'</small></div><strong>'+esc(t.title)+'</strong>'+(canEdit()?'<label class="vv-task-move-label">Deadline<input type="date" data-task-due="'+esc(t.id)+'" value="'+esc(t.due_date||"")+'"></label><label class="vv-task-move-label">Move to<select data-task-status="'+esc(t.id)+'" aria-label="Change status for '+esc(t.title)+'">'+taskStages.map(([v,l])=>'<option value="'+v+'" '+(v===key?"selected":"")+'>'+l+'</option>').join("")+'</select></label>':(t.due_date?'<small class="vv-kanban-due">Due '+esc(shortDate(dateValue(t.due_date,new Date())))+'</small>':""))+'</article>').join(""):'<div class="vv-kanban-empty">Drop tasks here</div>')+'</div></section>';
   }).join("")+'</div></div>';
 }
 function renderTasks(){
@@ -358,7 +358,7 @@ function openModal(kind){
     name="Create project";content=field("Project name","name")+selectField("Client","client_id",options(state.clients,c=>c.name))+field("Project type","project_type","text",false)+selectField("Project status","status",projectStages.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join(""))+field("Planned start","planned_start_date","date",false)+field("Deadline","due_date","date",false);
   }else if(kind==="task"){
     if(!state.projects.length){notify("Create a project first.");return;}
-    name="Create task";content=field("Task title","title")+selectField("Project","project_id",options(state.projects,p=>p.name))+field("Start date","start_date","date",false)+field("Deadline","due_date","date",false)+selectField("Priority","priority",'<option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option>');
+    name="Create task";content=field("Task title","title")+selectField("Project","project_id",options(state.projects,p=>p.name))+field("Start date","start_date","date",false)+field("Deadline","due_date","date",false)+selectField("Priority","priority",'<option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option><option value="low">Low</option>')+(isAdmin()&&state.members.length?selectField("Assign to","assigned_to",'<option value="">Unassigned</option>'+options(state.members,m=>m.email||m.display_name||m.user_id)):"");
   }else if(kind==="upload"||kind==="upload-client"||kind==="upload-request"){
     if(kind==="upload"&&!state.projects.length){notify("Create a project first.");return;}
     if(kind==="upload-client"&&!state.clientTarget){notify("Choose a sourced client first.");return;}
@@ -643,11 +643,12 @@ $("screen-content").addEventListener("drop",async(e)=>{
 });
 
 $("screen-content").addEventListener("change",async(e)=>{
-  const status=e.target.closest("[data-client-status]"),follow=e.target.closest("[data-client-followup]"),pstatus=e.target.closest("[data-project-status]"),pdue=e.target.closest("[data-project-due]");
+  const status=e.target.closest("[data-client-status]"),follow=e.target.closest("[data-client-followup]"),pstatus=e.target.closest("[data-project-status]"),pdue=e.target.closest("[data-project-due]"),tdue=e.target.closest("[data-task-due]");
   if(status){const result=await supabase.from("clients").update({relationship_status:status.value}).eq("id",status.dataset.clientStatus);if(result.error){notify(result.error.message);return;}notify("Client status updated.");await refresh();return;}
   if(follow){const result=await supabase.from("clients").update({follow_up_date:follow.value||null}).eq("id",follow.dataset.clientFollowup);if(result.error){notify(result.error.message);return;}notify("Client follow-up reminder saved.");await refresh();return;}
   if(pstatus){if(!canEdit())return;const result=await supabase.from("projects").update({status:pstatus.value}).eq("id",pstatus.dataset.projectStatus);if(result.error){notify(result.error.message);return;}notify("Project stage updated.");await refresh();return;}
   if(pdue){if(!canEdit())return;const result=await supabase.from("projects").update({due_date:pdue.value||null}).eq("id",pdue.dataset.projectDue);if(result.error){notify(result.error.message);return;}notify("Project deadline updated.");await refresh();return;}
+  if(tdue){if(!canEdit())return;const result=await supabase.from("tasks").update({due_date:tdue.value||null}).eq("id",tdue.dataset.taskDue);if(result.error){notify(result.error.message);return;}notify("Task deadline updated.");await refresh();return;}
 });
 $("screen-content").addEventListener("dragstart",(e)=>{const card=e.target.closest("[data-drag-project]");if(!card||!canEdit())return;e.dataTransfer.setData("text/plain",card.dataset.dragProject);e.dataTransfer.effectAllowed="move";card.classList.add("is-dragging");});
 $("screen-content").addEventListener("dragend",(e)=>e.target.closest("[data-drag-project]")?.classList.remove("is-dragging"));
