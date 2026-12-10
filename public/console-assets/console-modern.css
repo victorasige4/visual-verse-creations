@@ -287,3 +287,52 @@ button{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
 :root[data-console-theme="dark"] .vv-gantt-track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.285% - 1px),#29434d calc(14.285% - 1px),#29434d 14.285%)}
 @media(max-width:900px){.vv-analytics-grid{grid-template-columns:1fr}.vv-pie-layout{gap:26px}}
 @media(max-width:560px){.vv-pie{width:126px;height:126px;flex-basis:126px}.vv-pie:after{inset:11px}.vv-pie-hole strong{font-size:24px}.vv-pie-layout{gap:18px}.vv-legend-row{font-size:10px}.vv-view-tabs{width:100%;overflow-x:auto}.vv-view-tabs button{flex:0 0 auto;padding:9px 11px}.vv-kanban{grid-template-columns:repeat(4,minmax(220px,1fr))}}
+
+/* Connected agency operating system views */
+.vv-agency-panel{margin:18px 0;min-width:0}
+.vv-agency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.vv-agency-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--console-outline,#dcebe7);min-width:0}
+.vv-agency-row>div{display:grid;gap:5px;min-width:0}
+.vv-agency-row strong{font-size:12px;color:var(--console-ink,#183e4b)}
+.vv-agency-row small{font-size:10px;color:var(--console-subtle,#667f88);line-height:1.5}
+.vv-agency-row select,.vv-production-card select{max-width:150px;min-height:34px;padding:6px 9px;border:1px solid var(--console-outline,#dcebe7);border-radius:9px;background:var(--console-surface,#fff);color:var(--console-ink,#183e4b);font:inherit;font-size:10px}
+.vv-agency-pill{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--vv-chart-teal,#398b83) 13%,transparent);color:var(--console-ink,#183e4b);font-size:9px;font-weight:750;white-space:nowrap}
+.vv-agency-form{display:grid;gap:11px;margin-top:14px}
+.vv-agency-form h4{margin:0 0 4px;color:var(--console-ink,#183e4b);font-size:13px}
+.vv-agency-form label{display:grid;gap:6px;color:var(--console-subtle,#667f88);font-size:10px;font-weight:700}
+.vv-agency-form input,.vv-agency-form select,.vv-agency-form textarea{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--console-outline,#dcebe7);border-radius:9px;background:var(--console-surface,#fff);color:var(--console-ink,#183e4b);font:inherit;font-size:11px}
+.vv-agency-form textarea{resize:vertical}
+.vv-agency-form button{margin-top:4px}
+.vv-plan-project{padding:14px 0;border-bottom:1px solid var(--console-outline,#dcebe7)}
+.vv-plan-project-head,.vv-plan-dates{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vv-plan-project-head strong{font-size:12px;color:var(--console-ink,#183e4b)}
+.vv-plan-dates{margin:11px 0;font-size:8px;letter-spacing:.08em;color:var(--console-subtle,#667f88)}
+.vv-plan-dates b{display:block;margin-top:4px;font-size:10px;letter-spacing:0;color:var(--console-ink,#183e4b)}
+.vv-plan-track,.vv-report-bar{height:6px;background:var(--console-outline,#dcebe7);border-radius:99px;overflow:hidden}
+.vv-plan-track i,.vv-report-bar i{display:block;width:var(--plan-progress,0%);height:100%;background:linear-gradient(90deg,#8b2945,#c49a43);border-radius:99px}
+.vv-touchpoint{padding:14px 0;border-bottom:1px solid var(--console-outline,#dcebe7)}
+.vv-touchpoint strong{display:block;font-size:12px;color:var(--console-ink,#183e4b)}
+.vv-touchpoint small{display:block;margin-top:5px;font-size:10px;color:var(--console-subtle,#667f88)}
+.vv-touchpoint p{margin:8px 0 0;font-size:11px;line-height:1.6;color:var(--console-subtle,#667f88);white-space:pre-wrap}
+.vv-production-scroll{overflow-x:auto;padding-bottom:12px}
+.vv-production-board{display:grid;grid-template-columns:repeat(7,minmax(190px,1fr));gap:11px;min-width:1390px;align-items:start}
+.vv-production-column{min-height:210px;padding:11px;border:1px solid var(--console-outline,#dcebe7);border-radius:14px;background:var(--console-surface-soft,#f6fbfa)}
+.vv-production-column>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px 12px;font-size:10px;font-weight:750;color:var(--console-ink,#183e4b)}
+.vv-production-column>header b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--console-outline,#dcebe7);font-size:9px}
+.vv-production-card{display:grid;gap:8px;margin-bottom:9px;padding:12px;border:1px solid var(--console-outline,#dcebe7);border-radius:11px;background:var(--console-surface,#fff)}
+.vv-production-card strong{font-size:11px;line-height:1.5;color:var(--console-ink,#183e4b);overflow-wrap:anywhere}
+.vv-production-card small,.vv-production-card span{font-size:9px;color:var(--console-subtle,#667f88)}
+.vv-production-empty{padding:18px 5px;text-align:center;border:1px dashed var(--console-outline,#dcebe7);border-radius:9px;color:var(--console-subtle,#667f88);font-size:9px}
+.vv-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+.vv-report-card{display:grid;gap:8px;padding:20px;border:1px solid var(--console-outline,#dcebe7);border-radius:16px;background:var(--console-surface,#fff);min-width:0}
+.vv-report-card span{font-size:10px;color:var(--console-subtle,#667f88)}
+.vv-report-card strong{font-size:32px;letter-spacing:-.06em;color:var(--console-ink,#183e4b)}
+.vv-report-card small{font-size:9px;color:var(--console-subtle,#667f88)}
+.vv-report-card .vv-report-bar{margin-top:5px}
+.vv-report-bar i{width:var(--report-value,0%);background:linear-gradient(90deg,#8b2945,#c49a43)}
+.vv-workload-meter{width:90px;height:6px;background:var(--console-outline,#dcebe7);border-radius:99px;overflow:hidden}
+.vv-workload-meter i{display:block;width:var(--load,0%);height:100%;background:#c49a43}
+:root[data-console-theme="dark"] .vv-production-column{background:#13252e}
+:root[data-console-theme="dark"] .vv-production-card{background:#172c36;border-color:#29434d}
+@media(max-width:900px){.vv-agency-grid{grid-template-columns:1fr}.vv-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.vv-report-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vv-report-card{padding:15px}.vv-report-card strong{font-size:27px}.vv-agency-row{align-items:flex-start}.vv-agency-row select{max-width:128px}.vv-plan-dates{justify-content:flex-start;gap:18px}.vv-agency-form .btn{width:100%}}
