@@ -1,3 +1,4 @@
+// Static console checks also cover the finance ledger, role gating and responsive styling.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import postcss from "postcss";
