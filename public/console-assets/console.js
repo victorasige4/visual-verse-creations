@@ -235,7 +235,7 @@ function pieCard(title,subtitle,segments){
   return '<section class="panel vv-chart-panel"><div class="panel-head"><h3>'+esc(title)+'</h3><span class="vv-chart-total">'+total+' TOTAL</span></div><p class="panel-subtitle">'+esc(subtitle)+'</p><div class="vv-pie-layout"><div class="vv-pie" role="img" aria-label="'+esc(title)+': '+segments.map(x=>x.label+" "+x.value).join(", ")+'" style="--pie-stops:'+(total?stops.join(","):"#dfe8e5 0% 100%")+'"><div class="vv-pie-hole"><strong>'+total+'</strong><small>ITEMS</small></div></div><div class="vv-pie-legend">'+segments.map(x=>'<div class="vv-legend-row"><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'</strong></div>').join("")+'</div></div></section>';
 }
 function renderAnalytics(){
-  const projectStates=[["Planning","planning","#9a789d"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Delivered","delivered","#398b83"],["On hold","on_hold","#71879a"],["Cancelled","cancelled","#9ba8ad"]].map(([label,key,color])=>({label,value:state.projects.filter(p=>p.status===key).length,color}));
+  const projectStates=[["To Do","planning","#9a789d"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Delivered","delivered","#398b83"],["On hold","on_hold","#71879a"],["Cancelled","cancelled","#9ba8ad"]].map(([label,key,color])=>({label,value:state.projects.filter(p=>p.status===key).length,color}));
   const taskStates=[["To do","todo","#9ba8ad"],["In progress","in_progress","#8b2945"],["In review","in_review","#c49a43"],["Done","done","#398b83"]].map(([label,key,color])=>({label,value:state.tasks.filter(t=>t.status===key).length,color}));
   return '<div class="vv-analytics-grid">'+pieCard("Project portfolio","A live breakdown of every project status.",projectStates)+pieCard("Task health","Where the studio’s work currently stands.",taskStates)+'</div>';
 }
@@ -564,7 +564,7 @@ document.addEventListener("vv:console-navigate",(event)=>{
 });
 $("screen-content").addEventListener("click",async(e)=>{
   const jump=e.target.closest("[data-nav]");
-  if(jump){const page=jump.dataset.nav;if(["overview","clients","projects","tasks","documents","security","team"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"instant"});}return;}
+  if(jump){const page=jump.dataset.nav;if(["overview","clients","projects","tasks","documents","security","team","planning","relationships","reports"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"instant"});}return;}
   if(e.target.closest("[data-refresh-requests]")&&isAdmin()){await refresh();return;}
   const request=e.target.closest("[data-request-id]");
   if(request&&isAdmin()){
