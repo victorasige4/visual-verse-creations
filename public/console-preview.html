@@ -10,7 +10,7 @@
 <link rel="icon" href="./favicon.ico"/>
 <link rel="apple-touch-icon" href="./logo-mark.png"/>
 <link rel="stylesheet" href="./console-assets/console.css"/>
-<link rel="stylesheet" href="./console-assets/console-modern.css?v=20261210-agency-os"/>
+<link rel="stylesheet" href="./console-assets/console-modern.css?v=20261210-console-redesign"/>
 <link rel="stylesheet" href="./console-assets/console-theme.css?v=20261115-toggles-topbar"/>
 </head>
 <body>
@@ -22,7 +22,7 @@
     <div class="auth-pitch"><span class="eyebrow">YOUR CREATIVE WORK, ORGANIZED</span>
       <h1>Big ideas.<br/><em>One clear space.</em></h1>
       <p>Manage your clients, projects, deadlines and people from one beautifully connected workspace.</p>
-      <div class="auth-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><img src="./logo-mark.png" alt=""/></div>
+      <div class="auth-visual vv-login-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="vv-login-glow"></div><img src="./logo-mark.png" alt=""/><div class="vv-login-float float-project"><span>01 / PROJECT</span><strong>Ideas into impact.</strong><i></i></div><div class="vv-login-float float-deadline"><span>02 / DEADLINE</span><strong>Keep the work moving.</strong><i></i></div><div class="vv-login-float float-client"><span>03 / CLIENT</span><strong>Relationships matter.</strong></div></div>
     </div>
     <span class="auth-footer">PRIVATE TEAM WORKSPACE · VISUAL VERSE</span>
   </div>
@@ -50,13 +50,13 @@
       </div>
       <form id="login-form" class="stack" hidden>
         <label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="email" required placeholder="you@example.com"/>
-        <label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required placeholder="Your password"/>
+        <label for="login-password">Password</label><div class="vv-password-wrap"><input id="login-password" type="password" autocomplete="current-password" required placeholder="Your password"/><button type="button" data-password-toggle="login-password">Show</button></div>
         <button class="btn primary" type="submit">Sign in securely</button>
         <button type="button" class="text-button" id="back-setup">Set up or reset your password</button>
       </form>
       <form id="set-password-form" class="stack" hidden>
-        <label for="new-password">Choose your password</label><input id="new-password" type="password" autocomplete="new-password" required minlength="12" placeholder="At least 12 characters"/>
-        <label for="confirm-password">Confirm your password</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" placeholder="Re-enter password"/>
+        <label for="new-password">Choose your password</label><div class="vv-password-wrap"><input id="new-password" type="password" autocomplete="new-password" required minlength="12" placeholder="At least 12 characters"/><button type="button" data-password-toggle="new-password">Show</button></div><div class="vv-password-strength"><i id="password-strength-fill"></i></div><small id="password-strength-label" class="vv-password-hint">Use at least 12 characters</small>
+        <label for="confirm-password">Confirm your password</label><div class="vv-password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" placeholder="Re-enter password"/><button type="button" data-password-toggle="confirm-password">Show</button></div>
         <button class="btn primary" type="submit">Confirm and set password</button>
       </form>
       <form id="mfa-login-form" class="stack" hidden>
@@ -94,7 +94,7 @@
 </div>
 <div id="modal-overlay" class="modal-overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading"><div class="modal-head"><h2 id="modal-heading"></h2><button type="button" id="modal-close" class="icon-button" aria-label="Close dialog">×</button></div><form id="modal-form" class="stack"></form></div></div>
 <script type="module" src="./console-assets/console-file-upload.js?v=20261115-react-uploader"></script>
-<script type="module" src="./console-assets/console-floating-dock.js?v=20261210-agency-os"></script>
-<script type="module" src="./console-assets/console.js?v=20261210-agency-os"></script>
-<script type="module" src="./console-assets/agency-operations.js?v=20261210-agency-os-2"></script>
+<script type="module" src="./console-assets/console-floating-dock.js?v=20261210-console-redesign"></script>
+<script type="module" src="./console-assets/console.js?v=20261210-console-redesign"></script>
+<script type="module" src="./console-assets/agency-operations.js?v=20261210-console-redesign"></script>
 </body></html>
