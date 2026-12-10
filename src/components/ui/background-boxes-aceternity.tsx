@@ -41,18 +41,20 @@ export const BoxesCore = ({
   return (
     <div
       style={{
-        transform: "translate(-40%,-60%) skewX(-48deg) skewY(14deg) scale(0.675) rotate(0deg) translateZ(0)",
+        display: "grid",
+        gridTemplateColumns: `repeat(${rowItems.length}, minmax(0, 1fr))`,
+        gridTemplateRows: "minmax(0, 1fr)",
+        width: "100%",
+        height: "100%",
+        transform: "none",
       }}
-      className={cn(
-        "absolute -top-1/4 left-1/4 z-0 flex h-full w-full -translate-x-1/2 -translate-y-1/2 p-4",
-        className,
-      )}
+      className={cn("absolute inset-0 z-0 overflow-hidden p-0", className)}
     >
       {rowItems.map((_, i) => (
         <motion.div
           key={`row${i}`}
-          className="relative h-8 w-16 border-l"
-          style={{ borderColor: lineColor }}
+          className="relative grid min-h-0 min-w-0"
+          style={{ gridTemplateRows: `repeat(${columnItems.length}, minmax(0, 1fr))`, borderLeft: `1px solid ${lineColor}` }}
         >
           {columnItems.map((_, j) => (
             <motion.div
@@ -62,8 +64,8 @@ export const BoxesCore = ({
               }}
               animate={{ transition: { duration: 2 } }}
               key={`col${j}`}
-              className="relative h-8 w-16 border-t border-r"
-              style={{ borderColor: lineColor }}
+              className="relative min-h-0 min-w-0"
+              style={{ borderTop: `1px solid ${lineColor}`, borderRight: `1px solid ${lineColor}` }}
             >
               {j % 2 === 0 && i % 2 === 0 ? (
                 <svg
@@ -72,7 +74,7 @@ export const BoxesCore = ({
                   viewBox="0 0 24 24"
                   strokeWidth="1.5"
                   stroke="currentColor"
-                  className="pointer-events-none absolute -top-[14px] -left-[22px] h-6 w-10 stroke-[1px]"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 stroke-[1px]"
                   style={{ color: lineColor }}
                   aria-hidden="true"
                 >
