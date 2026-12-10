@@ -661,10 +661,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:760px){#auth-screen .auth-right{padding-top:28px}#auth-screen .auth-card{margin-top:-34px}}
 
 
-/* Login composition v6: make the card visibly bridge the blue/white boundary. */
+/* Login composition v7: float the sign-in card clearly across the hero boundary. */
 #auth-screen .auth-left{z-index:1}
-#auth-screen .auth-right{position:relative;z-index:5}
-#auth-screen .auth-card{position:relative;z-index:10;top:-64px;margin-top:0}
+#auth-screen .auth-right{
+  position:relative;
+  z-index:5;
+  isolation:isolate;
+}
+#auth-screen .auth-card{
+  position:relative;
+  z-index:10;
+  top:-132px;
+  margin-top:0;
+  border:1px solid #ffffffef;
+  box-shadow:0 38px 100px -42px #003f5c82,0 18px 42px -20px #003f5c36,0 2px 8px #003f5c12;
+}
+#auth-screen .auth-card:hover{
+  box-shadow:0 44px 112px -42px #003f5c91,0 20px 46px -20px #003f5c42,0 2px 8px #003f5c14;
+}
+:root[data-console-theme="dark"] #auth-screen .auth-card{
+  border-color:#496b75;
+  box-shadow:0 38px 100px -42px #000e,0 18px 42px -20px #0008;
+}
 @media(max-width:760px){
-  #auth-screen .auth-card{top:-46px}
+  #auth-screen .auth-card{top:-94px}
+}
+@media(max-width:390px){
+  #auth-screen .auth-card{top:-76px}
 }
