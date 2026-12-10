@@ -300,6 +300,7 @@ export function BackgroundCubesGrid({
     <div
       ref={hostRef}
       className={cn("vv-background-cubes-grid", className)}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
       aria-hidden="true"
     />
   );
