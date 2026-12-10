@@ -6,6 +6,7 @@ const read = (path) => readFileSync(path, "utf8");
 const html = read("public/console-preview.html");
 const js = read("public/console-assets/console.js");
 const theme = read("public/console-assets/console-theme.css");
+const redesign = read("public/console-assets/console-redesign.css");
 const base = read("public/console-assets/console.css");
 const modern = read("public/console-assets/console-modern.css");
 const upload = read("src/components/ui/file-upload.css");
@@ -14,11 +15,12 @@ const dockApp = read("src/console-floating-dock.tsx");
 const dockComponent = read("src/components/ui/floating-dock.tsx");
 
 // Catch malformed braces and unclosed selectors before publishing an unbundled stylesheet.
-for (const [name, css] of [["console.css", base], ["console-modern.css", modern], ["console-theme.css", theme], ["file-upload.css", upload], ["console-floating-dock.css", dock]]) {
+for (const [name, css] of [["console.css", base], ["console-modern.css", modern], ["console-theme.css", theme], ["console-redesign.css", redesign], ["file-upload.css", upload], ["console-floating-dock.css", dock]]) {
   assert.doesNotThrow(() => postcss.parse(css, { from: name }), name + " CSS must parse");
 }
 
 assert(html.includes("console-theme.css"), "theme stylesheet must be loaded");
+assert(html.includes("console-redesign.css") && html.indexOf("console-theme.css") < html.indexOf("console-redesign.css"), "site-aligned redesign styles must load after the existing theme");
 assert(html.indexOf("console-modern.css") < html.indexOf("console-theme.css"), "theme overrides must load last");
 assert(html.includes("vv-console-theme"), "early theme initialization prevents a light-mode flash");
 assert.equal((html.match(/class="console-theme-toggle"/g) || []).length, 2, "login and signed-in header each require a theme toggle");
