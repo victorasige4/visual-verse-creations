@@ -1,0 +1,25 @@
+name: Retrieve official Aceternity background boxes registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/retrieve-background-boxes-source.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch official registry JSON
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://ui.aceternity.com/registry/background-boxes-demo.json" \
+            -o /tmp/background-boxes-demo.json
+          echo "===== OFFICIAL REGISTRY JSON BEGIN ====="
+          cat /tmp/background-boxes-demo.json
+          echo "===== OFFICIAL REGISTRY JSON END ====="
+          echo "Registry bytes: $(wc -c < /tmp/background-boxes-demo.json)"
