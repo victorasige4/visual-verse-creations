@@ -41,8 +41,9 @@ async function load(){
 }
 function heading(k,t,d,action=""){return '<div class="page-heading"><div><span class="page-eyebrow">'+k+'</span><h1 class="page-title">'+t+'</h1><p class="page-copy">'+d+'</p></div>'+action+'</div>'}
 function formBox(title,body){return '<form class="vv-os-form" data-form="'+title+'"><h4>'+title+'</h4>'+body+'</form>'}
+function localIso(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
 function eventList(date){
- const iso=date.toISOString().slice(0,10);
+ const iso=localIso(date);
  const ev=[];
  S.projects.filter(p=>p.due_date===iso||p.planned_start_date===iso).forEach(p=>ev.push({kind:p.planned_start_date===iso?"Project start":"Project deadline",title:p.name,project:p.id,status:p.status}));
  S.tasks.filter(t=>t.due_date===iso||t.start_date===iso).forEach(t=>ev.push({kind:t.start_date===iso?"Task start":"Task deadline",title:t.title,project:t.project_id,status:t.status}));
@@ -66,9 +67,10 @@ function renderMilestones(){
 }
 function renderPlanning(){
  const form=manager()?formBox("Add a milestone",'<select name="project_id" required><option value="">Choose a project</option>'+options(S.projects,p=>p.name)+'</select>'+field("Milestone title","title","text",true)+field("Target date","due_date","date")+ '<label>What needs to happen?<textarea name="description" rows="3"></textarea></label><button class="btn primary">Add milestone</button>'):"";
- const due=S.tasks.filter(t=>t.due_date&&t.status!=="done"&&t.due_date<new Date().toISOString().slice(0,10)).length;
+ const schedule=manager()?formBox("Update project schedule",'<select name="project_id" required><option value="">Choose a project</option>'+options(S.projects,p=>p.name)+'</select>'+field("Planned start","planned_start_date","date")+field("Delivery deadline","due_date","date")+'<select name="health_status"><option value="on_track">On track</option><option value="at_risk">At risk</option><option value="off_track">Off track</option></select><button class="btn primary">Save schedule</button>'):"";
+ const due=S.tasks.filter(t=>t.due_date&&t.status!=="done"&&t.due_date<localIso(new Date())).length;
  const stats='<div class="vv-planning-stats"><article><span>Projects scheduled</span><strong>'+S.projects.filter(p=>p.due_date||p.planned_start_date).length+'</strong></article><article><span>Milestones</span><strong>'+S.milestones.length+'</strong></article><article><span>Overdue tasks</span><strong>'+due+'</strong></article></div>';
- return heading("PLAN THE WORK, NOT JUST THE DEADLINE","Planning","Move through the calendar month by month, then track the milestones that keep projects on course.")+stats+renderCalendar()+renderMilestones()+(form?panel("Create a checkpoint",form):"");
+ return heading("PLAN THE WORK, NOT JUST THE DEADLINE","Planning","Move through the calendar month by month, then track the milestones that keep projects on course.")+stats+renderCalendar()+renderMilestones()+'<div class="vv-agency-grid">'+(form?panel("Create a checkpoint",form):"")+(schedule?panel("Project scheduling",schedule):"")+'</div>';
 }
 function renderRelationships(){
  const today=new Date().toISOString().slice(0,10);
@@ -97,7 +99,7 @@ function renderReports(){
  const pRows=[["To Do","planning"],["In Progress","in_progress"],["In Review","in_review"],["Delivered","delivered"],["On Hold","on_hold"],["Cancelled","cancelled"]].map((x,i)=>({label:x[0],value:S.projects.filter(p=>p.status===x[1]).length,color:colors[i]}));
  const tRows=[["To Do","todo"],["In Progress","in_progress"],["In Review","in_review"],["Done","done"]].map((x,i)=>({label:x[0],value:S.tasks.filter(t=>t.status===x[1]).length,color:colors[i]}));
  const cRows=[["Active","active"],["Inactive","inactive"],["One-time","one_time"]].map((x,i)=>({label:x[0],value:S.clients.filter(c=>(c.relationship_status||"active")===x[1]).length,color:colors[i]}));
- const monthly=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.toISOString().slice(0,7);return {label:d.toLocaleDateString("en-GB",{month:"short"}),value:S.times.filter(t=>t.work_date?.slice(0,7)===key).reduce((n,t)=>n+Number(t.hours),0)};});
+ const monthly=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");return {label:d.toLocaleDateString("en-GB",{month:"short"}),value:S.times.filter(t=>t.work_date?.slice(0,7)===key).reduce((n,t)=>n+Number(t.hours),0)};});
  const max=Math.max(1,...monthly.map(x=>x.value));
  const trend='<section class="vv-report-chart vv-report-trend"><div class="vv-report-chart-head"><div><h3>Time investment</h3><p>Hours logged by month over the last six months.</p></div><span>'+hours.toFixed(1)+'h</span></div><div class="vv-month-bars">'+monthly.map(x=>'<div><strong>'+x.value.toFixed(1)+'h</strong><i style="--month-height:'+Math.max(4,x.value/max*100)+'%"></i><small>'+x.label+'</small></div>').join("")+'</div></section>';
  const workload=admin()?S.members.map(m=>{const count=S.tasks.filter(t=>t.assigned_to===m.user_id&&t.status!=="done").length;return {name:m.display_name||m.email||"Team member",count};}).sort((a,b)=>b.count-a.count):[];
@@ -136,6 +138,9 @@ root.addEventListener("submit",async e=>{
   }else if(form.dataset.form==="Log a client interaction"){
    if(!admin())throw Error("Administrator access required.");
    result=await db.from("client_interactions").insert({client_id:v.client_id,project_id:v.project_id||null,interaction_type:v.interaction_type,subject:v.subject,notes:v.notes||null,created_by:S.user.id});
+  }else if(form.dataset.form==="Update project schedule"){
+   if(!manager())throw Error("Project manager access required.");
+   result=await db.from("projects").update({planned_start_date:v.planned_start_date||null,due_date:v.due_date||null,health_status:v.health_status}).eq("id",v.project_id);
   }
   if(result?.error)throw result.error;notify("Saved successfully.");await render(S.page);
  }catch(error){notify(error.message||"Unable to save.");button.disabled=false;}
