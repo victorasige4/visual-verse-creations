@@ -419,3 +419,51 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root[data-console-theme="dark"] .vv-calendar-event.task-deadline{background:#3c3425;border-color:#c49a43}
 :root[data-console-theme="dark"] .vv-calendar-event.milestone{background:#1b3444;border-color:#6b9bb0}
 :root[data-console-theme="dark"] .vv-calendar-event.client-follow-up{background:#173d3b;border-color:#2ec4b6}
+
+
+/* Finance ledger: clear hierarchy, responsive transaction cards and accessible controls. */
+.vv-finance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 20px}
+.vv-finance-kpis article{min-width:0;display:grid;gap:7px;padding:19px;border:1px solid #dcebe7;border-radius:17px;background:#fff;box-shadow:0 12px 30px -26px #003f5c66}
+.vv-finance-kpis article span{font-size:9px;font-weight:800;letter-spacing:.08em;color:#7a9296;text-transform:uppercase}
+.vv-finance-kpis article strong{font-size:clamp(17px,2vw,25px);line-height:1.2;letter-spacing:-.05em;color:#003f5c;overflow-wrap:anywhere}
+.vv-finance-kpis article small{font-size:9px;color:#80969a;line-height:1.5}
+.vv-finance-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.vv-finance-ledger{margin:20px 0;padding:21px;border:1px solid #dcebe7;border-radius:20px;background:#fff}
+.vv-finance-ledger-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.vv-finance-ledger-head h3{margin:5px 0;color:#174552;font-size:19px;font-weight:850}
+.vv-finance-ledger-head p{margin:0;color:#81969a;font-size:10px;line-height:1.6;max-width:650px}
+.vv-finance-filter{display:grid;gap:5px;min-width:145px}
+.vv-finance-filter label{font-size:9px;font-weight:800;color:#789095}
+.vv-finance-filter select,.vv-finance-form-grid input,.vv-finance-form-grid select,.vv-finance-form-grid textarea{width:100%;min-width:0;min-height:40px;border:1px solid #d9e9e5;border-radius:10px;background:#fbfefd;color:#214b56;padding:9px 11px;font:inherit;font-size:10px}
+.vv-finance-form-grid textarea{resize:vertical}
+.vv-finance-ledger-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0;padding-bottom:12px;border-bottom:1px solid #edf3f1}
+.vv-finance-ledger-tools>span{font-size:9px;color:#84999d}
+.vv-finance-rows{display:grid;gap:9px}
+.vv-finance-row{padding:14px 15px;border:1px solid #e5efec;border-radius:14px;background:#fbfefd}
+.vv-finance-row-main{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.vv-finance-row-main>div:first-child{display:grid;gap:4px;min-width:0}
+.vv-finance-row-main strong{font-size:11px;color:#214b56;overflow-wrap:anywhere}
+.vv-finance-row-main small{font-size:9px;color:#879b9e}
+.vv-finance-amount{font-size:15px;font-weight:850;color:#006b70;white-space:nowrap}
+.vv-finance-amount.is-refund{color:#9a4258}
+.vv-finance-row-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.vv-finance-row-meta>span{padding:5px 7px;border-radius:7px;background:#edf6f4;color:#52747a;font-size:8px;font-weight:750}
+.vv-finance-row-meta .vv-finance-status{background:#e7f6ef;color:#26734f}
+.vv-finance-row-meta .vv-finance-status.pending{background:#fff4df;color:#946c23}
+.vv-finance-row-meta .vv-finance-status.failed{background:#fbe9ec;color:#a44358}
+.vv-finance-row p{margin:9px 0 0;color:#7b9094;font-size:9px;line-height:1.5}
+.vv-finance-row-actions{display:flex;justify-content:flex-end;gap:14px;margin-top:8px}
+.vv-finance-row-actions button{border:0;background:transparent;color:#087b80;font-size:9px;font-weight:800;cursor:pointer}
+.vv-finance-row-actions button.danger{color:#a44358}
+.vv-finance-entry-panel{margin:20px 0}
+.vv-finance-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vv-finance-form-grid label{display:grid;gap:6px;color:#315964;font-size:9px;font-weight:800}
+.vv-finance-form-grid .vv-finance-notes{grid-column:1/-1}
+.vv-finance-form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+:root[data-console-theme="dark"] .vv-finance-kpis article,:root[data-console-theme="dark"] .vv-finance-ledger,:root[data-console-theme="dark"] .vv-finance-row{background:#162b36;border-color:#2c4954}
+:root[data-console-theme="dark"] .vv-finance-kpis article strong,:root[data-console-theme="dark"] .vv-finance-row-main strong{color:#e4f4f1}
+:root[data-console-theme="dark"] .vv-finance-ledger-head h3{color:#e4f4f1}
+:root[data-console-theme="dark"] .vv-finance-filter select,:root[data-console-theme="dark"] .vv-finance-form-grid input,:root[data-console-theme="dark"] .vv-finance-form-grid select,:root[data-console-theme="dark"] .vv-finance-form-grid textarea{background:#10232e;border-color:#35535d;color:#e5f4f2}
+:root[data-console-theme="dark"] .vv-finance-row-meta>span{background:#1e3d47;color:#b9d4d4}
+@media(max-width:850px){.vv-finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.vv-finance-chart-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.vv-finance-ledger{padding:15px}.vv-finance-ledger-head{align-items:stretch;flex-direction:column}.vv-finance-filter{width:100%}.vv-finance-row-main{align-items:flex-start;flex-direction:column;gap:7px}.vv-finance-form-grid{grid-template-columns:1fr}.vv-finance-form-grid .vv-finance-notes{grid-column:auto}.vv-finance-ledger-tools{align-items:flex-start;flex-direction:column}}
