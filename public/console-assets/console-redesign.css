@@ -599,27 +599,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #auth-screen .auth-left:before,#auth-screen .auth-left:after,#auth-screen .auth-card,.vv-auth-beam-accent,.vv-loader-one i{animation:none!important}
 }
 
-/* Login composition v3: half-height cube hero with a floating sign-in card. */
-#auth-screen.auth-layout{position:relative;display:block;min-height:100svh;overflow:hidden;background:#f5fbfa;isolation:isolate}
-#auth-screen .auth-left{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:20px;width:100%;height:50svh;min-height:300px;max-height:none;padding:clamp(22px,3.2vw,38px) clamp(22px,6vw,88px) clamp(26px,3vw,38px);overflow:hidden;background:radial-gradient(ellipse 80% 100% at 50% -20%,#0c6c7a 0%,transparent 72%),linear-gradient(125deg,#003f5c 0%,#002a40 70%,#063b50 100%);color:#fff}
+/* Login composition v4: true half-height hero, then a separate sign-in section. */
+#auth-screen.auth-layout{position:relative;display:flex;flex-direction:column;min-height:100svh;height:auto;overflow:visible;background:#f5fbfa;isolation:isolate}
+#auth-screen .auth-left{position:relative;isolation:isolate;display:flex;flex:0 0 50svh;flex-direction:column;justify-content:space-between;gap:14px;width:100%;height:50svh;min-height:0;max-height:50svh;box-sizing:border-box;padding:clamp(18px,2.5vh,32px) clamp(22px,6vw,88px) clamp(20px,2.8vh,34px);overflow:hidden;background:linear-gradient(115deg,#003f5c 0%,#002a40 70%,#063b50 100%);color:#fff}
 #auth-screen .auth-left:before,#auth-screen .auth-left:after{display:none}
-#vv-auth-cubes-root{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:1;pointer-events:none}
-#vv-auth-cubes-root .vv-background-cubes-grid{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-#vv-auth-cubes-root .vv-cubes-canvas{display:block;width:100%;height:100%;opacity:.5}
+#vv-auth-cubes-root{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#vv-auth-cubes-root .vv-home-cubes-canvas{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;max-width:none;max-height:none;opacity:.5;pointer-events:none;user-select:none}
 #auth-screen .brand-row,#auth-screen .auth-pitch,#auth-screen .auth-footer{position:relative;z-index:2;width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
 #auth-screen .brand-row{gap:12px}
 #auth-screen .brand-row img{width:44px;height:44px}
 #auth-screen .brand-row .console-theme-toggle{margin-left:auto;background:#ffffff13;border-color:#ffffff35;color:#eafffa}
-#auth-screen .auth-pitch{max-width:850px;margin-top:auto;margin-bottom:auto;text-align:center;padding:16px 0 28px}
+#auth-screen .auth-pitch{max-width:850px;margin-top:auto;margin-bottom:auto;text-align:center;padding:4px 0 8px}
 #auth-screen .auth-pitch .eyebrow{color:#8ce8dc;font-size:9px;letter-spacing:.22em}
-#auth-screen .auth-pitch h1{margin:13px 0 12px;font-size:clamp(38px,5.2vw,66px);line-height:.99;letter-spacing:-.065em;font-weight:850;text-wrap:balance}
+#auth-screen .auth-pitch h1{margin:10px 0;font-size:clamp(34px,4.8vw,62px);line-height:.99;letter-spacing:-.065em;font-weight:850;text-wrap:balance}
 #auth-screen .auth-pitch h1 em{color:#72e4d5}
-#auth-screen .auth-pitch p{max-width:590px;margin:0 auto;color:#d1e9e8;font-size:clamp(12px,1.2vw,15px);line-height:1.7}
+#auth-screen .auth-pitch p{max-width:590px;margin:0 auto;color:#d1e9e8;font-size:clamp(11px,1.1vw,14px);line-height:1.6}
 #auth-screen .vv-auth-meta{display:none}
 #auth-screen .auth-footer{color:#a9d1d2;font-size:8px;letter-spacing:.18em}
-#auth-screen .auth-right{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:center;width:100%;min-height:calc(46svh + 115px);margin-top:-112px;padding:0 22px 64px;background:transparent}
-#auth-screen .auth-card{position:relative;z-index:2;width:min(490px,100%);margin:0;padding:clamp(27px,3.5vw,39px);border:1px solid #ffffffed;border-radius:25px;background:linear-gradient(145deg,#fffffffa,#f8fdfbf5);box-shadow:0 30px 90px -45px #003f5c78,0 8px 24px #003f5c12;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);animation:vv-auth-card-drop .8s cubic-bezier(.18,.82,.22,1) both;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
-#auth-screen .auth-card:hover{transform:translateY(-18px);box-shadow:0 38px 100px -44px #003f5c82,0 12px 30px #003f5c16}
+#auth-screen .auth-right{position:relative;z-index:1;display:grid;place-items:center;flex:1 0 auto;width:100%;min-height:50svh;margin:0;padding:clamp(28px,4.5vh,58px) 22px;background:radial-gradient(ellipse 65% 70% at 50% 0%,#e3f6f1 0%,transparent 76%),#f7fbfa}
+#auth-screen .auth-card{position:relative;z-index:2;width:min(490px,100%);margin:0;padding:clamp(27px,3.5vw,39px);border:1px solid #ffffffed;border-radius:25px;background:linear-gradient(145deg,#fffffffa,#f8fdfbf5);box-shadow:0 30px 90px -45px #003f5c78,0 8px 24px #003f5c12;backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);animation:vv-auth-card-rise .65s cubic-bezier(.18,.82,.22,1) both;transition:box-shadow .3s ease}
+#auth-screen .auth-card:hover{box-shadow:0 34px 96px -45px #003f5c82,0 12px 30px #003f5c16}
 #auth-screen .auth-card:before{content:"";display:block;width:58px;height:4px;margin:0 0 23px;border-radius:9px;background:linear-gradient(90deg,#003f5c,#2ec4b6,#c49a43)}
 #auth-screen .auth-card h2{font-size:clamp(29px,3vw,36px)}
 #auth-screen .auth-lock{width:48px;height:48px;margin-bottom:16px;border-radius:15px}
@@ -628,28 +627,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #auth-screen .stack input{min-height:49px}
 #auth-screen .stack>.btn.primary{min-height:50px;margin-top:11px}
 :root[data-console-theme="dark"] #auth-screen.auth-layout{background:#0b1720}
-:root[data-console-theme="dark"] #auth-screen .auth-left{background:radial-gradient(ellipse 80% 100% at 50% -20%,#0a6671 0%,transparent 72%),linear-gradient(125deg,#002f48 0%,#061d2b 70%,#082c39 100%)}
-:root[data-console-theme="dark"] #auth-screen .auth-right{background:transparent}
+:root[data-console-theme="dark"] #auth-screen .auth-left{background:linear-gradient(115deg,#002f48 0%,#061d2b 70%,#082c39 100%)}
+:root[data-console-theme="dark"] #auth-screen .auth-right{background:radial-gradient(ellipse 65% 70% at 50% 0%,#153e45 0%,transparent 76%),#0e1d27}
 :root[data-console-theme="dark"] #auth-screen .auth-card{border-color:#49616a;background:linear-gradient(145deg,#1b3440f5,#142b36f5);box-shadow:0 30px 90px -45px #000c,0 8px 24px #0004}
-:root[data-console-theme="dark"] #auth-screen .auth-card:hover{box-shadow:0 38px 100px -44px #000d,0 12px 30px #0005}
-@keyframes vv-auth-card-drop{0%{opacity:0;transform:translateY(-34px) scale(.985)}100%{opacity:1;transform:translateY(-12px) scale(1)}}
+:root[data-console-theme="dark"] #auth-screen .auth-card:hover{box-shadow:0 34px 96px -45px #000d,0 12px 30px #0005}
+@keyframes vv-auth-card-rise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){
- #auth-screen .auth-left{height:50svh;min-height:280px;max-height:none;padding:20px 20px 30px}
- #auth-screen .auth-pitch{padding:12px 0 20px}
- #auth-screen .auth-pitch h1{font-size:clamp(36px,8.5vw,51px)}
- #auth-screen .auth-pitch p{max-width:470px;font-size:11px}
+ #auth-screen .auth-left{flex-basis:50svh;height:50svh;min-height:0;max-height:50svh;padding:18px 20px 22px;gap:10px}
+ #auth-screen .brand-row img{width:40px;height:40px}
+ #auth-screen .auth-pitch{padding:0}
+ #auth-screen .auth-pitch h1{font-size:clamp(32px,7.5vw,48px);margin:8px 0}
+ #auth-screen .auth-pitch p{max-width:470px;font-size:11px;line-height:1.55}
  #auth-screen .auth-footer{font-size:7px}
- #auth-screen .auth-right{min-height:calc(49svh + 105px);margin-top:-100px;padding:0 17px 48px}
+ #auth-screen .auth-right{min-height:50svh;margin-top:0;padding:28px 17px 42px}
  #auth-screen .auth-card{width:min(460px,100%);padding:25px 23px;border-radius:22px}
 }
 @media(max-width:390px){
- #auth-screen .auth-left{min-height:315px;padding-inline:17px}
- #auth-screen .brand-row img{width:38px;height:38px}
+ #auth-screen .brand-row img{width:36px;height:36px}
  #auth-screen .brand-row>span{font-size:12px}
- #auth-screen .auth-right{margin-top:-88px}
  #auth-screen .auth-card{padding:22px 18px}
 }
 @media(prefers-reduced-motion:reduce){
- #auth-screen .auth-card{animation:none;transform:translateY(-10px)}
- #auth-screen .auth-card:hover{transform:translateY(-10px)}
+ #auth-screen .auth-card{animation:none}
 }
