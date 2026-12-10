@@ -387,9 +387,9 @@ function openModal(kind){
     content=field("Email address","email","email")+selectField("Team role","role",allowed.map(r=>'<option value="'+r+'">'+nice(r)+'</option>').join(""));
   }else return;
   $("modal-heading").textContent=name;
-  const form=$("modal-form");form.innerHTML=content+'<button class="btn primary" type="submit">'+(kind==="invite"?"Send invitation":kind==="upload"?"Upload securely":"Save")+'</button>';form.dataset.kind=kind;
+  const form=$("modal-form");form.innerHTML=content+'<button class="btn primary" type="submit">'+(kind==="invite"?"Send invitation":kind.startsWith("upload")?"Upload securely":"Save")+'</button>';form.dataset.kind=kind;
   $("modal-overlay").hidden=false;if(kind==="mfa")$("mfa-setup-qr").src=state.mfaQr;
-  if(kind==="upload"){state.uploadFiles=[];document.dispatchEvent(new Event("vv:mount-upload"));}
+  if(kind.startsWith("upload")){state.uploadFiles=[];document.dispatchEvent(new Event("vv:mount-upload"));}
   form.querySelector("select,input")?.focus();
 }
 function closeModal(){document.dispatchEvent(new Event("vv:unmount-upload"));state.uploadFiles=[];$("modal-overlay").hidden=true;$("modal-form").innerHTML="";}
@@ -412,7 +412,7 @@ async function submitModal(event){
     }else if(kind==="invite"){
       const res=await supabase.functions.invoke("studio-team",{body:{action:"invite",email:raw.email,role:raw.role}});
       if(res.error||!res.data?.ok)throw new Error(res.data?.error||res.error?.message||"Invitation failed");
-    }else if(kind==="upload"){
+    }else if(kind==="upload"||kind==="upload-client"||kind==="upload-request"){
       const file=state.uploadFiles?.[0]??$("upload-file")?.files?.[0];
       if(!file||file.size<=0||file.size>26214400)throw new Error("Please choose a document under 25 MB.");
       if(!/\.(pdf|png|jpe?g|webp|docx?|pptx?|txt|zip)$/i.test(file.name))throw new Error("That file type is not supported.");
