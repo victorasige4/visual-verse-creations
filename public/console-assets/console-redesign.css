@@ -403,3 +403,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes vv-glow-pulse{0%,100%{opacity:.45;scale:.9}50%{opacity:.85;scale:1.12}}
 @keyframes vv-orbit-spin{to{rotate:360deg}}
 @keyframes vv-orbit-breathe{0%,100%{transform:scale(.98);opacity:.6}50%{transform:scale(1.04);opacity:1}}
+
+/* Match the current public website typography across every console surface. */
+#auth-screen *,#workspace *{font-family:"Montserrat",Arial,sans-serif!important}
