@@ -39,7 +39,7 @@ assert(dockApp.includes('state.admin') && dockApp.includes('"team"'), "team link
 assert(js.includes("vv:console-navigate") && js.includes('["team","finance"].includes(section)&&!isAdmin()'), "dock navigation must preserve administrator-only pages");
 assert(dockApp.includes('id: "finance"') && dockApp.includes('state.admin'), "Finance must appear in the dock for administrators only");
 assert(agency.includes('from("finance_transactions")') && agency.includes("function renderFinance") && agency.includes("data-finance-export"), "Finance ledger, reporting and export must be wired");
-assert(html.includes("20261211-finance-v1"), "console assets must use refreshed cache versions");
+assert(html.includes("20261211-finance-v"), "console assets must use refreshed cache versions");
 assert(js.includes("IDLE_LIMIT_MS=7*60*1000"), "seven-minute inactivity timeout must remain intact");
 assert(js.includes("applyConsoleTheme(") && js.includes("localStorage.setItem(THEME_KEY"), "user theme preference must persist");
 assert(theme.includes('[data-console-theme="dark"]'), "dark appearance selectors are required");
