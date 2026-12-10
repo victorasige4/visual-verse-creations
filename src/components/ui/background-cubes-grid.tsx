@@ -28,10 +28,10 @@ export type BackgroundCubesGridProps = {
 };
 
 /**
- * Aceternity-style Background Cubes Grid.
- * The default isometric variant uses an orthographic camera: the field stays
- * flat and evenly scaled, while individual cubes rise and ripple under the
- * pointer. Perspective is available as an explicit opt-in variant.
+ * Background Cubes Grid adapted from the Aceternity UI interaction model.
+ * The isometric variant keeps a consistent orthographic tile field; cubes
+ * retain their proportions as the ripple moves them vertically. Perspective
+ * remains available as an explicit opt-in variant.
  */
 export function BackgroundCubesGrid({
   className,
@@ -134,10 +134,13 @@ export function BackgroundCubesGrid({
     const hit = new THREE.Vector3();
     const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const pointerWorld = new THREE.Vector2();
-    let pointerInside = false;
     let pointerEnergy = 0;
     let lastPointerAt = performance.now();
     const startedAt = performance.now();
+    let nextIdleRippleAt = startedAt + idleDelay * 1000;
+    let idleRippleStartedAt = Number.NEGATIVE_INFINITY;
+    let idleRippleX = 0;
+    let idleRippleZ = 0;
     let lastFrameAt = 0;
     let lastDrawAt = 0;
     let frame = 0;
@@ -195,7 +198,7 @@ export function BackgroundCubesGrid({
         perspective.updateProjectionMatrix();
       }
 
-      cubeGeometry = new THREE.BoxGeometry(0.94, 0.94, 0.94);
+      cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
       cubes = new THREE.InstancedMesh(
         cubeGeometry,
         materials,
@@ -218,16 +221,25 @@ export function BackgroundCubesGrid({
     const draw = (now: number) => {
       if (!cubes) return;
       const elapsed = (now - startedAt) / 1000;
-      const idleSeconds = (now - lastPointerAt) / 1000;
       const hasPointerWave = pointerEnergy > 0.008;
-      const idleWaveActive = !hasPointerWave && idleSeconds >= idleDelay;
-      const idleStrength = idleRipples && idleWaveActive ? 0.24 : 0;
-      const centerX = hasPointerWave
-        ? pointerWorld.x
-        : Math.sin(elapsed * 0.34) * Math.max(1, viewWidth * 0.22);
-      const centerZ = hasPointerWave
-        ? pointerWorld.y
-        : Math.cos(elapsed * 0.29) * Math.max(1, rows * spacing * 0.12);
+
+      if (
+        idleRipples &&
+        !hasPointerWave &&
+        now >= Math.max(nextIdleRippleAt, lastPointerAt + idleDelay * 1000)
+      ) {
+        idleRippleX = (Math.random() - 0.5) * viewWidth * 0.72;
+        idleRippleZ = (Math.random() - 0.5) * rows * spacing * 0.72;
+        idleRippleStartedAt = now;
+        nextIdleRippleAt = now + idleDelay * 1000 + 1800 + Math.random() * 1800;
+      }
+
+      const idleAge = (now - idleRippleStartedAt) / 1000;
+      const idleStrength = idleRipples && idleAge >= 0 && idleAge < 2.8
+        ? 0.24 * Math.exp(-idleAge * 1.15)
+        : 0;
+      const centerX = hasPointerWave ? pointerWorld.x : idleRippleX;
+      const centerZ = hasPointerWave ? pointerWorld.y : idleRippleZ;
       const strength = hasPointerWave ? pointerEnergy : idleStrength;
 
       glowLight.position.set(centerX, 4.8, centerZ);
@@ -246,9 +258,9 @@ export function BackgroundCubesGrid({
               amplitude *
               strength
             : 0;
-          const cubeHeight = Math.max(0.2, 0.76 + wave * 0.48);
-          dummy.position.set(px, cubeHeight / 2 + Math.max(0, wave) * 0.12, pz);
-          dummy.scale.set(0.94, cubeHeight, 0.94);
+          const cubeSize = 1 - Math.min(0.5, Math.max(0, gap));
+          dummy.position.set(px, cubeSize / 2 + wave, pz);
+          dummy.scale.setScalar(cubeSize);
           dummy.rotation.set(0, 0, 0);
           dummy.updateMatrix();
           cubes.setMatrixAt(index, dummy.matrix);
@@ -275,8 +287,9 @@ export function BackgroundCubesGrid({
         : 1 / 30;
       lastFrameAt = now;
 
-      if (!pointerInside && pointerEnergy > 0) {
+      if (pointerEnergy > 0 && now - lastPointerAt > 80) {
         // Aceternity's damping value is the energy retained per second.
+        // It fades even while the pointer remains stationary over the grid.
         pointerEnergy *= Math.pow(Math.max(0.001, damping), delta);
       }
 
@@ -304,7 +317,6 @@ export function BackgroundCubesGrid({
         event.clientY >= rect.top &&
         event.clientY <= rect.bottom;
 
-      pointerInside = inside;
       if (!inside) {
         start();
         return;
@@ -321,10 +333,6 @@ export function BackgroundCubesGrid({
         lastPointerAt = performance.now();
         start();
       }
-    };
-
-    const handlePointerEnd = () => {
-      pointerInside = false;
     };
 
     const handleVisibility = () => {
@@ -357,9 +365,6 @@ export function BackgroundCubesGrid({
 
     window.addEventListener("pointermove", handlePointer, { passive: true });
     window.addEventListener("pointerdown", handlePointer, { passive: true });
-    window.addEventListener("pointerup", handlePointerEnd, { passive: true });
-    window.addEventListener("pointercancel", handlePointerEnd, { passive: true });
-    window.addEventListener("blur", handlePointerEnd);
     document.addEventListener("visibilitychange", handleVisibility);
 
     resize();
@@ -373,9 +378,6 @@ export function BackgroundCubesGrid({
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointer);
       window.removeEventListener("pointerdown", handlePointer);
-      window.removeEventListener("pointerup", handlePointerEnd);
-      window.removeEventListener("pointercancel", handlePointerEnd);
-      window.removeEventListener("blur", handlePointerEnd);
       document.removeEventListener("visibilitychange", handleVisibility);
       cubeGeometry?.dispose();
       materials.forEach((material) => material.dispose());
