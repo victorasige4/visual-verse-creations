@@ -772,3 +772,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-height:820px) and (min-width:761px){#auth-screen .auth-card{top:-148px!important}}
 @media(max-width:760px){#auth-screen .auth-card{top:-138px!important}}
 @media(max-width:390px){#auth-screen .auth-card{top:-120px!important}}
+
+
+/* Final positioning: the sign-in card starts inside the blue hero, not below it. */
+#auth-screen .auth-right{
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  padding:0 22px 48px!important;
+  position:relative!important;
+  z-index:5!important;
+  isolation:isolate;
+}
+#auth-screen .auth-card{
+  top:auto!important;
+  margin-top:-120px!important;
+  transform:none;
+  position:relative!important;
+  z-index:20!important;
+}
+@media(max-width:760px){
+  #auth-screen .auth-right{padding:0 17px 42px!important}
+  #auth-screen .auth-card{margin-top:-100px!important}
+}
+@media(max-width:390px){
+  #auth-screen .auth-card{margin-top:-88px!important}
+}
