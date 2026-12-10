@@ -411,3 +411,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .vv-calendar-event.client-follow-up{border-color:#0d8d87;background:#e8f7f4}
 
 #vv-console-dock-root *,#modal-overlay *{font-family:"Montserrat",Arial,sans-serif!important}
+
+:root[data-console-theme="dark"] .vv-milestone-card p,:root[data-console-theme="dark"] .vv-interaction-content p,:root[data-console-theme="dark"] .vv-client-card-foot,:root[data-console-theme="dark"] .vv-dashboard-list-row small,:root[data-console-theme="dark"] .vv-dashboard-project small,:root[data-console-theme="dark"] .vv-document-section-head p,:root[data-console-theme="dark"] .vv-document-row small,:root[data-console-theme="dark"] .vv-team-card>p{color:#a3bbc0}
+:root[data-console-theme="dark"] .vv-calendar-nav button,:root[data-console-theme="dark"] .vv-document-row button,:root[data-console-theme="dark"] .vv-team-card-actions button{background:#1c3944;border-color:#365762;color:#9cebdd}
+:root[data-console-theme="dark"] .vv-calendar-event{background:#173b40;border-color:#2ec4b6}
+:root[data-console-theme="dark"] .vv-calendar-event.project-deadline{background:#3b2734;border-color:#b85b70}
+:root[data-console-theme="dark"] .vv-calendar-event.task-deadline{background:#3c3425;border-color:#c49a43}
+:root[data-console-theme="dark"] .vv-calendar-event.milestone{background:#1b3444;border-color:#6b9bb0}
+:root[data-console-theme="dark"] .vv-calendar-event.client-follow-up{background:#173d3b;border-color:#2ec4b6}
