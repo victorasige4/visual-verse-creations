@@ -564,7 +564,7 @@ document.addEventListener("vv:console-navigate",(event)=>{
 });
 $("screen-content").addEventListener("click",async(e)=>{
   const jump=e.target.closest("[data-nav]");
-  if(jump){const page=jump.dataset.nav;if(["overview","clients","projects","tasks","documents","security","team","planning","relationships","reports"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"instant"});}return;}
+  if(jump){const page=jump.dataset.nav;if(["planning","relationships","reports"].includes(page)){document.dispatchEvent(new CustomEvent("vv:console-navigate",{detail:{section:page}}));return;}if(["overview","clients","projects","tasks","documents","security","team"].includes(page)&&(page!=="team"||isAdmin())){state.view=page;render();window.scrollTo({top:0,behavior:"instant"});}return;}
   if(e.target.closest("[data-refresh-requests]")&&isAdmin()){await refresh();return;}
   const request=e.target.closest("[data-request-id]");
   if(request&&isAdmin()){
