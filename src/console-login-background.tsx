@@ -8,15 +8,14 @@ if (mount) {
     <StrictMode>
       <BackgroundCubesGrid
         className="vv-auth-cubes-effect"
-        cellSize={62}
-        gap={0.14}
-        topColor="#b9f1e7"
-        leftColor="#2ec4b6"
-        rightColor="#07566b"
-        amplitude={0.58}
-        speed={2.1}
-        glowColor="#8cf5df"
-        idleRipples
+        cellSize={54}
+        gap={0.12}
+        topColor="#ffffff"
+        leftColor="#ebf9f6"
+        rightColor="#d8f2ef"
+        amplitude={1}
+        speed={7}
+        glowColor="#2ec4b6"
       />
     </StrictMode>,
   );
