@@ -657,3 +657,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #auth-screen .auth-right{z-index:3;margin-top:0;padding-top:clamp(28px,4.5vh,58px)}
 #auth-screen .auth-card{margin-top:-42px}
 @media(max-width:760px){#auth-screen .auth-right{padding-top:28px}#auth-screen .auth-card{margin-top:-34px}}
+
+
+/* Login composition v6: make the card visibly bridge the blue/white boundary. */
+#auth-screen .auth-left{z-index:1}
+#auth-screen .auth-right{position:relative;z-index:5}
+#auth-screen .auth-card{position:relative;z-index:10;top:-64px;margin-top:0}
+@media(max-width:760px){
+  #auth-screen .auth-card{top:-46px}
+}
