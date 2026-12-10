@@ -98,14 +98,14 @@ function showLogin(mode="email"){
   $("set-password-form").hidden=mode!=="password";
   $("setup-complete").hidden=mode!=="complete";
   $("mfa-login-form").hidden=mode!=="mfa";
-  const headings={email:"Set up your console access.",sent:"Check your email.",login:"Welcome back.",password:"Create your password.",complete:"Password set successfully.",mfa:"One more secure step.",mfa-setup:"STEP 04 / AUTHENTICATOR REQUIRED"};
+  const headings={email:"Set up your console access.",sent:"Check your email.",login:"Welcome back.",password:"Create your password.",complete:"Password set successfully.",mfa:"One more secure step.","mfa-setup":"STEP 04 / AUTHENTICATOR REQUIRED"};
   const descriptions={
     email:"Enter the email address where you received your invitation.",
     sent:"Open the secure email link to choose and confirm your password.",
     login:"Sign in with your Visual Verse team account.",
     password:"Choose and confirm a strong password to complete your console access.",
     complete:"Your password is saved. You can now sign in securely to your console.",
-    mfa:"Enter the six-digit code from your authenticator app.",mfa-setup:"Set up your authenticator before entering the private workspace."
+    mfa:"Enter the six-digit code from your authenticator app.","mfa-setup":"Set up your authenticator before entering the private workspace."
   };
   const steps={email:"STEP 01 / YOUR EMAIL",sent:"CHECK YOUR INBOX",login:"EXISTING TEAM MEMBER",password:"STEP 02 / CREATE PASSWORD",complete:"STEP 03 / SIGN IN",mfa:"VERIFY YOUR IDENTITY",mfa-setup:"STEP 04 / AUTHENTICATOR REQUIRED"};
   $("auth-heading").textContent=headings[mode]??headings.email;
