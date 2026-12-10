@@ -241,6 +241,7 @@ export function BackgroundCubesGrid({
       const centerX = hasPointerWave ? pointerWorld.x : idleRippleX;
       const centerZ = hasPointerWave ? pointerWorld.y : idleRippleZ;
       const strength = hasPointerWave ? pointerEnergy : idleStrength;
+      const cubeSize = 1 - Math.min(0.5, Math.max(0, gap));
 
       glowLight.position.set(centerX, 4.8, centerZ);
       let index = 0;
@@ -258,7 +259,6 @@ export function BackgroundCubesGrid({
               amplitude *
               strength
             : 0;
-          const cubeSize = 1 - Math.min(0.5, Math.max(0, gap));
           dummy.position.set(px, cubeSize / 2 + wave, pz);
           dummy.scale.setScalar(cubeSize);
           dummy.rotation.set(0, 0, 0);
