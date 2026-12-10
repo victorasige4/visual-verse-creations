@@ -1,22 +1,49 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { BackgroundCubesGrid } from "@/components/ui/background-cubes-grid";
 
-export default function BackgroundCubesGridDemo() {
+type BackgroundCubesGridDemoProps = {
+  className?: string;
+};
+
+/**
+ * Login-background adaptation of the Aceternity demo.
+ * The component is deliberately background-only so the existing Visual Verse
+ * login headline, branding and sign-in panel stay in charge of the content.
+ */
+export default function BackgroundCubesGridDemo({
+  className,
+}: BackgroundCubesGridDemoProps) {
   return (
-    <div className="relative isolate flex min-h-[32rem] w-full items-center justify-center overflow-hidden bg-[#003f5c]">
-      <BackgroundCubesGrid className="pointer-events-none absolute inset-0 z-0" />
-      <div className="pointer-events-none relative z-10 mx-auto max-w-2xl px-6 text-center">
-        <p className="mb-4 text-xs font-bold tracking-[0.24em] text-[#8ce8dc]">
-          VISUAL VERSE CONSOLE
-        </p>
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-          One clear space for creative work.
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#d0eeea]">
-          A flat, interactive isometric cube field inspired by the Visual Verse landing-page background.
-        </p>
-      </div>
+    <div
+      className={cn("vv-background-cubes-grid-demo", className)}
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 0,
+        width: "100%",
+        height: "100%",
+        opacity: 0.5,
+        overflow: "hidden",
+        pointerEvents: "none",
+      }}
+    >
+      <BackgroundCubesGrid
+        variant="isometric"
+        cellSize={108}
+        gap={0.035}
+        topColor="#b8eee4"
+        leftColor="#2ec4b6"
+        rightColor="#087b80"
+        amplitude={0.7}
+        speed={7}
+        damping={0.08}
+        idleDelay={1.5}
+        glowColor="#8cf5df"
+        glow={0.58}
+        idleRipples
+      />
     </div>
   );
 }
