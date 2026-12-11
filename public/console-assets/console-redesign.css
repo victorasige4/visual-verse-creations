@@ -819,3 +819,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   text-align:center!important;align-self:center!important;margin:0!important;
 }
 :root[data-console-theme="dark"] #auth-screen .auth-left{background:#002a40!important}
+
+
+/* Strictly static login hero: no animation, texture, glow, orbit, or background effect. */
+#auth-screen .auth-left,
+#auth-screen .auth-left *{
+  animation:none!important;
+  transition:none!important;
+}
+#auth-screen .auth-left{
+  background:#003f5c!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+#auth-screen .auth-left::before,
+#auth-screen .auth-left::after,
+#auth-screen .auth-left .vv-auth-beams,
+#auth-screen .auth-left .vv-auth-beam-accent,
+#auth-screen .auth-left #vv-auth-background-boxes-root{
+  display:none!important;
+  content:none!important;
+  background:none!important;
+  opacity:0!important;
+}
+:root[data-console-theme="dark"] #auth-screen .auth-left{
+  background:#002a40!important;
+  background-image:none!important;
+}
