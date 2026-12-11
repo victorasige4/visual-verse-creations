@@ -239,12 +239,17 @@ function renderRequests(compact=false){
 function pieCard(title,subtitle,segments){
   const total=segments.reduce((n,x)=>n+x.value,0);
   let cursor=0;
-  const stops=segments.map(x=>{const from=cursor;cursor+=total?x.value/total*100:0;return x.color+" "+from+"% "+cursor+"%";});
-  return '<section class="panel vv-chart-panel"><div class="panel-head"><h3>'+esc(title)+'</h3><span class="vv-chart-total">'+total+' TOTAL</span></div><p class="panel-subtitle">'+esc(subtitle)+'</p><div class="vv-pie-layout"><div class="vv-pie" role="img" aria-label="'+esc(title)+': '+segments.map(x=>x.label+" "+x.value).join(", ")+'" style="--pie-stops:'+(total?stops.join(","):"#dfe8e5 0% 100%")+'"><div class="vv-pie-hole"><strong>'+total+'</strong><small>ITEMS</small></div></div><div class="vv-pie-legend">'+segments.map(x=>'<div class="vv-legend-row"><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'</strong></div>').join("")+'</div></div></section>';
+  const stops=segments.map(x=>{
+    const from=cursor,span=total?x.value/total*100:0;
+    cursor+=span;
+    const gap=Math.min(.42,span*.16);
+    return x.color+" "+from+"% "+Math.max(from,cursor-gap)+"%, transparent "+Math.max(from,cursor-gap)+"% "+cursor+"%";
+  });
+  return '<section class="panel vv-chart-panel"><div class="panel-head"><h3>'+esc(title)+'</h3><span class="vv-chart-total">'+total+' <small>IN TOTAL</small></span></div><p class="panel-subtitle">'+esc(subtitle)+'</p><div class="vv-pie-layout"><div class="vv-pie-wrap"><div class="vv-pie" role="img" aria-label="'+esc(title)+': '+segments.map(x=>x.label+" "+x.value).join(", ")+'" style="--pie-stops:'+(total?stops.join(","):"#e5efed 0% 100%")+'"><div class="vv-pie-hole"><strong>'+total+'</strong><small>ITEMS</small></div></div><span class="vv-pie-orbit vv-pie-orbit-one"></span><span class="vv-pie-orbit vv-pie-orbit-two"></span></div><div class="vv-pie-legend">'+segments.map(x=>'<div class="vv-legend-row"><i style="--legend-color:'+x.color+'"></i><span>'+esc(x.label)+'</span><strong>'+x.value+'<small>'+(total?Math.round(x.value/total*100):0)+'%</small></strong></div>').join("")+'</div></div></section>';
 }
 function renderAnalytics(){
-  const projectStates=[["To Do","planning","#0d6476"],["In Progress","in_progress","#2ec4b6"],["In Review","in_review","#c49a43"],["Delivered","delivered","#003f5c"],["On Hold","on_hold","#8da8b0"],["Cancelled","cancelled","#c8d6d4"]].map(([label,key,color])=>({label,value:state.projects.filter(p=>p.status===key).length,color}));
-  const taskStates=[["To Do","todo","#8da8b0"],["In Progress","in_progress","#2ec4b6"],["In Review","in_review","#c49a43"],["Delivered","done","#003f5c"]].map(([label,key,color])=>({label,value:state.tasks.filter(t=>t.status===key).length,color}));
+  const projectStates=[["To Do","planning","#4f83f1"],["In Progress","in_progress","#19b9a5"],["In Review","in_review","#f0a34a"],["Delivered","delivered","#8a6de0"],["On Hold","on_hold","#6e9db1"],["Cancelled","cancelled","#d77c86"]].map(([label,key,color])=>({label,value:state.projects.filter(p=>p.status===key).length,color}));
+  const taskStates=[["To Do","todo","#6e9db1"],["In Progress","in_progress","#19b9a5"],["In Review","in_review","#f0a34a"],["Delivered","done","#8a6de0"]].map(([label,key,color])=>({label,value:state.tasks.filter(t=>t.status===key).length,color}));
   return '<div class="vv-analytics-grid">'+pieCard("Project portfolio","A live breakdown of every project status.",projectStates)+pieCard("Task health","Where the studio’s work currently stands.",taskStates)+'</div>';
 }
 const projectStages=[["planning","To Do"],["in_progress","In Progress"],["in_review","In Review"],["delivered","Delivered"],["on_hold","On Hold"],["cancelled","Cancelled"]];
