@@ -754,12 +754,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* Login finish: layered homepage cube canvas + flat Aceternity boxes, with a decisive card overlap. */
-#auth-screen .auth-left{z-index:1;isolation:isolate}
-#auth-screen .auth-left>canvas.vv-shared-hero-cubes{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  z-index:0!important;opacity:.5!important;pointer-events:none!important;
-}
+/* Preserve the original login background; remove the added homepage-cube overlay. */
 #vv-auth-background-boxes-root{position:absolute;inset:0;z-index:1!important;overflow:hidden;pointer-events:none}
 #vv-auth-background-boxes-root .vv-auth-background-boxes-demo{position:absolute;inset:0;width:100%;height:100%;background:transparent;pointer-events:none}
 #vv-auth-background-boxes-root .vv-auth-background-boxes-grid{opacity:.25!important;pointer-events:auto;user-select:none}
