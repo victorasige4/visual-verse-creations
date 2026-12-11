@@ -847,3 +847,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   background:#002a40!important;
   background-image:none!important;
 }
+
+
+/* Centre the login hero message in the blue panel, horizontally and vertically. */
+#auth-screen .auth-left{position:relative!important}
+#auth-screen .auth-left .auth-pitch{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:min(calc(100% - 44px),720px)!important;
+  max-width:720px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:translate(-50%,-50%)!important;
+  text-align:center!important;
+}
+#auth-screen .auth-left .auth-pitch .eyebrow,
+#auth-screen .auth-left .auth-pitch h1,
+#auth-screen .auth-left .auth-pitch p{
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
