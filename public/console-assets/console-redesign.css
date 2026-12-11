@@ -793,3 +793,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:390px){
   #auth-screen .auth-card{margin-top:-88px!important}
 }
+
+
+/* Login refinement: plain brand-colour hero with centred copy and no animated background. */
+#auth-screen .auth-left{
+  background:#003f5c!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+#auth-screen .auth-left::before,
+#auth-screen .auth-left::after{display:none!important;animation:none!important}
+#auth-screen .auth-pitch{
+  width:min(100%,720px)!important;
+  margin:auto!important;
+  text-align:center!important;
+}
+#auth-screen .auth-pitch .eyebrow,
+#auth-screen .auth-pitch h1,
+#auth-screen .auth-pitch p,
+#auth-screen .auth-pitch .vv-auth-meta{margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+#auth-screen .auth-pitch p{max-width:540px!important}
+#auth-screen .auth-footer{
+  left:0!important;right:0!important;width:100%!important;max-width:none!important;
+  text-align:center!important;align-self:center!important;margin:0!important;
+}
+:root[data-console-theme="dark"] #auth-screen .auth-left{background:#002a40!important}
