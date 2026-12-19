@@ -80,11 +80,15 @@ export function ResizableNavbarDemo() {
     const dismiss=(event:PointerEvent)=>{
       if(headerRef.current && !headerRef.current.contains(event.target as Node))setOpen(null);
     };
-    const esc=(event:KeyboardEvent)=>{if(event.key==="Escape")setOpen(null)};
+    const esc=(event:KeyboardEvent)=>{if(event.key==="Escape" && open){
+      const button=headerRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]');
+      if(headerRef.current?.contains(document.activeElement))button?.focus({preventScroll:true});
+      setOpen(null);
+    }};
     document.addEventListener("pointerdown",dismiss);
     document.addEventListener("keydown",esc);
     return()=>{document.removeEventListener("pointerdown",dismiss);document.removeEventListener("keydown",esc)};
-  },[]);
+  },[open]);
 
   const chooseMenu=(menu:MenuName)=>{
     setPreview(0);
@@ -97,7 +101,7 @@ export function ResizableNavbarDemo() {
   const group=(name:MenuName,label:string,href:string)=>(
     <div className={"vv-nav-resize-group"+(open===name?" is-open":"")}
       onPointerEnter={event=>{if(event.pointerType==="mouse"){setPreview(0);setOpen(name)}}}>
-      <a href={href} className={"vv-nav-resize-link"+(page===name?" is-active":"")}>
+      <a aria-current={page===name?"page":undefined} href={href} className={"vv-nav-resize-link"+(page===name?" is-active":"")}>
         {label}
       </a>
       <button type="button"
@@ -106,29 +110,35 @@ export function ResizableNavbarDemo() {
         aria-expanded={open===name}
         aria-controls="vv-nav-mega"
         onClick={()=>chooseMenu(name)}
-        onFocus={()=>{if(window.matchMedia("(hover:hover)").matches){setPreview(0);setOpen(name)}}}>
+        onKeyDown={event=>{
+          if(open===name && (event.key==="ArrowDown" || (event.key==="Tab" && !event.shiftKey))){
+            const first=headerRef.current?.querySelector<HTMLAnchorElement>("#vv-nav-mega a");
+            if(first){event.preventDefault();first.focus();}
+          }
+        }}>
         <ChevronDown size={14} strokeWidth={2.3} aria-hidden="true"/>
       </button>
     </div>
   );
 
   return <div ref={headerRef} className="vv-resize-nav-anchor"
-    onPointerLeave={event=>{if(event.pointerType==="mouse")setOpen(null)}}>
+    onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(null)}}
+    onPointerLeave={event=>{if(event.pointerType==="mouse" && !event.currentTarget.querySelector("#vv-nav-mega :focus"))setOpen(null)}}>
     <Navbar compact={compact}>
       <NavBody>
         <a className="vv-nav2-logo vv-nav-resize-logo" href="/#top" aria-label="Visual Verse Creations — Home">
           <img src="/brand-wordmark.png" alt="Visual Verse Creations" width={197} height={52}/>
         </a>
         <nav className="vv-nav2-links vv-nav-resize-links" aria-label="Main navigation — all links remain accessible">
-          <a className={"vv-nav-resize-link"+(page==="home"?" is-active":"")} href="/#top">Home</a>
-          <a className={"vv-nav-resize-link"+(page==="about"?" is-active":"")} href="/about.html">About</a>
+          <a aria-current={page==="home"?"page":undefined} className={"vv-nav-resize-link"+(page==="home"?" is-active":"")} href="/#top">Home</a>
+          <a aria-current={page==="about"?"page":undefined} className={"vv-nav-resize-link"+(page==="about"?" is-active":"")} href="/about.html">About</a>
           {group("services","Services","/services.html")}
           {group("audiences","Who We Serve","/who-we-serve.html")}
-          <a className={"vv-nav-resize-link"+(page==="projects"?" is-active":"")} href="/projects.html">Projects</a>
-          <a className={"vv-nav-resize-link"+(page==="contact"?" is-active":"")} href="/contact.html">Contact</a>
+          <a aria-current={page==="projects"?"page":undefined} className={"vv-nav-resize-link"+(page==="projects"?" is-active":"")} href="/projects.html">Projects</a>
+          <a aria-current={page==="contact"?"page":undefined} className={"vv-nav-resize-link"+(page==="contact"?" is-active":"")} href="/contact.html">Contact</a>
         </nav>
         <div className="vv-nav2-actions vv-nav-resize-actions">
-          <a href="/request-quote.html" className="vv-nav2-cta vv-nav-resize-cta vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={ArrowUpRight}>Let's talk</VisualVerseActionContent></a>
+          <a aria-current={page==="quote"?"page":undefined} href="/request-quote.html" className="vv-nav2-cta vv-nav-resize-cta vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={ArrowUpRight}>Let's talk</VisualVerseActionContent></a>
         </div>
       </NavBody>
       <AnimatePresence>

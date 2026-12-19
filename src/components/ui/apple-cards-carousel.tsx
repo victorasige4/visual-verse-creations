@@ -91,6 +91,10 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
     frame=requestAnimationFrame(move);
     return ()=>{running.current=false;cancelAnimationFrame(frame);};
   },[playing]);
+  const stopMotion=()=>{
+    window.clearTimeout(settle.current);
+    running.current=false;
+  };
   const onScroll=()=>{
     if(running.current||touching||keyboardFocus||hovered)return;
     window.clearTimeout(settle.current);
@@ -107,15 +111,15 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
     <div ref={scroller} className="vv-apple-scroller" onScroll={onScroll} role="region" aria-label="Scrollable creative cards"
       // Opening a modal underneath a stationary pointer causes pointerenter
       // without deliberate interaction. Autoplay must still start on opening.
-      onPointerMove={event=>{if((event.pointerType==="mouse"||event.pointerType==="pen")&&(event.movementX!==0||event.movementY!==0))setHovered(true);}}
-      onPointerDown={event=>{window.clearTimeout(settle.current);if(event.pointerType==="mouse"||event.pointerType==="pen")setHovered(true);}}
+      onPointerMove={event=>{if((event.pointerType==="mouse"||event.pointerType==="pen")&&(event.movementX!==0||event.movementY!==0)){stopMotion();setHovered(true);}}}
+      onPointerDown={event=>{stopMotion();if(event.pointerType==="mouse"||event.pointerType==="pen")setHovered(true);}}
       onPointerLeave={()=>setHovered(false)}
-      onTouchStart={()=>{setTouching(true);setPaused(true);}} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
-      onFocusCapture={event=>{setKeyboardFocus(true);}}
+      onTouchStart={()=>{stopMotion();setTouching(true);setPaused(true);}} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
+      onFocusCapture={()=>{stopMotion();setKeyboardFocus(true);}}
       onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setKeyboardFocus(false);}}>
       <div className="vv-apple-track">
         {[0,1,2].map(copy=><div className="vv-apple-group" key={copy} ref={copy===0?first:copy===1?middle:undefined} data-copy={copy} aria-hidden={copy!==1?true:undefined}>
-          {items.map((item,index)=><button key={item.title} className="vv-apple-card" type="button" tabIndex={copy===1?0:-1} aria-label={`Explore ${item.title}`} onClick={event=>{trigger.current=event.currentTarget;setPaused(true);setActive(item);}}>
+          {items.map((item,index)=><button key={item.title} className="vv-apple-card" type="button" tabIndex={copy===1?0:-1} aria-label={`Explore ${item.title}`} onClick={event=>{trigger.current=event.currentTarget;setActive(item);}}>
             <img src={asset(item.image)} alt="" loading="lazy" decoding="async" style={{objectPosition:item.position??"center"}}/>
             <span className="vv-apple-card-shade" aria-hidden="true"/>
             <span className="vv-apple-card-copy"><span>{category}</span><strong>{item.title}</strong><span className="vv-apple-card-description">{item.description}</span></span>

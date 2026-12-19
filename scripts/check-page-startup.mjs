@@ -93,7 +93,8 @@ try {
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
     const hold=await motionPage.evaluate(()=>window.vvRevealAt-window.vvDecodedAt);
-    assert.ok(hold>=2450,"Decoded statement did not remain visible for 2.5 seconds: "+hold);
+    assert.ok(hold>=(path ? 300 : 1150),"Decoded statement disappeared too early: "+hold);
+    if(path) assert.ok(hold<2000,"Internal navigation used the old long hold: "+hold);
     console.log("Decoded message reading time: "+Math.round(hold)+"ms");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
@@ -285,6 +286,8 @@ try {
   await motionPage.locator("#vv-cursor-root > .vv-cursor-layer").waitFor({state:"attached"});
   console.log("Projects: precision cursor follows collection and nested creative card dialogs");
   await motionPage.locator("#photography .vv-pj-detail-button").click();
+  await collection.getByRole("button",{name:"Pause automatic cards",exact:true}).click();
+  await collection.locator('.vv-apple-carousel[data-autoplay="paused"]').waitFor();
   await collection.getByRole("button",{name:"Explore Graduations & celebrations",exact:true}).click();
   const photoGallery=creativeDetail.locator(".vv-photo-gallery");
   const photoRail=photoGallery.locator(".vv-photo-rail");
@@ -324,18 +327,20 @@ try {
   // even when its HTML and shared scripts have already been cached.
   async function followFromHome(page, name, path, touch = false) {
     await page.goto(base,{waitUntil:"commit"});
-    await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    const reduced=await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if(!reduced) await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     await page.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const link = page.locator('[aria-label="Visual Verse Creations navigation"]').getByRole("link",{name,exact:true});
     await Promise.all([
       page.waitForURL(base+path,{waitUntil:"commit"}),
       touch ? link.tap() : link.click({noWaitAfter:true})
     ]);
-    await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    if(!reduced) await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     assert.equal(await page.locator("html").getAttribute("data-vv-message"),routeMessage(path));
-    assert.ok(await page.evaluate(()=>document.documentElement.hasAttribute("data-vv-boot") && !!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("#vv-page-loading")),"Navigation transmission not covering the hero: "+path);
+    if(!reduced) assert.ok(await page.evaluate(()=>document.documentElement.hasAttribute("data-vv-boot") && !!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("#vv-page-loading")),"Navigation transmission not covering the hero: "+path);
     await page.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     assert.equal(await page.locator("html").getAttribute("data-vv-decrypted"),"true");
+    if(reduced) assert.equal(await page.locator("#vv-page-loading .vv-boot-encrypted").count(),0);
     assert.ok(await page.evaluate(()=>scrollY<2),"Navigation did not reveal the hero: "+path);
     console.log("Home → "+name+" ("+(touch?"touch":"click")+") passed");
   }
@@ -345,10 +350,28 @@ try {
   // A persisted pageshow simulates restoration of the already-rendered
   // document without re-running its entry module.
   await motionPage.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
-  await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
+  assert.equal(await motionPage.locator("html[data-vv-boot]").count(),0,"Back navigation must not replay the intro");
   await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
   assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
-  console.log("Restored document transmission passed");
+  console.log("Restored document skips intro");
+  await motionPage.mouse.move(1,800);
+  const servicesToggle=motionPage.locator('.vv-nav-resize-chevron').first();
+  await servicesToggle.focus();
+  await motionPage.keyboard.press("Enter");
+  await motionPage.locator("#vv-nav-mega").waitFor();
+  await motionPage.keyboard.press("Tab");
+  assert.equal(await motionPage.locator("#vv-nav-mega a:focus").count(),1);
+  await motionPage.keyboard.press("Escape");
+  await motionPage.locator("#vv-nav-mega").waitFor({state:"detached"});
+  assert.ok(await servicesToggle.evaluate(el=>el===document.activeElement));
+  for(const width of [320,375,390,768]){
+    await motionPage.setViewportSize({width,height:844});
+    await motionPage.evaluate(()=>document.fonts.ready.then(()=>true));
+    assert.ok(await motionPage.locator(".vv-nav-resize-body").evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return box.left>=-2 && box.right<=innerWidth+2;
+    }),"Navigation outside viewport at "+width);
+  }
   await motion.close();
   // A real touch/mobile context (not merely a narrow desktop window), with
   // all animation enabled. Check every public route, then exercise the
