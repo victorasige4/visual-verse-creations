@@ -30,13 +30,6 @@ function afterVisiblePaint(duration: number, complete: () => void) {
   };
 }
 
-// Keep the full welcome for the first public page in this tab.
-function hasVisited() {
-  try { return sessionStorage.getItem("vv:intro") === "seen"; }
-  catch { return !!document.referrer && new URL(document.referrer).origin === location.origin; }
-}
-const returning = hasVisited();
-
 function PublicPreloader({ message }: { message: string }) {
   const [progress, setProgress] = useState(0);
   const completed = useRef(false);
@@ -50,7 +43,9 @@ function PublicPreloader({ message }: { message: string }) {
       document.documentElement.dataset.vvDecrypted = "true";
       revealPublicPage();
     };
-    cancelHold.current = afterVisiblePaint(returning ? 350 : 1200, finish);
+    // Hold the complete transmission for 2.5 visible seconds so visitors
+    // can actually read it, including visitors using reduced motion.
+    cancelHold.current = afterVisiblePaint(2500, finish);
   }, []);
   return <>
     <Boxes className="vv-boot-boxes" />
@@ -58,7 +53,7 @@ function PublicPreloader({ message }: { message: string }) {
     <div className="vv-boot-inner" role="status" aria-label={message}>
       <div className="vv-boot-label" aria-hidden="true"><span className="vv-boot-dot" />{progress === 1 ? "Signal acquired" : "Incoming transmission"}</div>
       <div className="vv-boot-message" data-message={message}>
-        <EncryptedText text={message} revealDelayMs={(returning ? 400 : 1250) / message.length} flipDelayMs={45}
+        <EncryptedText text={message} revealDelayMs={1250 / message.length} flipDelayMs={45}
           encryptedClassName="vv-boot-scrambled" onComplete={onComplete} onProgress={setProgress} />
       </div>
       <div className="vv-boot-track" aria-hidden="true"><span className="vv-boot-track-fill" style={{ transform: `scaleX(${progress})` }} /></div>
@@ -68,29 +63,32 @@ function PublicPreloader({ message }: { message: string }) {
 }
 
 let loader: Root | null = null;
-function mountPublicPreloader() {
+function mountPublicPreloader(restored = false) {
   const mount = document.getElementById("vv-loader-react-root");
   const root = document.documentElement;
   if (!mount || loader) return;
-  if (!root.hasAttribute("data-vv-boot")) return;
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigation?.type === "back_forward") {
-    root.dataset.vvDecrypted = "true";
-    revealPublicPage();
-    return;
+  if (restored) {
+    // BFCache restores the entire DOM without executing the entry module again.
+    // Re-arm only the loader; the route itself has already committed.
+    root.dataset.vvBoot = "pending";
+    root.dataset.vvPageReady = "true";
+    delete root.dataset.vvDecrypted;
+    delete root.dataset.vvTextComplete;
   }
+  if (!root.hasAttribute("data-vv-boot")) return;
   loader = createRoot(mount);
   loader.render(<PublicPreloader message={root.dataset.vvMessage || "Welcome TO Our Universe..."} />);
 }
 
 window.addEventListener("vv-page-revealed", () => {
-  try { sessionStorage.setItem("vv:intro", "seen"); } catch { /* Storage is optional. */ }
   const finished = loader;
   loader = null;
   if (finished) queueMicrotask(() => finished.unmount());
 });
 window.addEventListener("vv-startup-resume", revealPublicPage);
-window.addEventListener("pageshow", revealPublicPage);
+window.addEventListener("pageshow", event => {
+  if (event.persisted && !document.documentElement.hasAttribute("data-vv-boot")) mountPublicPreloader(true);
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) revealPublicPage();
 });

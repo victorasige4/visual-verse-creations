@@ -60,10 +60,11 @@ export function VisualVerseProcessJourney({items=steps, heading, artwork, quoteH
       // Equal scroll intervals, including the first and final chapter.
       const current = Math.min(last, Math.max(0, Math.floor(progress * count)));
       if(current===lastCurrent&&Math.abs(progress-lastProgress)<.0001)return;
-      lastProgress=progress;lastCurrent=current;
+      lastProgress=progress;
       root.style.setProperty("--vv-sp-progress", progress.toFixed(4));
+      if (current === lastCurrent) return;
+      lastCurrent = current;
       root.style.setProperty("--vv-sp-active", String(current));
-      root.style.setProperty("--vv-sp-phase", Math.max(0, Math.min(1, progress * count-current)).toFixed(4));
       if (activeRef.current !== current) {
         activeRef.current = current;
         setActive(current);

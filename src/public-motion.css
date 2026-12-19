@@ -15,7 +15,6 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
 /* Touch keeps the same composition, replacing expensive hover-only effects
    with stable cards and native vertical scrolling. */
 @media(pointer:coarse){
- html{scroll-behavior:auto!important}
  .vv-3d-outer,.vv-3d-body,.vv-3d-content{perspective:none!important;transform-style:flat!important}
  .vv-3d-item,.vv-3d-body{transform:none!important;will-change:auto!important}
  .vv-3d-outer:active .vv-3d-body,.vv-pin-container:active .vv-pin-face{transform:none}
@@ -24,4 +23,15 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
  .vv-background-beams .vv-beam-accent{animation:none!important;will-change:auto!important;opacity:.36}
  .vv-service-rail,.vv-apple-scroller,.vv-photo-rail,.vv-pj-filmstrip{scroll-behavior:auto!important;touch-action:pan-x pan-y}
  .vv-service-gallery-stage .vv-service-rail-card>a{transform:none!important;will-change:auto!important}
+}
+
+/* Prevent input from moving the hidden page during the intro. */
+html[data-vv-boot] { overflow: hidden; }
+
+/* Leave wheel and touch gestures native. Ease in-page links on every route. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-vv-boot]) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
 }

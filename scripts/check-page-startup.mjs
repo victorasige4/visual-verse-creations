@@ -61,7 +61,7 @@ async function checkProcess(page, viewport, path) {
 }
 let browser;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH});
   const paths = ["", "about.html", "services.html", "who-we-serve.html", "projects.html", "contact.html", "request-quote.html",
     ...serviceIds.map(id=>"services.html?service="+id)];
   const messages = {"index":"Welcome TO Our Universe...","about":"Meet the minds behind the orbit...","services":"Choose your creative constellation...","who-we-serve":"Every orbit has a story...","projects":"A galaxy of ideas awaits...","contact":"Establishing first contact...","request-quote":"Plotting your next mission...","graphic-design":"Transmitting a new visual language...","photography":"Capturing light-years of memories...","web-ui-ux":"Launching your digital universe...","videography":"Putting stars in motion...","branding":"Finding your own constellation...","social-media":"Sending your signal across the galaxy..."};
@@ -93,8 +93,7 @@ try {
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
     const hold=await motionPage.evaluate(()=>window.vvRevealAt-window.vvDecodedAt);
-    assert.ok(hold>=(path ? 300 : 1150),"Decoded statement disappeared too early: "+hold);
-    if(path) assert.ok(hold<2000,"Internal navigation used the old long hold: "+hold);
+    assert.ok(hold>=2450,"Decoded statement disappeared too early: "+hold);
     console.log("Decoded message reading time: "+Math.round(hold)+"ms");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
@@ -327,20 +326,18 @@ try {
   // even when its HTML and shared scripts have already been cached.
   async function followFromHome(page, name, path, touch = false) {
     await page.goto(base,{waitUntil:"commit"});
-    const reduced=await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
-    if(!reduced) await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     await page.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const link = page.locator('[aria-label="Visual Verse Creations navigation"]').getByRole("link",{name,exact:true});
     await Promise.all([
       page.waitForURL(base+path,{waitUntil:"commit"}),
       touch ? link.tap() : link.click({noWaitAfter:true})
     ]);
-    if(!reduced) await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     assert.equal(await page.locator("html").getAttribute("data-vv-message"),routeMessage(path));
-    if(!reduced) assert.ok(await page.evaluate(()=>document.documentElement.hasAttribute("data-vv-boot") && !!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("#vv-page-loading")),"Navigation transmission not covering the hero: "+path);
+    assert.ok(await page.evaluate(()=>document.documentElement.hasAttribute("data-vv-boot") && !!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest("#vv-page-loading")),"Navigation transmission not covering the hero: "+path);
     await page.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     assert.equal(await page.locator("html").getAttribute("data-vv-decrypted"),"true");
-    if(reduced) assert.equal(await page.locator("#vv-page-loading .vv-boot-encrypted").count(),0);
     assert.ok(await page.evaluate(()=>scrollY<2),"Navigation did not reveal the hero: "+path);
     console.log("Home → "+name+" ("+(touch?"touch":"click")+") passed");
   }
@@ -350,10 +347,10 @@ try {
   // A persisted pageshow simulates restoration of the already-rendered
   // document without re-running its entry module.
   await motionPage.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
-  assert.equal(await motionPage.locator("html[data-vv-boot]").count(),0,"Back navigation must not replay the intro");
+  await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
   await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
   assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
-  console.log("Restored document skips intro");
+  console.log("Restored document replays intro");
   await motionPage.mouse.move(1,800);
   const servicesToggle=motionPage.locator('.vv-nav-resize-chevron').first();
   await servicesToggle.focus();
@@ -795,6 +792,12 @@ try {
         }
         await checkProcess(page,viewport,path);
       }
+      await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}));
+      const currentUrl = page.url().split("#")[0];
+      const back = page.locator('.vv-close-footer-bottom a[href="#top"]');
+      await back.click();
+      await page.waitForFunction(()=>scrollY<2);
+      assert.equal(page.url().split("#")[0],currentUrl,"Back to top changed route: "+path);
       await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}));
       await page.reload({waitUntil:"commit"});
       await page.locator("#vv-page-loading").waitFor({state:"visible",timeout:5000});

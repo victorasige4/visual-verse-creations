@@ -1246,6 +1246,11 @@ const burger=document.getElementById('burger'),mobile=document.getElementById('m
   const navLinks = [...document.querySelectorAll('.vv-nav-items > a')];
   const sections = [{id:'top',link:'#top'},{id:'about',link:'#about'},{id:'services',link:null},{id:'who-we-serve',link:'#who-we-serve'},{id:'work',link:'#work'},{id:'contact',link:'#contact'}];
   const refreshNavState = () => {
+    // The fallback header is hidden once React owns navigation.
+    if (document.documentElement.classList.contains('vv-react-nav-ready')) {
+      window.removeEventListener('scroll', refreshNavState);
+      return;
+    }
     const threshold = window.scrollY + Math.min(220,window.innerHeight*.32);
     let current = '#top';
     for (const item of sections) { const el=document.getElementById(item.id); if(el && el.getBoundingClientRect().top+window.scrollY<=threshold) current=item.link||'#services'; }

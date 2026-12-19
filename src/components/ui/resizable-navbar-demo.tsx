@@ -23,10 +23,10 @@ const serviceMenu:Record<PublicServiceId,{details:string;Icon:LucideIcon}> = {
 };
 const services:MenuEntry[] = SERVICE_CATALOG.map(({id,name})=>({name,href:"/services.html?service="+id,...serviceMenu[id]}));
 const audiences:MenuEntry[] = [
-  {name:"Growing brands",details:"From a first impression to a clear identity",href:"/who-we-serve.html#industries",Icon:Rocket},
-  {name:"Businesses & teams",details:"Communication that feels joined up",href:"/who-we-serve.html#industries",Icon:Building2},
-  {name:"Creators & founders",details:"From your big idea to a confident launch",href:"/who-we-serve.html#industries",Icon:UsersRound},
-  {name:"People & events",details:"The moments and stories worth keeping",href:"/who-we-serve.html#industries",Icon:CalendarDays},
+  {name:"Growing brands",details:"From a first impression to a clear identity",href:"/who-we-serve.html#explore",Icon:Rocket},
+  {name:"Businesses & teams",details:"Communication that feels joined up",href:"/who-we-serve.html#explore",Icon:Building2},
+  {name:"Creators & founders",details:"From your big idea to a confident launch",href:"/who-we-serve.html#explore",Icon:UsersRound},
+  {name:"People & events",details:"The moments and stories worth keeping",href:"/who-we-serve.html#explore",Icon:CalendarDays},
 ];
 const primary = [
   {name:"Home",href:"/#top",key:"home"},
