@@ -433,13 +433,7 @@
   color:#eef8f4;
 }
 .vv-close-footer{position:relative;isolation:isolate;padding:clamp(73px,7vw,110px) max(22px,5vw) 0}
-.vv-close-footer .vv-footer-boxes{z-index:-1;inset:0;mask-image:none;container-type:size}
-/* Size the skewed grid from both footer dimensions so tall mobile footers
-   and wide desktop footers retain complete coverage even in the corners. */
-.vv-footer-boxes .vv-box-grid{
-  width:calc(100cqw + 112cqh + 128px);
-  height:calc(100cqh + 26cqw + 64px);
-}
+.vv-close-footer .vv-footer-boxes{z-index:-1}
 .vv-close-footer-grid,.vv-close-footer-bottom{max-width:1220px;margin-inline:auto}
 .vv-close-footer-watermark{
   position:absolute;z-index:-1;

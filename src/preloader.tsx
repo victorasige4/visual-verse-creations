@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Boxes } from "@/components/ui/background-boxes";
+import BackgroundBoxesDemo from "@/components/background-boxes-demo";
 import { EncryptedText } from "@/components/ui/encrypted-text";
 import { revealPublicPage } from "@/lib/public-page-startup";
 
@@ -48,7 +48,7 @@ function PublicPreloader({ message }: { message: string }) {
     cancelHold.current = afterVisiblePaint(3000, finish);
   }, []);
   return <>
-    <Boxes className="vv-boot-boxes" />
+    <BackgroundBoxesDemo className="vv-boot-boxes" />
     <div className="vv-boot-watermark" aria-hidden="true" />
     <div className="vv-boot-inner" role="status" aria-label={message}>
       <div className="vv-boot-label" aria-hidden="true"><span className="vv-boot-dot" />{progress === 1 ? "Signal acquired" : "Incoming transmission"}</div>

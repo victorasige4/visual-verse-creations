@@ -413,14 +413,27 @@ try {
   // all animation enabled. Check every public route, then exercise the
   // highest-cost interactive components on the phone.
   const phone = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:"no-preference"});
+  // Compare the rendered grid, excluding translation since host sizes differ.
+  const gridStyle = layer => {
+    const grid = layer.querySelector(".vv-box-grid");
+    const style = getComputedStyle(grid);
+    const {a,b,c,d} = new DOMMatrix(style.transform);
+    return { matrix:[a,b,c,d], tile:style.backgroundImage,
+      pulse:getComputedStyle(grid,"::before").animationName,
+      cells:grid.querySelectorAll(".vv-demo-cell").length };
+  };
   const touch = await phone.newPage();
   const errors = [];
   touch.on("pageerror", error=>errors.push(error.message));
   for(const path of paths){
     await touch.goto(base+path,{waitUntil:"commit"});
     await touch.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    const introGrid = await touch.locator(".vv-boot-boxes.vv-demo-boxes").evaluate(gridStyle);
+    assert.ok(introGrid.cells>0 && introGrid.pulse==="vv-grid-pulse" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
+    const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
+    assert.deepEqual(footerGrid, introGrid, "Footer and preloader backgrounds differ: "+path);
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large

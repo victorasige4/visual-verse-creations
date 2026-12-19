@@ -1,7 +1,7 @@
 /* Small groups of lit cells pulse independently of the pointer highlight.
    Only opacity changes, so the whole skewed grid never needs to move. */
-#vv-page-loading .vv-box-grid::before,
-#vv-page-loading .vv-box-grid::after {
+.vv-demo-boxes .vv-box-grid::before,
+.vv-demo-boxes .vv-box-grid::after {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;
@@ -16,7 +16,7 @@
     -448px -256px, 448px 32px, -448px 64px, 128px -320px,
     -256px 288px, 576px 320px, -640px -128px, 640px -192px;
 }
-#vv-page-loading .vv-box-grid::after {
+.vv-demo-boxes .vv-box-grid::after {
   transform: translate(128px, 64px);
   color: #69bcd8;
 }
@@ -31,11 +31,11 @@
   box-shadow: 0 0 .3em #2ec4b699;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #vv-page-loading .vv-box-grid::before,
-  #vv-page-loading .vv-box-grid::after {
+  .vv-demo-boxes .vv-box-grid::before,
+  .vv-demo-boxes .vv-box-grid::after {
     animation: vv-grid-pulse 1.55s ease-in-out infinite alternate;
   }
-  #vv-page-loading .vv-box-grid::after { animation-delay: -1.55s; }
+  .vv-demo-boxes .vv-box-grid::after { animation-delay: -1.55s; }
   #vv-page-loading .vv-boot-caret::after { animation: vv-caret-blink .88s steps(2, jump-none) infinite; }
 }
 @keyframes vv-grid-pulse { from { opacity: .035; } to { opacity: .38; } }
