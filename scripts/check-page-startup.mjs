@@ -103,7 +103,7 @@ try {
     return messages[key];
   };
   // Real motion: verify the overlay is still covering the hero while the
-  // transmission is encrypted, and the final glyphs match before reveal.
+  // message is being typed, and the final glyphs match before reveal.
   const motion = await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
   const motionPage = await motion.newPage();
   await motionPage.addInitScript(()=>{
@@ -121,11 +121,17 @@ try {
     await motionPage.goto(base+path,{waitUntil:"commit"});
     await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-message"),routeMessage(path));
+    await motionPage.waitForFunction(()=>{
+      const grid=document.querySelector(".vv-boot-boxes .vv-box-grid");
+      const letters=document.querySelectorAll(".vv-boot-letter-display");
+      return grid && getComputedStyle(grid,"::before").animationName==="vv-grid-pulse"
+        && document.querySelector(".vv-boot-caret") && letters.length && !letters[letters.length-1].textContent;
+    },null,{timeout:5000});
     await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
     const hold=await motionPage.evaluate(()=>window.vvRevealAt-window.vvDecodedAt);
-    assert.ok(hold>=2450,"Decoded statement disappeared too early: "+hold);
+    assert.ok(hold>=3000,"Decoded statement disappeared too early: "+hold);
     console.log("Decoded message reading time: "+Math.round(hold)+"ms");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");

@@ -43,9 +43,9 @@ function PublicPreloader({ message }: { message: string }) {
       document.documentElement.dataset.vvDecrypted = "true";
       revealPublicPage();
     };
-    // Hold the complete transmission for 2.5 visible seconds so visitors
+    // Hold the complete transmission for three visible seconds so visitors
     // can actually read it, including visitors using reduced motion.
-    cancelHold.current = afterVisiblePaint(2500, finish);
+    cancelHold.current = afterVisiblePaint(3000, finish);
   }, []);
   return <>
     <Boxes className="vv-boot-boxes" />
@@ -53,8 +53,8 @@ function PublicPreloader({ message }: { message: string }) {
     <div className="vv-boot-inner" role="status" aria-label={message}>
       <div className="vv-boot-label" aria-hidden="true"><span className="vv-boot-dot" />{progress === 1 ? "Signal acquired" : "Incoming transmission"}</div>
       <div className="vv-boot-message" data-message={message}>
-        <EncryptedText text={message} revealDelayMs={1250 / message.length} flipDelayMs={45}
-          encryptedClassName="vv-boot-scrambled" onComplete={onComplete} onProgress={setProgress} />
+        <EncryptedText text={message} typewriter revealDelayMs={1250 / message.length}
+          onComplete={onComplete} onProgress={setProgress} />
       </div>
       <div className="vv-boot-track" aria-hidden="true"><span className="vv-boot-track-fill" style={{ transform: `scaleX(${progress})` }} /></div>
     </div>
