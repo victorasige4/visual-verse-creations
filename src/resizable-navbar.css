@@ -20,13 +20,13 @@
   border-radius:27px;
   background:linear-gradient(130deg,rgba(255,255,255,.78),rgba(233,250,247,.59));
   box-shadow:0 22px 58px rgba(0,63,92,.11),inset 0 1px rgba(255,255,255,.76);
-  backdrop-filter:blur(26px) saturate(165%);
-  -webkit-backdrop-filter:blur(26px) saturate(165%);
+  backdrop-filter:blur(9px) saturate(145%);
+  -webkit-backdrop-filter:blur(9px) saturate(145%);
   transition:min-height .42s cubic-bezier(.22,1,.36,1),padding .42s,border-radius .42s,background .42s,box-shadow .42s;
 }
 .vv-nav-resizable.is-compact .vv-nav-resize-body {
   min-height:57px;padding:6px 14px;border-radius:21px;
-  background:linear-gradient(120deg,rgba(255,255,255,.68),rgba(225,248,243,.52));
+  background:linear-gradient(120deg,rgba(255,255,255,.88),rgba(225,248,243,.83));
   box-shadow:0 15px 42px rgba(0,63,92,.13),inset 0 1px rgba(255,255,255,.67);
 }
 .vv-nav-resize-body .vv-nav-resize-logo{justify-self:start;width:172px;transition:width .42s ease}
@@ -192,7 +192,7 @@
     justify-content: flex-start;
     overscroll-behavior-x: contain;
     scroll-padding-inline: 10px;
-    touch-action: pan-x;
+    touch-action: manipulation;
     -webkit-overflow-scrolling: touch;
   }
   .vv-nav-resize-links > a.vv-nav-resize-link,

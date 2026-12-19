@@ -1,7 +1,6 @@
 "use client";
 
-import { memo, useEffect, useId, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { memo, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import "./background-beams.css";
 
@@ -16,67 +15,43 @@ const paths = Array.from({ length: 58 }, (_, i) => {
 const animatedPaths = paths.filter((_, i) => i % 12 === 1);
 const basePath = paths.join("");
 
+// Rasterize once per page, at 2x resolution. Repeating a masked SVG across
+// a long section otherwise repaints its 58 curves as new strips scroll in.
+function tile(accent: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1392;
+  canvas.height = 632;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "none";
+  ctx.scale(2, 2);
+  const light = ctx.createLinearGradient(0, 0, 696, 316);
+  light.addColorStop(0, "#2ec4b600");
+  light.addColorStop(.42, "#2ec4b6");
+  light.addColorStop(.65, "#128b82");
+  light.addColorStop(1, "#003f5c00");
+  ctx.strokeStyle = accent ? light : "#128b82";
+  ctx.globalAlpha = accent ? .55 : .16;
+  ctx.lineWidth = accent ? .8 : .6;
+  ctx.stroke(new Path2D(accent ? animatedPaths.join("") : basePath));
+
+  const fade = ctx.createLinearGradient(0, 0, 0, 316);
+  fade.addColorStop(0, "transparent");
+  fade.addColorStop(.16, "white");
+  fade.addColorStop(.84, "white");
+  fade.addColorStop(1, "transparent");
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, 696, 316);
+  return `url("${canvas.toDataURL()}")`;
+}
+const beamStyle: CSSProperties = { backgroundImage: tile(false) };
+const accentStyle: CSSProperties = { backgroundImage: tile(true) };
+
 export const BackgroundBeams = memo(function BackgroundBeams({ className }: { className?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const ref = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
-  const [visible, setVisible] = useState(false);
-  const [near, setNear] = useState(false);
-  const [width, setWidth] = useState(1168);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    let inRange = false;
-    const measure = () => setWidth(Math.max(1, Math.round(node.clientWidth)));
-    measure();
-    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
-    resize?.observe(node);
-    if (!resize) window.addEventListener("resize", measure);
-    const observer = typeof IntersectionObserver === "undefined" ? undefined :
-      new IntersectionObserver(([entry]) => {
-        inRange = entry.isIntersecting;
-        setNear(entry.isIntersecting);
-        setVisible(entry.isIntersecting && !document.hidden);
-      }, { rootMargin: "80px" });
-    if (observer) observer.observe(node);
-    else {inRange=true;setNear(true);setVisible(!document.hidden);}
-    const onVisibility=()=>setVisible(inRange&&!document.hidden);
-    document.addEventListener("visibilitychange",onVisibility);
-    return () => { resize?.disconnect(); observer?.disconnect(); window.removeEventListener("resize", measure);document.removeEventListener("visibilitychange",onVisibility); };
-  }, []);
-  const tileWidth = Math.max(760, width);
-  const tileHeight = Math.max(380, Math.round(tileWidth * 316 / 696));
-  const moving = near && visible && !reducedMotion;
   return (
-    <div ref={ref} className={cn("vv-background-beams", className)} aria-hidden="true">
-      <svg width="100%" height="100%" fill="none" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id={`${id}-fade`} x1="0" x2="0" y1="0" y2="1">
-            <stop stopColor="white" stopOpacity="0"/>
-            <stop offset=".16" stopColor="white"/>
-            <stop offset=".84" stopColor="white"/>
-            <stop offset="1" stopColor="white" stopOpacity="0"/>
-          </linearGradient>
-          <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="0" y="0" width="696" height="316">
-            <rect width="696" height="316" fill={`url(#${id}-fade)`}/>
-          </mask>
-          <linearGradient id={`${id}-accent`} x1="0" x2="1" y1="0" y2="1">
-            <stop stopColor="#2ec4b6" stopOpacity="0"/>
-            <stop offset=".42" stopColor="#2ec4b6"/>
-            <stop offset=".65" stopColor="#128b82"/>
-            <stop offset="1" stopColor="#003f5c" stopOpacity="0"/>
-          </linearGradient>
-          <pattern id={`${id}-tile`} width={tileWidth} height={tileHeight} patternUnits="userSpaceOnUse"
-            viewBox="0 0 696 316" preserveAspectRatio="xMidYMid slice">
-            <g mask={`url(#${id}-mask)`}>
-              <path d={basePath} stroke="#128b82" strokeOpacity=".16" strokeWidth=".6"/>
-            </g>
-          </pattern>
-          <pattern id={`${id}-accent-tile`} width={tileWidth} height={tileHeight} patternUnits="userSpaceOnUse" viewBox="0 0 696 316" preserveAspectRatio="xMidYMid slice"><g mask={`url(#${id}-mask)`}><path d={animatedPaths.join("")} stroke={`url(#${id}-accent)`} strokeOpacity=".55" strokeWidth=".8"/></g></pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${id}-tile)`}/>
-        <rect className={moving?"vv-beam-accent is-moving":"vv-beam-accent"} width="100%" height="100%" fill={`url(#${id}-accent-tile)`}/>
-      </svg>
+    <div className={cn("vv-background-beams", className)} style={beamStyle} aria-hidden="true">
+      <div className="vv-beam-accent is-moving" style={accentStyle} />
     </div>
   );
 });

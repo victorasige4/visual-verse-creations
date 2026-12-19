@@ -23,6 +23,38 @@ const base = "http://127.0.0.1:" + server.address().port + prefix;
 const serviceIds = ["graphic-design","photography","web-ui-ux","videography","branding","social-media"];
 const serviceNames = ["Graphic Design","Photography","Web & UI/UX Design","Videography","Branding & Identity","Social Media & Digital Marketing"];
 const labels = async (page,selector) => (await page.locator(selector).allTextContents()).map(text=>text.trim());
+// Traverse both ways with a parked mouse. A pointerenter fired by scrolling
+// used to change the active service, shifting everything below it on phones.
+async function checkHomeScroll(page) {
+  const box = await page.locator("#services").boundingBox();
+  const {width, height} = page.viewportSize();
+  await page.mouse.move(width * .62, height * .52);
+  const report = await page.evaluate(async ({y,height})=>{
+    const root = document.documentElement;
+    const service = document.querySelector(".vv-svc-stack");
+    const initial = service.offsetHeight;
+    const active = () => service.querySelector(".is-active")?.id;
+    const first = active();
+    const changes = [];
+    const times = [];
+    let last = 0;
+    for (let step=0; step<=80; step++) {
+      const top = y - innerHeight + (height + innerHeight)*(1-Math.abs(40-step)/40);
+      window.scrollTo({top,behavior:"instant"});
+      const now = await new Promise(requestAnimationFrame);
+      if (last) times.push(now-last);
+      last = now;
+      if (active()!==first || Math.abs(service.offsetHeight-initial)>1)
+        changes.push([scrollY,active(),service.offsetHeight]);
+    }
+    window.scrollTo({top:0,behavior:"instant"});
+    return {changes,p95:Math.round(times.sort((a,b)=>a-b)[75]),overflow:root.scrollWidth-innerWidth};
+  },box);
+  assert.deepEqual(report.changes,[],"Scrolling switched services or changed card height");
+  assert.ok(report.overflow<=2,"Horizontal page overflow");
+  console.log(width+"px service scroll frame time, 95th percentile: "+report.p95+"ms");
+}
+
 async function checkProcess(page, viewport, path) {
   const pacing=await page.locator(".vv-sp-process").evaluate(root=>{
     const pin=root.querySelector(".vv-sp-pin"),count=root.querySelectorAll(".vv-sp-step-button").length;
@@ -98,6 +130,7 @@ try {
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
     assert.ok(await motionPage.evaluate(()=>scrollY<2),"Hero must be first after decoding");
+    if(!path) await checkHomeScroll(motionPage);
     if(path==="about.html"){
       const landing=motionPage.locator(".vv-about-landing");
       const canvas=landing.locator(":scope > .vv-about-cube-canvas");
@@ -425,6 +458,7 @@ try {
       assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery remains still until play");
     }
     if(!path){
+      await checkHomeScroll(touch);
       // A finger tap must open the dropdown once, not trigger a synthetic
       // mouse hover followed by a click that closes it again.
       await touch.getByRole("button",{name:"Open Services menu",exact:true}).tap();
