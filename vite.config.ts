@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { existsSync, copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 
@@ -93,6 +93,37 @@ function publicPageStartup(): Plugin {
   };
 }
 
+// Only the production Pages build publishes the public site's search metadata.
+function productionMetadata(): Plugin {
+  return {
+    name: "visual-verse-production-metadata",
+    apply: "build",
+    closeBundle() {
+      if (process.env.CF_PAGES !== "1" || process.env.CF_PAGES_BRANCH !== "main") return;
+      const origin = "https://visualversecreations.org";
+      const dist = resolve(process.cwd(), "dist");
+      const pages = ["index", "about", "services", "who-we-serve", "projects", "contact", "request-quote"];
+      const entries = pages.map((page) => {
+        const url = origin + "/" + (page === "index" ? "" : page);
+        const file = join(dist, page + ".html");
+        const html = readFileSync(file, "utf8")
+          .replace("VisualVerse Creations — Animated Homepage Preview", "Visual Verse Creations | Creative Agency in Nairobi")
+          .replace(/<meta name="robots" content="noindex,nofollow"\s*\/?>/gi, "")
+          .replace('property="og:image" content="./brand-logo.png"', 'property="og:image" content="' + origin + '/brand-logo.png"')
+          .replace("</head>", '<link rel="canonical" href="' + url + '"/><meta property="og:url" content="' + url + '"/></head>');
+        writeFileSync(file, html);
+        return "  <url><loc>" + url + "</loc></url>";
+      });
+      writeFileSync(join(dist, "sitemap.xml"), [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...entries, "</urlset>", ""
+      ].join("\n"));
+      writeFileSync(join(dist, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n");
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages projects live under /<repository>/; Netlify keeps its root build.
   base: process.env.GITHUB_PAGES === "true" ? "/visual-verse-creations/" : "/",
@@ -121,7 +152,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), tailwindcss(), publicPageStartup(), copyVisualVerseAssets()],
+  plugins: [react(), tailwindcss(), publicPageStartup(), copyVisualVerseAssets(), productionMetadata()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
