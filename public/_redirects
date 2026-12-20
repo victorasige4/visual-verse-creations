@@ -1,3 +1,7 @@
+# Preserve the path and original query string on both legacy hostnames.
+https://www.visualversecreations.org/* https://visualversecreations.org/:splat 301
+https://visual-verse-creations.pages.dev/* https://visualversecreations.org/:splat 301
+
 # Pages serves matching HTML files at extensionless paths automatically.
 # Keep only alternate paths to avoid loops with the built-in .html redirects.
 /portfolio    /projects       302
