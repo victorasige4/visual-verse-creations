@@ -62,6 +62,30 @@ jobs:
           grep -q 'Set up your password' dist/console-preview.html
           grep -q '/visual-verse-creations/console/' dist/assets/*.js
           grep -q '/visual-verse-creations/assets/' dist/index.html
+      - name: Publish only forwarding pages for legacy GitHub Pages links
+        run: |
+          mkdir -p legacy/console
+          cat > legacy/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en"><head>
+          <meta charset="utf-8">
+          <meta name="robots" content="noindex,follow">
+          <title>Visual Verse Creations has moved</title>
+          <script>
+            const url = new URL("https://visualversecreations.org/");
+            const path = location.pathname.replace(/^\/visual-verse-creations(?:\/|$)/, "");
+            url.pathname = "/" + path.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+            url.search = location.search;
+            url.hash = location.hash;
+            location.replace(url.href);
+          </script>
+          <noscript><meta http-equiv="refresh" content="0;url=https://visualversecreations.org/"></noscript>
+          </head><body><a href="https://visualversecreations.org/">Continue to Visual Verse Creations</a></body></html>
+          HTML
+          for page in about services projects portfolio who-we-serve contact request-quote quote lets-talk console/index console-preview 404; do
+            cp legacy/index.html "legacy/$page.html"
+          done
+          touch legacy/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -69,7 +93,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: legacy
 
   deploy:
     environment:
