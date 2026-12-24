@@ -23,6 +23,13 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
  .vv-background-beams .vv-beam-accent{animation:none!important;will-change:auto!important;opacity:.36}
  .vv-service-rail,.vv-apple-scroller,.vv-photo-rail,.vv-pj-filmstrip{scroll-behavior:auto!important;touch-action:pan-x pan-y}
  .vv-service-gallery-stage .vv-service-rail-card>a{transform:none!important;will-change:auto!important}
+ /* A paused scene must not retain dozens of dedicated GPU layers while the
+    visitor scrolls a long page. Visible animations retain their authored styles. */
+ .vv-motion-offscreen *,.vv-motion-offscreen *::before,.vv-motion-offscreen *::after{will-change:auto!important}
+ /* The frosted card retains its mint tint without re-filtering the animated
+    hero canvas at each touch scroll frame. */
+ .vv-hero .vv-hero-visual{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,#e9f8f44d,#f1faf744 52%,#deeff050)!important}
+ #vv-page-loading{touch-action:none;overscroll-behavior:contain}
 }
 
 /* Prevent input from moving the hidden page during the intro. */

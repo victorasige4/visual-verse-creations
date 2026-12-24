@@ -96,7 +96,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
     running.current=false;
   };
   const onScroll=()=>{
-    if(running.current||touching||keyboardFocus||hovered)return;
+    if(running.current||touching||keyboardFocus||hovered||matchMedia("(pointer: coarse)").matches)return;
     window.clearTimeout(settle.current);
     settle.current=window.setTimeout(normalize,150);
   };
