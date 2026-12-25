@@ -21,22 +21,28 @@ import "./visual-workspaces.css";
 import "./policies.css";
 import "./site-cleanup.css";
 import { enhanceStaticActions } from "./lib/public-site-ui";
-import { attachHeroCubes } from "./lib/hero-cubes";
+import { mountCanvasCubesGrid } from "./components/ui/background-cubes-grid-fallback";
 
 enhanceStaticActions();
-// Load the actual Aceternity WebGL grid separately so the navigation and
-// preloader do not wait on Three.js. The canvas has an immediate CSS grid.
-void import("./components/ui/background-cubes-grid").then(({ mountHomeBackgroundCubesGrid }) => {
-  mountHomeBackgroundCubesGrid();
-}).catch(() => {
-  const hero = document.querySelector<HTMLElement>(".vv-hero");
-  const canvas = document.querySelector<HTMLCanvasElement>("#vvHeroCubes");
-  if (hero && canvas && !canvas.dataset.vvCubeRenderer) {
-    canvas.dataset.vvCubeRenderer = "canvas-fallback";
-    attachHeroCubes(hero, canvas);
-    canvas.classList.remove("vv-shared-hero-cubes");
-  }
-});
+// The homepage never depends on WebGL being available. Detect support
+// before importing Three.js; the matching 2D height-field renderer is ready
+// on browsers and devices with graphics acceleration disabled.
+const cubeHero = document.querySelector<HTMLElement>(".vv-hero");
+const cubeCanvas = document.querySelector<HTMLCanvasElement>("#vvHeroCubes");
+if (cubeHero && cubeCanvas) {
+  const probe = document.createElement("canvas");
+  let supported = false;
+  try {
+    const gl = probe.getContext("webgl2");
+    supported = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch { /* Canvas2D works without graphics acceleration. */ }
+  if (!supported) mountCanvasCubesGrid(cubeHero, cubeCanvas);
+  else void import("./components/ui/background-cubes-grid").then(({ mountHomeBackgroundCubesGrid }) => {
+    mountHomeBackgroundCubesGrid();
+  }).catch(() => mountCanvasCubesGrid(cubeHero, cubeCanvas));
+}
+
 
 const mount = document.getElementById("vv-react-nav-root");
 if (mount) {

@@ -6,7 +6,7 @@
  * no WebGL work is scheduled when the visible field has settled.
  */
 import * as THREE from "three";
-import { attachHeroCubes } from "@/lib/hero-cubes";
+import { mountCanvasCubesGrid } from "./background-cubes-grid-fallback";
 
 const SIM_HZ = 120;
 const STEP = 1 / SIM_HZ;
@@ -58,7 +58,7 @@ const isoVertexShader = `
     // Crests round off softly; troughs have no limit and sink deeper than crests rise.
     // The two curves blend smoothly around zero, so cubes never change speed as they pass rest.
     float x = aHeight;
-    vHeight = mix( x * 1.5, tanh( x ), smoothstep( -0.6, 0.6, x ) );
+    vHeight = clamp( mix( x * 1.5, tanh( x ), smoothstep( -0.6, 0.6, x ) ), -1.05, 0.9 );
     p.y += vHeight * uAmplitude;
     vNormal = normal;
     vGlow = aGlow;
@@ -452,24 +452,23 @@ export function mountHomeBackgroundCubesGrid() {
     const replacement = canvas.cloneNode(false) as HTMLCanvasElement;
     canvas.replaceWith(replacement); canvas = replacement;
     replacement.dataset.vvCubeRenderer = "canvas-fallback";
-    attachHeroCubes(hero, replacement);
-    replacement.classList.remove("vv-shared-hero-cubes");
+    mountCanvasCubesGrid(hero, replacement);
   };
   try {
     // A fine pointer uses the registry grid; tap waves also work on phones.
     scene = createIsometricScene(canvas, hero, {
       cellSize: coarse.matches ? 72 : 112,
-      gap: 0.035,
+      gap: 0.05,
       topColor: "#fafcfb",
       leftColor: "#d7eeeb",
       rightColor: "#c5e6e2",
-      amplitude: 0.7,
+      amplitude: 0.88,
       speed: 7,
       damping: 0.08,
       idleRipples: false,
       idleDelay: 1.5,
       glowColor: "#2ec4b6",
-      glow: 1.6,
+      glow: 1.7,
     }, wake);
     canvas.dataset.vvCubeRenderer = "aceternity-isometric";
     // Draw the flat grid even when reduced motion is on, before reveal.
