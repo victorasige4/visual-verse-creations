@@ -124,9 +124,26 @@ try {
     await motionPage.waitForFunction(()=>{
       const grid=document.querySelector(".vv-boot-boxes .vv-box-grid");
       const letters=document.querySelectorAll(".vv-boot-letter-display");
-      return grid && getComputedStyle(grid,"::before").animationName==="vv-preloader-box-flash"
+      return grid && getComputedStyle(grid,"::before").animationName==="none"
         && document.querySelector(".vv-boot-caret") && letters.length && !letters[letters.length-1].textContent;
     },null,{timeout:5000});
+    if (!path) {
+      // Registry hover must stay colored while the pointer is still, then
+      // fade individually when moving to the next small box.
+      const hovered = motionPage.locator("[data-vv-box-mode=registry-hover] .vv-demo-cell");
+      await motionPage.mouse.move(220, 180);
+      await motionPage.waitForFunction(() => [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")].some(el => Number(getComputedStyle(el).opacity) === 1));
+      const first = await hovered.evaluateAll(cells => cells.findIndex(el => Number(getComputedStyle(el).opacity) === 1));
+      await motionPage.waitForTimeout(400);
+      assert.equal(await hovered.nth(first).evaluate(el => Number(getComputedStyle(el).opacity)), 1, "Hovered box faded before pointer left");
+      await motionPage.mouse.move(420, 280);
+      await motionPage.waitForFunction(index => {
+        const cells = [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")];
+        const oldOpacity = Number(getComputedStyle(cells[index]).opacity);
+        return oldOpacity > 0 && oldOpacity < 1 && cells.some((el, i) => i !== index && Number(getComputedStyle(el).opacity) === 1);
+      }, first);
+      console.log("Registry hover: stationary tile holds, previous tile fades on exit");
+    }
     await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
@@ -429,14 +446,14 @@ try {
     await touch.goto(base+path,{waitUntil:"commit"});
     await touch.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     const introGrid = await touch.locator(".vv-boot-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.ok(introGrid.cells>0 && introGrid.pulse==="vv-preloader-box-flash" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
+    assert.ok(introGrid.cells===96 && introGrid.pulse==="none" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
     const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.notDeepEqual(footerGrid.matrix, introGrid.matrix, "Preloader should use larger projected tiles: "+path);
+    assert.deepEqual(footerGrid.matrix, introGrid.matrix, "Preloader must retain original small registry tiles: "+path);
     assert.equal(footerGrid.pulse, "vv-grid-pulse", "Preloader animation leaked into footer: "+path);
-    assert.equal(footerGrid.cells, introGrid.cells, "Aceternity interaction pool changed: "+path);
-    assert.ok(introGrid.tile.includes("%2381b9c7") && footerGrid.tile.includes("%2378d6cf"), "Preloader-only grid styling leaked into footer: "+path);
+    assert.equal(footerGrid.cells, 32, "Footer interaction pool changed: "+path);
+    assert.ok(introGrid.tile.includes("%23647a88") && footerGrid.tile.includes("%2378d6cf"), "Preloader-only grid styling leaked into footer: "+path);
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large

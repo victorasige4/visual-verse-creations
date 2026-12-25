@@ -48,7 +48,7 @@ function PublicPreloader({ message }: { message: string }) {
     cancelHold.current = afterVisiblePaint(3000, finish);
   }, []);
   return <>
-    <BackgroundBoxesDemo className="vv-boot-boxes" />
+    <BackgroundBoxesDemo className="vv-boot-boxes" registryHover />
     <div className="vv-boot-watermark" aria-hidden="true" />
     <div className="vv-boot-inner" role="status" aria-label={message}>
       <div className="vv-boot-label" aria-hidden="true"><span className="vv-boot-dot" />{progress === 1 ? "Signal acquired" : "Incoming transmission"}</div>
