@@ -96,7 +96,7 @@ try {
   browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH});
   const paths = ["", "about.html", "services.html", "who-we-serve.html", "projects.html", "contact.html", "request-quote.html",
     ...serviceIds.map(id=>"services.html?service="+id)];
-  const messages = {"index":"Welcome TO Our Universe...","about":"Meet the minds behind the orbit...","services":"Choose your creative constellation...","who-we-serve":"Every orbit has a story...","projects":"A galaxy of ideas awaits...","contact":"Establishing first contact...","request-quote":"Plotting your next mission...","graphic-design":"Transmitting a new visual language...","photography":"Capturing light-years of memories...","web-ui-ux":"Launching your digital universe...","videography":"Putting stars in motion...","branding":"Finding your own constellation...","social-media":"Sending your signal across the galaxy..."};
+  const messages = {"index":"Welcome To Our Universe...","about":"Meet the minds behind the orbit...","services":"Choose your creative constellation...","who-we-serve":"Every orbit has a story...","projects":"A galaxy of ideas awaits...","contact":"Establishing first contact...","request-quote":"Plotting your next mission...","graphic-design":"Transmitting a new visual language...","photography":"Capturing light-years of memories...","web-ui-ux":"Launching your digital universe...","videography":"Putting stars in motion...","branding":"Finding your own constellation...","social-media":"Sending your signal across the galaxy..."};
   const routeMessage = path => {
     const url = new URL(base + path);
     const key = url.searchParams.get("service") || url.pathname.split("/").pop().replace(/\.html$/, "") || "index";

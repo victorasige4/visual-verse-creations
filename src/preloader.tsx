@@ -77,7 +77,7 @@ function mountPublicPreloader(restored = false) {
   }
   if (!root.hasAttribute("data-vv-boot")) return;
   loader = createRoot(mount);
-  loader.render(<PublicPreloader message={root.dataset.vvMessage || "Welcome TO Our Universe..."} />);
+  loader.render(<PublicPreloader message={root.dataset.vvMessage || "Welcome To Our Universe..."} />);
 }
 
 window.addEventListener("vv-page-revealed", () => {
