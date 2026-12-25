@@ -153,7 +153,19 @@ try {
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
     assert.ok(await motionPage.evaluate(()=>scrollY<2),"Hero must be first after decoding");
-    if(!path) await checkHomeScroll(motionPage);
+    if(!path) {
+      const heroGrid=motionPage.locator("#vvHeroCubes");
+      await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
+      const mode=await heroGrid.getAttribute("data-vv-cube-renderer");
+      assert.ok(mode==="aceternity-isometric"||mode==="canvas-fallback","Homepage must paint the registry grid or its compatibility fallback");
+      if(mode==="aceternity-isometric"){
+        await motionPage.mouse.move(240,180);
+        await motionPage.mouse.move(650,390,{steps:10});
+        await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
+        console.log("Home registry cube grid responds to pointer movement");
+      }
+      await checkHomeScroll(motionPage);
+    }
     if(path==="about.html"){
       const landing=motionPage.locator(".vv-about-landing");
       const canvas=landing.locator(":scope > .vv-about-cube-canvas");
@@ -497,6 +509,12 @@ try {
       assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery remains still until play");
     }
     if(!path){
+      await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
+      const mode=await touch.locator("#vvHeroCubes").getAttribute("data-vv-cube-renderer");
+      if(mode==="aceternity-isometric"){
+        await touch.touchscreen.tap(160,250);
+        await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
+      }
       await checkHomeScroll(touch);
       // A finger tap must open the dropdown once, not trigger a synthetic
       // mouse hover followed by a click that closes it again.

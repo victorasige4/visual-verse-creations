@@ -21,8 +21,22 @@ import "./visual-workspaces.css";
 import "./policies.css";
 import "./site-cleanup.css";
 import { enhanceStaticActions } from "./lib/public-site-ui";
+import { attachHeroCubes } from "./lib/hero-cubes";
 
 enhanceStaticActions();
+// Load the actual Aceternity WebGL grid separately so the navigation and
+// preloader do not wait on Three.js. The canvas has an immediate CSS grid.
+void import("./components/ui/background-cubes-grid").then(({ mountHomeBackgroundCubesGrid }) => {
+  mountHomeBackgroundCubesGrid();
+}).catch(() => {
+  const hero = document.querySelector<HTMLElement>(".vv-hero");
+  const canvas = document.querySelector<HTMLCanvasElement>("#vvHeroCubes");
+  if (hero && canvas && !canvas.dataset.vvCubeRenderer) {
+    canvas.dataset.vvCubeRenderer = "canvas-fallback";
+    attachHeroCubes(hero, canvas);
+    canvas.classList.remove("vv-shared-hero-cubes");
+  }
+});
 
 const mount = document.getElementById("vv-react-nav-root");
 if (mount) {
