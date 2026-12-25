@@ -41,20 +41,24 @@
 @keyframes vv-grid-pulse { from { opacity: .035; } to { opacity: .38; } }
 @keyframes vv-caret-blink { from { opacity: 1; } to { opacity: 0; } }
 
-/* Public preloader only: the Aceternity Background Boxes demo's skewed
-   64×32 cell plane, alternating crosshair intersections and radial edge
-   fade. Keep the shared footer grid untouched. The repeating SVG replaces
-   the registry's 15,000 Motion cells; the existing pooled cells still
-   respond to pointer movement and taps with a two-second colour fade. */
+/* Public preloader: oversized, interactive Aceternity boxes on a navy
+   radial field. Retain the registry's isometric projection, crosshairs,
+   and two-second pointer fade without 15,000 animated DOM nodes. */
+html[data-vv-boot] body #vv-page-loading {
+  background: radial-gradient(ellipse at 50% 42%, #003f5c 0%, #002a40 57%, #001a2a 100%);
+}
 #vv-page-loading .vv-boot-boxes.vv-demo-boxes {
   opacity: 1;
-  mask-image: radial-gradient(ellipse at 50% 48%, #000 0%, #000 27%, #000d 53%, #0006 82%, #0002 100%);
+  mask-image: radial-gradient(ellipse at 50% 46%, #000 0%, #000 27%, #000c 62%, transparent 100%);
 }
 #vv-page-loading .vv-boot-boxes .vv-box-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' viewBox='0 0 128 64' fill='none'%3E%3Cpath d='M0 0H128V64H0ZM64 0V64M0 32H128' stroke='%2363b9b9' stroke-width='1.15' stroke-opacity='.62'/%3E%3Cpath d='M64 24v16m-8-8h16' stroke='%238cddd3' stroke-width='1.3' stroke-opacity='.88' stroke-linecap='round'/%3E%3C/svg%3E");
+  transform: translate(-50%, -50%) skewX(-48deg) skewY(14deg) scale(1.12) translateZ(0);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' viewBox='0 0 128 64' fill='none'%3E%3Cpath d='M0 0H128V64H0ZM64 0V64M0 32H128' stroke='%2381b9c7' stroke-width='1' stroke-opacity='.52'/%3E%3Cpath d='M64 24v16m-8-8h16' stroke='%23a4e3d8' stroke-width='1.4' stroke-opacity='.95' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 128px 64px;
   background-position: center;
 }
+/* Ambient flashes emulate the demo's illuminated hover tiles even on
+   touch screens. Keep every highlight aligned to the 64×32 grid. */
 #vv-page-loading .vv-boot-boxes .vv-box-grid::before {
   color: #2ec4b6;
   box-shadow: -320px -192px, -192px -192px, -64px -96px, 128px -160px,
@@ -63,18 +67,37 @@
     -512px -128px, -384px 256px, 640px -192px, 576px 320px;
 }
 #vv-page-loading .vv-boot-boxes .vv-box-grid::after {
-  color: #80c7e0;
+  color: #aadcf0;
   box-shadow: -256px -128px, -64px -256px, 192px -128px, 320px -32px,
     -320px 96px, -128px 32px, 0 224px, 256px 128px,
     448px -128px, -512px 192px;
 }
-/* Keep the lettering the focal point without obscuring the box geometry. */
 #vv-page-loading .vv-boot-inner {
   isolation: isolate;
-  text-shadow: 0 2px 12px #001f2f, 0 0 32px #001f2f;
+  text-shadow: 0 2px 14px #001a2a, 0 0 36px #002a40;
 }
-#vv-page-loading .vv-boot-watermark { opacity: .055; }
+html[data-vv-boot] #vv-page-loading .vv-boot-watermark {
+  opacity: .045;
+  background-size: min(36vw, 360px) auto;
+}
+@media (max-width: 600px) {
+  #vv-page-loading .vv-boot-boxes .vv-box-grid {
+    transform: translate(-50%, -50%) skewX(-48deg) skewY(14deg) scale(.95) translateZ(0);
+  }
+  html[data-vv-boot] #vv-page-loading .vv-boot-watermark { background-size: 62vw auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #vv-page-loading .vv-boot-boxes .vv-box-grid::before,
+  #vv-page-loading .vv-boot-boxes .vv-box-grid::after {
+    animation: vv-preloader-box-flash 2.4s ease-in-out infinite alternate;
+  }
+  #vv-page-loading .vv-boot-boxes .vv-box-grid::after { animation-delay: -2.4s; }
+}
+@keyframes vv-preloader-box-flash {
+  from { opacity: .14; }
+  to { opacity: .78; }
+}
 @media (prefers-reduced-motion: reduce) {
   #vv-page-loading .vv-boot-boxes .vv-box-grid::before,
-  #vv-page-loading .vv-boot-boxes .vv-box-grid::after { opacity: .09; }
+  #vv-page-loading .vv-boot-boxes .vv-box-grid::after { opacity: .13; }
 }

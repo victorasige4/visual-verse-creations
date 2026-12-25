@@ -124,7 +124,7 @@ try {
     await motionPage.waitForFunction(()=>{
       const grid=document.querySelector(".vv-boot-boxes .vv-box-grid");
       const letters=document.querySelectorAll(".vv-boot-letter-display");
-      return grid && getComputedStyle(grid,"::before").animationName==="vv-grid-pulse"
+      return grid && getComputedStyle(grid,"::before").animationName==="vv-preloader-box-flash"
         && document.querySelector(".vv-boot-caret") && letters.length && !letters[letters.length-1].textContent;
     },null,{timeout:5000});
     await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
@@ -429,14 +429,14 @@ try {
     await touch.goto(base+path,{waitUntil:"commit"});
     await touch.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     const introGrid = await touch.locator(".vv-boot-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.ok(introGrid.cells>0 && introGrid.pulse==="vv-grid-pulse" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
+    assert.ok(introGrid.cells>0 && introGrid.pulse==="vv-preloader-box-flash" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
     const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.deepEqual(footerGrid.matrix, introGrid.matrix, "Aceternity grid geometry changed: "+path);
-    assert.equal(footerGrid.pulse, introGrid.pulse, "Aceternity grid pulse changed: "+path);
+    assert.notDeepEqual(footerGrid.matrix, introGrid.matrix, "Preloader should use larger projected tiles: "+path);
+    assert.equal(footerGrid.pulse, "vv-grid-pulse", "Preloader animation leaked into footer: "+path);
     assert.equal(footerGrid.cells, introGrid.cells, "Aceternity interaction pool changed: "+path);
-    assert.notEqual(footerGrid.tile, introGrid.tile, "Preloader-only grid styling leaked into footer: "+path);
+    assert.ok(introGrid.tile.includes("%2381b9c7") && footerGrid.tile.includes("%2378d6cf"), "Preloader-only grid styling leaked into footer: "+path);
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large
