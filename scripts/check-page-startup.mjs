@@ -433,7 +433,10 @@ try {
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
     const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.deepEqual(footerGrid, introGrid, "Footer and preloader backgrounds differ: "+path);
+    assert.deepEqual(footerGrid.matrix, introGrid.matrix, "Aceternity grid geometry changed: "+path);
+    assert.equal(footerGrid.pulse, introGrid.pulse, "Aceternity grid pulse changed: "+path);
+    assert.equal(footerGrid.cells, introGrid.cells, "Aceternity interaction pool changed: "+path);
+    assert.notEqual(footerGrid.tile, introGrid.tile, "Preloader-only grid styling leaked into footer: "+path);
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large
