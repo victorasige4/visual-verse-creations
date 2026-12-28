@@ -21,19 +21,8 @@ import "./visual-workspaces.css";
 import "./policies.css";
 import "./site-cleanup.css";
 import { enhanceStaticActions } from "./lib/public-site-ui";
-import { attachHeroCubes } from "./lib/hero-cubes";
 
 enhanceStaticActions();
-// Restore the original November white-to-aqua cube wave, using the
-// November 26 shared renderer (cached dirty regions and mobile pixel budget).
-// Keep the canvas as the existing full-hero layer; no WebGL/GPU dependency.
-const cubeHero = document.querySelector<HTMLElement>(".vv-hero");
-const cubeCanvas = document.querySelector<HTMLCanvasElement>("#vvHeroCubes");
-if (cubeHero && cubeCanvas) {
-  attachHeroCubes(cubeHero, cubeCanvas);
-  cubeCanvas.classList.remove("vv-shared-hero-cubes");
-}
-
 
 const mount = document.getElementById("vv-react-nav-root");
 if (mount) {

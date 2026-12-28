@@ -13,11 +13,7 @@
   contain: strict;
   border-radius: inherit;
 }
-.vv-background-beams, .vv-background-beams .vv-beam-accent {
-  background-size: max(760px, 100%) auto;
-  background-repeat: repeat;
-}
-.vv-background-beams .vv-beam-accent {
+.vv-background-beams svg {
   display: block;
   width: 100%;
   height: 100%;
