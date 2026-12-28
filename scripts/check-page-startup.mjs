@@ -157,13 +157,13 @@ try {
       const heroGrid=motionPage.locator("#vvHeroCubes");
       await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
       const mode=await heroGrid.getAttribute("data-vv-cube-renderer");
-      assert.ok(mode==="aceternity-isometric"||mode==="canvas-fallback","Homepage must paint the registry grid or its compatibility fallback");
-      const still=mode==="canvas-fallback"?await heroGrid.evaluate(el=>el.toDataURL()):null;
+      assert.equal(mode,"november-canvas","Homepage must use the restored November renderer");
+      const still=await heroGrid.evaluate(el=>el.toDataURL());
       await motionPage.mouse.move(240,180);
       await motionPage.mouse.move(650,390,{steps:10});
       await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
-      if(still)assert.notEqual(await heroGrid.evaluate(el=>el.toDataURL()),still,"Canvas fallback must render actual changed wave pixels");
-      console.log("Home cube grid (including non-WebGL compatibility mode) responds to pointer movement");
+      assert.notEqual(await heroGrid.evaluate(el=>el.toDataURL()),still,"November canvas must render actual changed wave pixels");
+      console.log("November home cube grid responds to pointer movement");
       await checkHomeScroll(motionPage);
     }
     if(path==="about.html"){
@@ -511,7 +511,7 @@ try {
     if(!path){
       await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
       const mode=await touch.locator("#vvHeroCubes").getAttribute("data-vv-cube-renderer");
-      assert.ok(mode==="aceternity-isometric"||mode==="canvas-fallback");
+      assert.equal(mode,"november-canvas");
       await touch.touchscreen.tap(160,250);
       await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
       await checkHomeScroll(touch);

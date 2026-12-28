@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 const palette = ["#2ec4b6", "#72e4d5", "#9ed7e8", "#4aaec0", "#a5dcd4", "#e8c77b"];
 const cells = Array.from({ length: 32 }, (_, i) => i);
 const registryCells = Array.from({ length: 96 }, (_, i) => i);
-// Official background-boxes registry hover palette. The preloader uses the
-// same immediate colour-on-enter, held colour, and two-second exit fade.
-const registryPalette = ["#93c5fd", "#f9a8d4", "#86efac", "#fde047", "#fca5a5", "#d8b4fe", "#93c5fd", "#a5b4fc", "#c4b5fd"];
+// Restore the November Visual Verse aqua/mint palette while retaining the
+// registry’s immediate colour-on-enter, held colour and two-second exit fade.
+const registryPalette = ["#2ec4b6", "#72e4d5", "#9ed7e8", "#4aaec0", "#a5dcd4"];
 
 function mountRegistryHover(layer: HTMLDivElement, host: HTMLElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,7 +52,7 @@ function mountRegistryHover(layer: HTMLDivElement, host: HTMLElement) {
     const top = Math.floor((x*b + y*d) / 32) * 32;
     const key = left + "," + top;
     let tile = byCell.get(key);
-    if (tile === hovered) return;
+    if (tile && tile === hovered) return;
     fadeHovered();
     if (!tile) {
       tile = tiles[cursor++ % tiles.length];

@@ -23,6 +23,7 @@ export type HeroCubesOptions={dark?:boolean;transparent?:boolean};
 export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,options:HeroCubesOptions={}):()=>void {
   const dark=options.dark??hero.matches(".vvx-hero,.vv-contact-signal-hero");
   const transparent=options.transparent??false;
+  const home=ownedCanvas?.id==="vvHeroCubes";
   hero.classList.add("vv-has-hero-cubes");
   hero.dataset.vvHeroCubes="ready";
   const canvas=ownedCanvas??document.createElement("canvas");
@@ -38,10 +39,11 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
   if(!baseCtx)return remove;
   const color=dark
     ? {top:"#10495d",topLit:"#2ec4b6",left:"#0a3b51",right:"#062f46",edge:"rgba(137,224,211,.34)"}
-    : {top:"#ffffff",topLit:"#2ec4b6",left:"#ebf9f6",right:"#d8f2ef",edge:"rgba(0,63,92,.23)"};
+    : {top:"#ffffff",topLit:"#2ec4b6",left:"#ebf9f6",right:"#d8f2ef",edge:home?"rgba(0,63,92,.16)":"rgba(0,63,92,.23)"};
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   const coarse=window.matchMedia("(pointer: coarse)");
   let width=0,height=0,dpr=1,tiles:Tile[]=[],frame=0,visible=false,lastDraw=0;
+  if(home){canvas.dataset.vvCubeRenderer="november-canvas";canvas.dataset.vvCubeWave="rest";}
   const ground=dark?"#06394c":"#f8fbf9";
   let pointer={x:0,y:0,targetX:0,targetY:0,clientX:0,clientY:0,active:false,energy:0,dirty:false,initialized:false};
   type Patch={x:number;y:number;w:number;h:number};
@@ -111,6 +113,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
     if(previousPatch)restore(previousPatch);
     previousPatch=null;
     if(pointer.energy<.005)return;
+    if(home)canvas.dataset.vvCubeWave="active";
     const radius=500,margin=105;
     const leftPx=Math.max(0,Math.floor((pointer.x-radius)*dpr));
     const topPx=Math.max(0,Math.floor((pointer.y-radius)*dpr));
@@ -152,7 +155,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
     }
     if(pointer.active){const blend=1-Math.exp(-dt/55);pointer.x+=(pointer.targetX-pointer.x)*blend;pointer.y+=(pointer.targetY-pointer.y)*blend;}
     pointer.energy+=(Number(pointer.active)-pointer.energy)*(1-Math.exp(-dt/(pointer.active?150:180)));
-    if(!pointer.active&&pointer.energy<.005){pointer.energy=0;if(previousPatch)restore(previousPatch);previousPatch=null;pointer.initialized=false;lastDraw=0;return;}
+    if(!pointer.active&&pointer.energy<.005){pointer.energy=0;if(previousPatch)restore(previousPatch);previousPatch=null;pointer.initialized=false;lastDraw=0;if(home)canvas.dataset.vvCubeWave="rest";return;}
     draw(now);
     frame=requestAnimationFrame(tick);
   }
@@ -160,12 +163,15 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
     if(!frame&&visible&&!document.hidden&&!reduced.matches&&(pointer.active||pointer.energy>=.005))frame=requestAnimationFrame(tick);
   }
   function move(event:PointerEvent){
-    if(event.pointerType==="touch"&&event.type==="pointermove")return;
+    if((home&&document.documentElement.hasAttribute("data-vv-boot"))||(event.pointerType==="touch"&&event.type==="pointermove"))return;
+    // A quick mobile tap can end before the next animation frame. Seed a
+    // real ripple on touch down so it is visible without intercepting scroll.
+    if(home&&event.pointerType==="touch"&&event.type==="pointerdown")pointer.energy=Math.max(pointer.energy,.55);
     pointer.clientX=event.clientX;pointer.clientY=event.clientY;pointer.dirty=true;pointer.active=true;start();
   }
   function leave(){pointer.active=false;start();}
   function up(event:PointerEvent){if(event.pointerType!=="mouse")leave();}
-  function hide(){pointer.active=false;pointer.energy=0;pointer.initialized=false;stop();if(previousPatch)restore(previousPatch);previousPatch=null;}
+  function hide(){pointer.active=false;pointer.energy=0;pointer.initialized=false;stop();if(previousPatch)restore(previousPatch);previousPatch=null;if(home)canvas.dataset.vvCubeWave="rest";}
   function onVisibility(){if(document.hidden)hide();else start();}
   function onPreference(){if(reduced.matches)hide();}
   function onScroll(){if(pointer.active){pointer.dirty=true;start();}}

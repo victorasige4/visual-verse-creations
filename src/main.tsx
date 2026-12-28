@@ -21,26 +21,17 @@ import "./visual-workspaces.css";
 import "./policies.css";
 import "./site-cleanup.css";
 import { enhanceStaticActions } from "./lib/public-site-ui";
-import { mountCanvasCubesGrid } from "./components/ui/background-cubes-grid-fallback";
+import { attachHeroCubes } from "./lib/hero-cubes";
 
 enhanceStaticActions();
-// The homepage never depends on WebGL being available. Detect support
-// before importing Three.js; the matching 2D height-field renderer is ready
-// on browsers and devices with graphics acceleration disabled.
+// Restore the original November white-to-aqua cube wave, using the
+// November 26 shared renderer (cached dirty regions and mobile pixel budget).
+// Keep the canvas as the existing full-hero layer; no WebGL/GPU dependency.
 const cubeHero = document.querySelector<HTMLElement>(".vv-hero");
 const cubeCanvas = document.querySelector<HTMLCanvasElement>("#vvHeroCubes");
 if (cubeHero && cubeCanvas) {
-  const probe = document.createElement("canvas");
-  let supported = false;
-  try {
-    const gl = probe.getContext("webgl2");
-    supported = !!gl;
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  } catch { /* Canvas2D works without graphics acceleration. */ }
-  if (!supported) mountCanvasCubesGrid(cubeHero, cubeCanvas);
-  else void import("./components/ui/background-cubes-grid").then(({ mountHomeBackgroundCubesGrid }) => {
-    mountHomeBackgroundCubesGrid();
-  }).catch(() => mountCanvasCubesGrid(cubeHero, cubeCanvas));
+  attachHeroCubes(cubeHero, cubeCanvas);
+  cubeCanvas.classList.remove("vv-shared-hero-cubes");
 }
 
 
