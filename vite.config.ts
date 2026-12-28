@@ -139,13 +139,16 @@ export default defineConfig({
         "console-background-boxes": resolve(process.cwd(), "src/console-login-background-boxes.tsx"),
       },
       output: {
+        // Version public deployment bundles independently of the December build.
+        // This prevents cached JavaScript from being mixed across the rollback.
+        chunkFileNames: "assets/nov30-[name]-[hash].js",
         entryFileNames: (chunk) => chunk.name === "console-uploader"
           ? "console-assets/console-file-upload.js"
           : chunk.name === "console-dock"
             ? "console-assets/console-floating-dock.js"
             : chunk.name === "console-background-boxes"
               ? "console-assets/console-background-boxes.js"
-              : "assets/[name]-[hash].js",
+              : "assets/nov30-[name]-[hash].js",
       },
     },
   },
