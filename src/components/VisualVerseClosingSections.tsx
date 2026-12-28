@@ -3,7 +3,7 @@ import { SOCIAL_PROFILES } from "../data/socials";
 import { VisualVerseActionContent } from "./VisualVerseAction";
 import { PolicyLinks } from "./VisualVersePolicies";
 import { VisualVerseAboutCta } from "./VisualVerseAboutCta";
-import { Boxes } from "./ui/background-boxes";
+import BackgroundBoxesDemo from "./background-boxes-demo";
 import {
   ArrowRight, ArrowUpRight, CheckCircle2, Mail,
   MapPin, ArrowUp
@@ -73,7 +73,7 @@ const navigation=[
 export function VisualVerseFooter(){
   return (
     <div className="vv-close-footer">
-      <Boxes className="vv-footer-boxes" />
+      <BackgroundBoxesDemo className="vv-footer-boxes" />
       <img className="vv-close-footer-watermark" src="/logo-mark.png" alt="" aria-hidden="true" loading="lazy"/>
       <div className="vv-close-footer-grid">
         <div className="vv-close-footer-about">
@@ -105,7 +105,7 @@ export function VisualVerseFooter(){
         <span>© {new Date().getFullYear()} VISUAL VERSE CREATIONS. ALL RIGHTS RESERVED.</span>
         <PolicyLinks />
         <a className="vv-studio-console-link" href="/console/" aria-label="Open the private Visual Verse Console">Visual Verse Console <ArrowUpRight size={13} aria-hidden="true"/></a>
-        <a href="/#top">BACK TO TOP <ArrowUp size={14} aria-hidden="true"/></a>
+        <a href="#top">BACK TO TOP <ArrowUp size={14} aria-hidden="true"/></a>
       </div>
     </div>
   );

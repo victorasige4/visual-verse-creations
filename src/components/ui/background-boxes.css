@@ -3,3 +3,27 @@
 .vv-box-grid::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#77ddd7a0 1px,transparent 2px);background-size:128px 64px;background-position:center}
 .vv-box-highlight{position:absolute;top:calc(50% + var(--box-y,0px));left:calc(50% + var(--box-x,0px));width:64px;height:32px;background:#2ec4b677;box-shadow:0 0 26px #2ec4b675;opacity:var(--box-lit);transition:opacity .65s,background .35s}
 @media(prefers-reduced-motion:reduce){.vv-box-highlight{display:none}}
+
+/* Aceternity registry geometry, centred on each host. Use a shared edge fade
+   and size the plane to the inverse projection of the whole host. */
+.vv-background-boxes.vv-demo-boxes {
+  container-type: size;
+  opacity: .8;
+  mask-image: radial-gradient(ellipse at center, #000 0%, #000c 65%, #0004 100%);
+}
+.vv-demo-boxes .vv-box-grid {
+  width: calc(149cqw + 165cqh + 128px);
+  height: calc(37cqw + 108cqh + 64px);
+  transform: translate(-50%,-50%) skewX(-48deg) skewY(14deg) scale(.675) translateZ(0);
+  /* Borders and crosses share the same tile origin at every zoom level. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64' viewBox='0 0 128 64' fill='none'%3E%3Cpath d='M0 0H128V64H0ZM64 0V64M0 32H128' stroke='%2378d6cf' stroke-width='1.25' stroke-opacity='.32'/%3E%3Cpath d='M64 26v12m-6-6h12' stroke='%2386dcd3' stroke-opacity='.7' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 128px 64px;
+}
+.vv-demo-cell {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 32px;
+  opacity: 0;
+}

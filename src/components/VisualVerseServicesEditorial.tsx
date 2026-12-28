@@ -475,7 +475,7 @@ function ServicesRail(){
     paint(el.scrollLeft);
   }
   function onScroll(){
-    if(automatic.current||scrollFrame.current)return;
+    if(automatic.current||scrollFrame.current||matchMedia("(pointer: coarse)").matches)return;
     scrollFrame.current=requestAnimationFrame(()=>{
       scrollFrame.current=0;
       const el=rail.current,{cycle,start}=metrics.current;if(!el||!cycle)return;

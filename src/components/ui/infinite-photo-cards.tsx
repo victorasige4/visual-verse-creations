@@ -34,7 +34,7 @@ export function InfinitePhotoCards({items,label,credit}:{items:PortfolioArtwork[
   return <section className="vv-photo-gallery" aria-label={`${label} photography gallery`} data-autoplay={playing?"playing":"paused"}>
     <div className="vv-photo-gallery-heading"><span>{label}</span><span>{items.length} photographs</span></div>
     <div className="vv-photo-rail" ref={rail} tabIndex={0} role="region" aria-label={`Scrollable ${label.toLowerCase()} photographs`}
-      onScroll={()=>{if(!running.current&&!touching&&!focused){clearTimeout(settle.current);settle.current=window.setTimeout(normalize,150);}}}
+      onScroll={()=>{if(!running.current&&!touching&&!focused&&!matchMedia("(pointer: coarse)").matches){clearTimeout(settle.current);settle.current=window.setTimeout(normalize,150);}}}
       onPointerMove={e=>{if(e.pointerType!=="touch"&&(e.movementX||e.movementY))setHovered(true);}} onPointerLeave={()=>setHovered(false)}
       onTouchStart={()=>{setTouching(true);setPaused(true);}} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
       onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}>

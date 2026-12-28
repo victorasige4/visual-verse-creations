@@ -149,7 +149,11 @@ export function VisualVerseServices() {
           const Icon=item.Icon;
           return (
             <article id={"service-"+item.id} key={item.id} className={"vv-svc-slice"+(selected?" is-active":"")} data-service={item.id}
-              onPointerEnter={(event)=>{if(event.pointerType==="mouse")setActive(index);}}
+              onPointerMove={event=>{
+                // Scrolling a card under a stationary pointer also fires pointerenter.
+                if (!selected && event.pointerType==="mouse" && (event.movementX || event.movementY)
+                    && matchMedia("(hover:hover) and (pointer:fine)").matches) setActive(index);
+              }}
               onFocusCapture={()=>setActive(index)}>
               <button
                 className="vv-svc-slice-tab"

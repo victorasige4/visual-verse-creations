@@ -20,7 +20,7 @@
 .vv-atlas-map{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0;overflow:hidden;background-image:linear-gradient(rgba(74,157,166,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(74,157,166,.055) 1px,transparent 1px);background-size:47px 47px}
 .vv-atlas-map:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 55% 50%,rgba(46,196,182,.13),transparent 49%);animation:vv-atlas-light-shift 9s ease-in-out infinite alternate}
 .vv-atlas-map:after{content:"";position:absolute;width:120%;aspect-ratio:1;pointer-events:none;z-index:0;border-radius:50%;border:1px solid rgba(63,192,187,.1);box-shadow:0 0 0 100px rgba(28,129,135,.015),0 0 0 200px rgba(28,129,135,.013);animation:vv-atlas-radar 18s linear infinite}
-.vv-atlas-map > svg{position:relative;z-index:2;width:min(100%,715px);max-height:635px;overflow:visible;filter:drop-shadow(0 20px 25px rgba(0,6,12,.21))}
+.vv-atlas-map > svg{position:relative;z-index:2;width:min(100%,715px);max-height:635px;overflow:visible}
 .vv-atlas-map > svg .vv-atlas-counties path{transition:fill .5s ease,stroke .5s ease,filter .35s ease}
 .vv-atlas-selected-county{filter:drop-shadow(0 0 7px rgba(141,255,225,.85))}
 .vv-atlas-coordinate{position:absolute;z-index:3;left:22px;top:22px;letter-spacing:.13em;font-weight:800;font-size:9px;color:#7daab0}

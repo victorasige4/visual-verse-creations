@@ -23,7 +23,6 @@ import "./site-cleanup.css";
 import { enhanceStaticActions } from "./lib/public-site-ui";
 
 enhanceStaticActions();
-
 const mount = document.getElementById("vv-react-nav-root");
 if (mount) {
   createRoot(mount).render(

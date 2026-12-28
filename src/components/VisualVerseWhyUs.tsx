@@ -108,7 +108,6 @@ export function VisualVerseWhyUs() {
           className="vv-why-timeline"
           role="group"
           aria-label="Three reasons to create with Visual Verse"
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHoveringSteps(true); }}
           onPointerLeave={() => setHoveringSteps(false)}
           onFocusCapture={() => setFocusedSteps(true)}
           onBlurCapture={handleBlur}
@@ -139,8 +138,8 @@ export function VisualVerseWhyUs() {
                 className={"vv-why-step" + (selected ? " is-active" : "")}
                 aria-pressed={selected}
                 aria-label={reason.title + ". " + reason.description}
-                onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") {
+                onPointerMove={(event) => {
+                  if (event.pointerType === "mouse" && (event.movementX || event.movementY)) {
                     setHoveringSteps(true);
                     setActive(index);
                   }

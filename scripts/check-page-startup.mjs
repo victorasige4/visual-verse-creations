@@ -23,6 +23,38 @@ const base = "http://127.0.0.1:" + server.address().port + prefix;
 const serviceIds = ["graphic-design","photography","web-ui-ux","videography","branding","social-media"];
 const serviceNames = ["Graphic Design","Photography","Web & UI/UX Design","Videography","Branding & Identity","Social Media & Digital Marketing"];
 const labels = async (page,selector) => (await page.locator(selector).allTextContents()).map(text=>text.trim());
+// Traverse both ways with a parked mouse. A pointerenter fired by scrolling
+// used to change the active service, shifting everything below it on phones.
+async function checkHomeScroll(page) {
+  const box = await page.locator("#services").boundingBox();
+  const {width, height} = page.viewportSize();
+  await page.mouse.move(width * .62, height * .52);
+  const report = await page.evaluate(async ({y,height})=>{
+    const root = document.documentElement;
+    const service = document.querySelector(".vv-svc-stack");
+    const initial = service.offsetHeight;
+    const active = () => service.querySelector(".is-active")?.id;
+    const first = active();
+    const changes = [];
+    const times = [];
+    let last = 0;
+    for (let step=0; step<=80; step++) {
+      const top = y - innerHeight + (height + innerHeight)*(1-Math.abs(40-step)/40);
+      window.scrollTo({top,behavior:"instant"});
+      const now = await new Promise(requestAnimationFrame);
+      if (last) times.push(now-last);
+      last = now;
+      if (active()!==first || Math.abs(service.offsetHeight-initial)>1)
+        changes.push([scrollY,active(),service.offsetHeight]);
+    }
+    window.scrollTo({top:0,behavior:"instant"});
+    return {changes,p95:Math.round(times.sort((a,b)=>a-b)[75]),overflow:root.scrollWidth-innerWidth};
+  },box);
+  assert.deepEqual(report.changes,[],"Scrolling switched services or changed card height");
+  assert.ok(report.overflow<=2,"Horizontal page overflow");
+  console.log(width+"px service scroll frame time, 95th percentile: "+report.p95+"ms");
+}
+
 async function checkProcess(page, viewport, path) {
   const pacing=await page.locator(".vv-sp-process").evaluate(root=>{
     const pin=root.querySelector(".vv-sp-pin"),count=root.querySelectorAll(".vv-sp-step-button").length;
@@ -61,17 +93,17 @@ async function checkProcess(page, viewport, path) {
 }
 let browser;
 try {
-  browser = await chromium.launch({headless:true});
+  browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH});
   const paths = ["", "about.html", "services.html", "who-we-serve.html", "projects.html", "contact.html", "request-quote.html",
     ...serviceIds.map(id=>"services.html?service="+id)];
-  const messages = {"index":"Welcome TO Our Universe...","about":"Meet the minds behind the orbit...","services":"Choose your creative constellation...","who-we-serve":"Every orbit has a story...","projects":"A galaxy of ideas awaits...","contact":"Establishing first contact...","request-quote":"Plotting your next mission...","graphic-design":"Transmitting a new visual language...","photography":"Capturing light-years of memories...","web-ui-ux":"Launching your digital universe...","videography":"Putting stars in motion...","branding":"Finding your own constellation...","social-media":"Sending your signal across the galaxy..."};
+  const messages = {"index":"Welcome To Our Universe...","about":"Meet the minds behind the orbit...","services":"Choose your creative constellation...","who-we-serve":"Every orbit has a story...","projects":"A galaxy of ideas awaits...","contact":"Establishing first contact...","request-quote":"Plotting your next mission...","graphic-design":"Transmitting a new visual language...","photography":"Capturing light-years of memories...","web-ui-ux":"Launching your digital universe...","videography":"Putting stars in motion...","branding":"Finding your own constellation...","social-media":"Sending your signal across the galaxy..."};
   const routeMessage = path => {
     const url = new URL(base + path);
     const key = url.searchParams.get("service") || url.pathname.split("/").pop().replace(/\.html$/, "") || "index";
     return messages[key];
   };
   // Real motion: verify the overlay is still covering the hero while the
-  // transmission is encrypted, and the final glyphs match before reveal.
+  // message is being typed, and the final glyphs match before reveal.
   const motion = await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
   const motionPage = await motion.newPage();
   await motionPage.addInitScript(()=>{
@@ -89,15 +121,51 @@ try {
     await motionPage.goto(base+path,{waitUntil:"commit"});
     await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-message"),routeMessage(path));
+    await motionPage.waitForFunction(()=>{
+      const grid=document.querySelector(".vv-boot-boxes .vv-box-grid");
+      const letters=document.querySelectorAll(".vv-boot-letter-display");
+      return grid && getComputedStyle(grid,"::before").animationName==="none"
+        && document.querySelector(".vv-boot-caret") && letters.length && !letters[letters.length-1].textContent;
+    },null,{timeout:5000});
+    if (!path) {
+      // Registry hover must stay colored while the pointer is still, then
+      // fade individually when moving to the next small box.
+      const hovered = motionPage.locator("[data-vv-box-mode=registry-hover] .vv-demo-cell");
+      await motionPage.mouse.move(220, 180);
+      await motionPage.waitForFunction(() => [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")].some(el => Number(getComputedStyle(el).opacity) === 1));
+      const first = await hovered.evaluateAll(cells => cells.findIndex(el => Number(getComputedStyle(el).opacity) === 1));
+      await motionPage.waitForTimeout(400);
+      assert.equal(await hovered.nth(first).evaluate(el => Number(getComputedStyle(el).opacity)), 1, "Hovered box faded before pointer left");
+      await motionPage.mouse.move(420, 280);
+      await motionPage.waitForFunction(index => {
+        const cells = [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")];
+        const oldOpacity = Number(getComputedStyle(cells[index]).opacity);
+        return oldOpacity > 0 && oldOpacity < 1 && cells.some((el, i) => i !== index && Number(getComputedStyle(el).opacity) === 1);
+      }, first);
+      console.log("Registry hover: stationary tile holds, previous tile fades on exit");
+    }
     await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
     const hold=await motionPage.evaluate(()=>window.vvRevealAt-window.vvDecodedAt);
-    assert.ok(hold>=2450,"Decoded statement did not remain visible for 2.5 seconds: "+hold);
+    assert.ok(hold>=3000,"Decoded statement disappeared too early: "+hold);
     console.log("Decoded message reading time: "+Math.round(hold)+"ms");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
     assert.ok(await motionPage.evaluate(()=>scrollY<2),"Hero must be first after decoding");
+    if(!path) {
+      const heroGrid=motionPage.locator("#vvHeroCubes");
+      await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
+      const mode=await heroGrid.getAttribute("data-vv-cube-renderer");
+      assert.equal(mode,"november-canvas","Homepage must use the restored November renderer");
+      const still=await heroGrid.evaluate(el=>el.toDataURL());
+      await motionPage.mouse.move(240,180);
+      await motionPage.mouse.move(650,390,{steps:10});
+      await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
+      assert.notEqual(await heroGrid.evaluate(el=>el.toDataURL()),still,"November canvas must render actual changed wave pixels");
+      console.log("November home cube grid responds to pointer movement");
+      await checkHomeScroll(motionPage);
+    }
     if(path==="about.html"){
       const landing=motionPage.locator(".vv-about-landing");
       const canvas=landing.locator(":scope > .vv-about-cube-canvas");
@@ -285,6 +353,8 @@ try {
   await motionPage.locator("#vv-cursor-root > .vv-cursor-layer").waitFor({state:"attached"});
   console.log("Projects: precision cursor follows collection and nested creative card dialogs");
   await motionPage.locator("#photography .vv-pj-detail-button").click();
+  await collection.getByRole("button",{name:"Pause automatic cards",exact:true}).click();
+  await collection.locator('.vv-apple-carousel[data-autoplay="paused"]').waitFor();
   await collection.getByRole("button",{name:"Explore Graduations & celebrations",exact:true}).click();
   const photoGallery=creativeDetail.locator(".vv-photo-gallery");
   const photoRail=photoGallery.locator(".vv-photo-rail");
@@ -348,20 +418,54 @@ try {
   await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
   await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
   assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
-  console.log("Restored document transmission passed");
+  console.log("Restored document replays intro");
+  await motionPage.mouse.move(1,800);
+  const servicesToggle=motionPage.locator('.vv-nav-resize-chevron').first();
+  await servicesToggle.focus();
+  await motionPage.keyboard.press("Enter");
+  await motionPage.locator("#vv-nav-mega").waitFor();
+  await motionPage.keyboard.press("Tab");
+  assert.equal(await motionPage.locator("#vv-nav-mega a:focus").count(),1);
+  await motionPage.keyboard.press("Escape");
+  await motionPage.locator("#vv-nav-mega").waitFor({state:"detached"});
+  assert.ok(await servicesToggle.evaluate(el=>el===document.activeElement));
+  for(const width of [320,375,390,768]){
+    await motionPage.setViewportSize({width,height:844});
+    await motionPage.evaluate(()=>document.fonts.ready.then(()=>true));
+    assert.ok(await motionPage.locator(".vv-nav-resize-body").evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return box.left>=-2 && box.right<=innerWidth+2;
+    }),"Navigation outside viewport at "+width);
+  }
   await motion.close();
   // A real touch/mobile context (not merely a narrow desktop window), with
   // all animation enabled. Check every public route, then exercise the
   // highest-cost interactive components on the phone.
   const phone = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:"no-preference"});
+  // Compare the rendered grid, excluding translation since host sizes differ.
+  const gridStyle = layer => {
+    const grid = layer.querySelector(".vv-box-grid");
+    const style = getComputedStyle(grid);
+    const {a,b,c,d} = new DOMMatrix(style.transform);
+    return { matrix:[a,b,c,d], tile:style.backgroundImage,
+      pulse:getComputedStyle(grid,"::before").animationName,
+      cells:grid.querySelectorAll(".vv-demo-cell").length };
+  };
   const touch = await phone.newPage();
   const errors = [];
   touch.on("pageerror", error=>errors.push(error.message));
   for(const path of paths){
     await touch.goto(base+path,{waitUntil:"commit"});
     await touch.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
+    const introGrid = await touch.locator(".vv-boot-boxes.vv-demo-boxes").evaluate(gridStyle);
+    assert.ok(introGrid.cells===96 && introGrid.pulse==="none" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
+    const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
+    assert.deepEqual(footerGrid.matrix, introGrid.matrix, "Preloader must retain original small registry tiles: "+path);
+    assert.equal(footerGrid.pulse, "vv-grid-pulse", "Preloader animation leaked into footer: "+path);
+    assert.equal(footerGrid.cells, 32, "Footer interaction pool changed: "+path);
+    assert.ok(introGrid.tile.includes("%23647a88") && footerGrid.tile.includes("%2378d6cf"), "Preloader-only grid styling leaked into footer: "+path);
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large
@@ -405,6 +509,12 @@ try {
       assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery remains still until play");
     }
     if(!path){
+      await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
+      const mode=await touch.locator("#vvHeroCubes").getAttribute("data-vv-cube-renderer");
+      assert.equal(mode,"november-canvas");
+      await touch.touchscreen.tap(160,250);
+      await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvCubeWave==="active",null,{timeout:5000});
+      await checkHomeScroll(touch);
       // A finger tap must open the dropdown once, not trigger a synthetic
       // mouse hover followed by a click that closes it again.
       await touch.getByRole("button",{name:"Open Services menu",exact:true}).tap();
@@ -772,6 +882,12 @@ try {
         }
         await checkProcess(page,viewport,path);
       }
+      await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}));
+      const currentUrl = page.url().split("#")[0];
+      const back = page.locator('.vv-close-footer-bottom a[href="#top"]');
+      await back.click();
+      await page.waitForFunction(()=>scrollY<2);
+      assert.equal(page.url().split("#")[0],currentUrl,"Back to top changed route: "+path);
       await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"instant"}));
       await page.reload({waitUntil:"commit"});
       await page.locator("#vv-page-loading").waitFor({state:"visible",timeout:5000});

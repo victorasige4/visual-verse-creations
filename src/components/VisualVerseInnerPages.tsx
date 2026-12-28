@@ -142,7 +142,49 @@ function EmailDraftChoices({draft}:{draft:PreparedEmail}){
 }
 
 /* Scoped to the contact experience; shared page styles remain unchanged. */
+// The social print wall uses the same authentic photographic references
+// already featured in the portfolio, not the separate homepage illustrations.
+const orbitImages = {
+  LinkedIn: import.meta.env.BASE_URL + "selected-directions/branding.webp",
+  Instagram: import.meta.env.BASE_URL + "selected-directions/photography.webp",
+  Facebook: import.meta.env.BASE_URL + "selected-directions/campaigns.webp",
+  TikTok: import.meta.env.BASE_URL + "selected-directions/digital.webp",
+  YouTube: import.meta.env.BASE_URL + "selected-directions/videography.webp",
+};
+
 const contactStyles = `
+
+.vv-orbit-section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(54px,7vw,104px) max(6vw,calc((100% - 1220px)/2));color:#f4fffa;background:radial-gradient(ellipse at 73% 70%,#13585e 0%,transparent 55%),#062c3d}
+.vv-orbit-section::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(#b8ede94d .8px,transparent .9px);background-size:22px 22px;mask-image:linear-gradient(110deg,transparent,#000)}
+.vv-orbit-section::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-20%;top:25%;width:145%;height:47%;border:1px solid #86d8c88c;border-radius:50%;transform:rotate(-11deg);box-shadow:0 12px 0 -11px #9cf1d8}
+.vv-orbit-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
+.vv-orbit-heading h2{font-family:inherit;font-weight:750;line-height:.9;letter-spacing:-.065em;font-size:clamp(3rem,7.2vw,7rem);margin:0;color:#fff}
+.vv-orbit-heading h2 em{font-family:Georgia,serif;font-weight:400;color:#9defdc}
+.vv-orbit-heading p{max-width:32ch;margin:0;color:#d2e9e7;font-size:1rem;line-height:1.55}
+.vv-orbit-prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,16px);align-items:center;padding:clamp(48px,6vw,90px) 0}
+.vv-orbit-print{--angle:0deg;--rise:0px;position:relative;display:block;min-width:0;padding:clamp(5px,.6vw,10px);background:#f3f2e9;color:#063b48;text-decoration:none;box-shadow:0 12px 24px #001c2866;transform:translateY(var(--rise)) rotate(var(--angle));transition:transform .25s ease,box-shadow .25s ease}
+.vv-orbit-print:nth-child(1){--angle:-7deg;--rise:18px}
+.vv-orbit-print:nth-child(2){--angle:3deg;--rise:-8px}
+.vv-orbit-print:nth-child(3){--angle:-4deg;--rise:9px}
+.vv-orbit-print:nth-child(4){--angle:6deg;--rise:-15px}
+.vv-orbit-print:nth-child(5){--angle:-3deg;--rise:8px}
+.vv-orbit-print img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.vv-orbit-print-label{display:flex;align-items:center;gap:.4em;padding:clamp(9px,1vw,17px) 2px 4px;font-size:clamp(.82rem,1.35vw,1.22rem);font-weight:700;line-height:1.3}
+.vv-orbit-print-label svg{width:1em;height:1em;flex:none}.vv-orbit-print-label svg:last-child{margin-left:auto}
+.vv-orbit-print:focus-visible{outline:3px solid #9ef5dc;outline-offset:5px;z-index:2}
+@media(hover:hover){.vv-orbit-print:hover{z-index:2;transform:translateY(-12px) rotate(0deg) scale(1.04);box-shadow:0 20px 36px #001c2880}}
+.vv-orbit-note{margin:0;color:#c4dfde;font-size:.85rem;line-height:1.6}
+@media(max-width:760px){
+ .vv-orbit-heading{display:block}.vv-orbit-heading p{margin-top:18px}
+ .vv-orbit-prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:34px 4px}
+ .vv-orbit-print:nth-child(n){--rise:0px;--angle:-2deg}.vv-orbit-print:nth-child(even){--angle:2deg}
+ .vv-orbit-print img{aspect-ratio:4/3}
+ .vv-orbit-print:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;--angle:-1deg}
+ .vv-orbit-print:last-child img{aspect-ratio:2/1}.vv-orbit-print:last-child .vv-orbit-print-label{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.vv-orbit-print,.vv-orbit-print:hover{transition:none;transform:rotate(var(--angle))}}
+
+
 .vv-contact-experience .vv-inner-hero-v2{background:radial-gradient(ellipse at 80% 40%,#0b6572 0%,transparent 55%),#003f5c;color:white;border-color:transparent}
 .vv-contact-experience .vv-inner-hero-v2 h1{color:#fff}
 .vv-contact-experience .vv-inner-hero-v2 h1 em,.vv-contact-experience .vv-inner-hero-v2 .vv-inner-eyebrow{color:#86eadd}
@@ -330,10 +372,20 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
         </form>
       </div>
     </section>
-    <section className="vv-inner-section vv-inner-social-section">
-      <SectionTitle eyebrow="FIND US OUT THERE" description="Follow the things we make, the stories we tell and the ideas we're exploring.">Stay in our <em>orbit.</em></SectionTitle>
-      <div className="vv-inner-social-links">{SOCIAL_PROFILES.map(({name,url,Icon})=><a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}><Icon size={26} aria-hidden="true"/>{name}<ArrowUpRight size={16} aria-hidden="true"/></a>)}</div>
-      <p>For meetings, shoots and production sessions, let's agree on the time and location in advance.</p>
+    <section id="socials" className="vv-orbit-section" aria-labelledby="vv-orbit-title">
+      <div className="vv-orbit-heading">
+        <h2 id="vv-orbit-title">Stay in our <em>orbit.</em></h2>
+        <p>Follow the things we make, the stories we tell and the ideas we're exploring.</p>
+      </div>
+      <nav className="vv-orbit-prints" aria-label="Visual Verse social profiles">
+        {SOCIAL_PROFILES.map(({name,url,Icon})=>(
+          <a key={name} className="vv-orbit-print" href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}>
+            <img src={orbitImages[name]} alt="" loading="lazy" decoding="async"/>
+            <span className="vv-orbit-print-label"><Icon aria-hidden="true"/>{name}<ArrowUpRight aria-hidden="true"/></span>
+          </a>
+        ))}
+      </nav>
+      <p className="vv-orbit-note">For meetings, shoots and production sessions, let's agree on the time and location in advance.</p>
     </section>
   </>;
 }

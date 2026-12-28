@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
  * animation cost, and stable per-character geometry for the startup gate. */
 type EncryptedTextProps = {
   text: string;
+  typewriter?: boolean;
   className?: string;
   revealDelayMs?: number;
   flipDelayMs?: number;
@@ -23,7 +24,7 @@ const encrypt = (text: string, count: number, charset: string) =>
     : charset[Math.floor(Math.random() * charset.length)]).join("");
 
 export function EncryptedText({
-  text, className, revealDelayMs = 24, flipDelayMs = 45,
+  text, typewriter = false, className, revealDelayMs = 24, flipDelayMs = 45,
   charset = defaultCharset, encryptedClassName, revealedClassName,
   onComplete, onProgress,
 }: EncryptedTextProps) {
@@ -32,13 +33,13 @@ export function EncryptedText({
   const alphabet = charset || defaultCharset;
   const [frame, setFrame] = useState(() => ({
     count: reduced ? length : 0,
-    value: reduced ? text : encrypt(text, 0, alphabet),
+    value: reduced || typewriter ? text : encrypt(text, 0, alphabet),
   }));
   useEffect(() => {
     if (reduced) return;
     const delay = Math.max(1, revealDelayMs);
     const flip = Math.max(16, flipDelayMs);
-    let frameId = 0, painted = 0, elapsed = 0, previous = 0, lastFlip = -flip;
+    let frameId = 0, painted = 0, elapsed = 0, previous = 0, lastFlip = -flip, previousCount = 0;
     const resetClock = () => { previous = 0; };
     const tick = (now: number) => {
       if (document.hidden) { previous = 0; frameId = requestAnimationFrame(tick); return; }
@@ -46,9 +47,10 @@ export function EncryptedText({
       elapsed += previous ? now - previous : 0;
       previous = now;
       const count = Math.min(length, Math.floor(elapsed / delay));
-      if (elapsed - lastFlip >= flip || count === length) {
+      if (typewriter ? count !== previousCount : elapsed - lastFlip >= flip || count === length) {
+        previousCount = count;
         lastFlip = elapsed;
-        setFrame({ count, value: count === length ? text : encrypt(text, count, alphabet) });
+        setFrame({ count, value: typewriter || count === length ? text : encrypt(text, count, alphabet) });
       }
       if (count < length) frameId = requestAnimationFrame(tick);
       else document.removeEventListener("visibilitychange", resetClock);
@@ -59,11 +61,14 @@ export function EncryptedText({
       cancelAnimationFrame(frameId);
       document.removeEventListener("visibilitychange", resetClock);
     };
-  }, [text, length, alphabet, reduced, revealDelayMs, flipDelayMs]);
+  }, [text, length, alphabet, reduced, typewriter, revealDelayMs, flipDelayMs]);
   useLayoutEffect(() => {
     onProgress?.(length ? frame.count / length : 1);
     if (frame.count === length) onComplete?.();
   }, [frame.count, length, onComplete, onProgress]);
+  // Keep the full line layout while typing. Hold the caret on the last
+  // painted glyph during spaces instead of jumping to the next line early.
+  const caret = typewriter && !reduced ? text.slice(0, frame.count).trimEnd().length - 1 : -1;
   let offset = 0;
   return <span className={cn("vv-boot-encrypted", className)} aria-hidden="true">
     {text.split(" ").map((word, wordIndex) => {
@@ -72,9 +77,9 @@ export function EncryptedText({
       return <span key={wordIndex}>{wordIndex > 0 ? " " : null}<span className="vv-boot-word">{Array.from(word).map((letter, index) => {
         const position = start + index;
         const revealed = position < frame.count;
-        return <span key={index} className="vv-boot-letter">
+        return <span key={index} className={cn("vv-boot-letter", position === caret && "vv-boot-caret")}>
           <span className="vv-boot-letter-base">{letter}</span>
-          <span className={cn("vv-boot-letter-display", revealed ? revealedClassName : encryptedClassName)}>{frame.value[position] ?? letter}</span>
+          <span className={cn("vv-boot-letter-display", revealed ? revealedClassName : encryptedClassName)}>{typewriter && !revealed ? null : frame.value[position] ?? letter}</span>
         </span>;
       })}</span></span>;
     })}

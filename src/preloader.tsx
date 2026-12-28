@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { Boxes } from "@/components/ui/background-boxes";
+import BackgroundBoxesDemo from "@/components/background-boxes-demo";
 import { EncryptedText } from "@/components/ui/encrypted-text";
 import { revealPublicPage } from "@/lib/public-page-startup";
 
@@ -43,18 +43,18 @@ function PublicPreloader({ message }: { message: string }) {
       document.documentElement.dataset.vvDecrypted = "true";
       revealPublicPage();
     };
-    // Hold the complete transmission for 2.5 visible seconds so visitors
+    // Hold the complete transmission for three visible seconds so visitors
     // can actually read it, including visitors using reduced motion.
-    cancelHold.current = afterVisiblePaint(2500, finish);
+    cancelHold.current = afterVisiblePaint(3000, finish);
   }, []);
   return <>
-    <Boxes className="vv-boot-boxes" />
+    <BackgroundBoxesDemo className="vv-boot-boxes" registryHover />
     <div className="vv-boot-watermark" aria-hidden="true" />
     <div className="vv-boot-inner" role="status" aria-label={message}>
       <div className="vv-boot-label" aria-hidden="true"><span className="vv-boot-dot" />{progress === 1 ? "Signal acquired" : "Incoming transmission"}</div>
       <div className="vv-boot-message" data-message={message}>
-        <EncryptedText text={message} revealDelayMs={1250 / message.length} flipDelayMs={45}
-          encryptedClassName="vv-boot-scrambled" onComplete={onComplete} onProgress={setProgress} />
+        <EncryptedText text={message} typewriter revealDelayMs={1250 / message.length}
+          onComplete={onComplete} onProgress={setProgress} />
       </div>
       <div className="vv-boot-track" aria-hidden="true"><span className="vv-boot-track-fill" style={{ transform: `scaleX(${progress})` }} /></div>
     </div>
@@ -77,7 +77,7 @@ function mountPublicPreloader(restored = false) {
   }
   if (!root.hasAttribute("data-vv-boot")) return;
   loader = createRoot(mount);
-  loader.render(<PublicPreloader message={root.dataset.vvMessage || "Welcome TO Our Universe..."} />);
+  loader.render(<PublicPreloader message={root.dataset.vvMessage || "Welcome To Our Universe..."} />);
 }
 
 window.addEventListener("vv-page-revealed", () => {
