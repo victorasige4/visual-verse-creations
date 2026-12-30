@@ -70,14 +70,21 @@ export function VisualVerseProcessJourney({items=steps, heading, artwork, quoteH
         setActive(current);
       }
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(recalc); };
+    let nearby = true;
+    const onScroll = () => { if (nearby && !frame) frame = requestAnimationFrame(recalc); };
     const onResize = () => { measure(); if (!frame) frame = requestAnimationFrame(recalc); };
     const resizeObserver = typeof ResizeObserver!=="undefined" ? new ResizeObserver(onResize) : null;
     resizeObserver?.observe(root);if(pin)resizeObserver?.observe(pin);
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      if (nearby) onResize();
+      else recalc();
+    }, { rootMargin: "320px 0px" });
+    visibility.observe(root);
     measure();recalc();
     window.addEventListener("scroll", onScroll, {passive:true});
     window.addEventListener("resize", onResize, {passive:true});
-    return () => { resizeObserver?.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",onResize); };
+    return () => { visibility.disconnect(); resizeObserver?.disconnect();cancelAnimationFrame(frame);window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",onResize); };
   }, [count,last]);
 
   const goTo = (index:number) => {
@@ -140,3 +147,4 @@ export function VisualVerseProcessJourney({items=steps, heading, artwork, quoteH
     </div>
   </section>;
 }
+

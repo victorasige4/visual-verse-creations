@@ -78,6 +78,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
   function restore(patch:Patch|null=null){
     // Work in physical pixels to keep the cached image perfectly aligned.
     ctx!.setTransform(1,0,0,1,0,0);
+    if(transparent && patch)ctx!.clearRect(patch.x,patch.y,patch.w,patch.h);
     if(patch)ctx!.drawImage(base,patch.x,patch.y,patch.w,patch.h,patch.x,patch.y,patch.w,patch.h);
     else ctx!.drawImage(base,0,0);
     ctx!.setTransform(dpr,0,0,dpr,0,0);
@@ -142,7 +143,7 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
   function tick(now:number){
     frame=0;
     if(!visible||reduced.matches||document.hidden)return;
-    const interval=coarse.matches?50:1000/40;
+    const interval=coarse.matches?1000/30:1000/40;
     if(lastDraw&&now-lastDraw<interval-1){frame=requestAnimationFrame(tick);return;}
     const elapsed=lastDraw?now-lastDraw:interval;
     const dt=Math.min(80,elapsed);lastDraw=now;
@@ -163,10 +164,10 @@ export function attachHeroCubes(hero:HTMLElement,ownedCanvas?:HTMLCanvasElement,
     if(!frame&&visible&&!document.hidden&&!reduced.matches&&(pointer.active||pointer.energy>=.005))frame=requestAnimationFrame(tick);
   }
   function move(event:PointerEvent){
-    if((home&&document.documentElement.hasAttribute("data-vv-boot"))||(event.pointerType==="touch"&&event.type==="pointermove"))return;
+    if(reduced.matches||document.documentElement.hasAttribute("data-vv-boot")||(event.pointerType==="touch"&&event.type==="pointermove"))return;
     // A quick mobile tap can end before the next animation frame. Seed a
     // real ripple on touch down so it is visible without intercepting scroll.
-    if(home&&event.pointerType==="touch"&&event.type==="pointerdown")pointer.energy=Math.max(pointer.energy,.55);
+    if(event.pointerType==="touch"&&event.type==="pointerdown")pointer.energy=Math.max(pointer.energy,.55);
     pointer.clientX=event.clientX;pointer.clientY=event.clientY;pointer.dirty=true;pointer.active=true;start();
   }
   function leave(){pointer.active=false;start();}

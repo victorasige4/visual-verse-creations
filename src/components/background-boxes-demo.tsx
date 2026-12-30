@@ -11,14 +11,15 @@ export default memo(function BackgroundBoxesDemo({ className }: { className?: st
     const host = root.current!;
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setSize({ width, height });
+      const w = Math.ceil(width), h = Math.ceil(height);
+      setSize(old => old?.width === w && old.height === h ? old : { width: w, height: h });
     });
     const visibility = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         resize.observe(host);
         visibility.disconnect();
       }
-    }, { rootMargin: "400px" });
+    }, { rootMargin: "1200px 0px" });
     visibility.observe(host);
     return () => { visibility.disconnect(); resize.disconnect(); };
   }, []);

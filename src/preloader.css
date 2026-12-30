@@ -4,7 +4,7 @@
   inset: 0;
   overflow: hidden;
   isolation: isolate;
-  background: #0b2e30;
+  background: var(--vv-brand-navy-deep,#002a40);
   container-type: size;
 }
 .vv-registry-boxes::after {

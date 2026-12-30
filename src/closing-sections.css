@@ -429,7 +429,7 @@
 .vv-close-footer-wrap{
   position:relative;overflow:hidden;
   padding:0;
-  background:#0b2e30;
+  background:var(--vv-brand-navy-deep,#002a40);
   color:#eef8f4;
 }
 .vv-close-footer{position:relative;isolation:isolate;padding:clamp(73px,7vw,110px) max(22px,5vw) 0}

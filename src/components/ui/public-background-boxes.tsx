@@ -15,17 +15,8 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
   const radius = Math.ceil((halfWidth - a * halfHeight) / 64);
   const rows = Array.from({ length: radius * 2 }, (_, i) => i - radius);
   const reduced = useReducedMotion();
-  const colors = [
-    "#93c5fd",
-    "#f9a8d4",
-    "#86efac",
-    "#fde047",
-    "#fca5a5",
-    "#d8b4fe",
-    "#93c5fd",
-    "#a5b4fc",
-    "#c4b5fd",
-  ];
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  const colors = ["#2ec4b6", "#5bd7ca", "#8de7da", "#b0f8e7", "#68cbd5"];
   const getRandomColor = () => {
     return colors[Math.floor(Math.random() * colors.length)];
   };
@@ -33,6 +24,15 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
   return (
     <div
       className="vv-registry-plane"
+      onPointerDown={touch && !reduced ? event => {
+        const cell = (event.target as Element).closest<HTMLElement>("[data-touch-cell]");
+        if (!cell?.animate) return;
+        cell.getAnimations().forEach(animation => animation.cancel());
+        cell.animate(
+          [{ backgroundColor: cell.style.getPropertyValue("--vv-highlight") }, { backgroundColor: "transparent" }],
+          { duration: 2000, easing: "ease-out" },
+        );
+      } : undefined}
     >
       {rows.map(i => {
         // Before skewX, a point (x,y) has vertical position y + b*x.
@@ -42,28 +42,15 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
         const end = Math.ceil((Math.min(halfHeight, (x + 64 + halfWidth) / -a) - b * x) / 32);
         const cols = Array.from({ length: end - start }, (_, j) => start + j);
         return (
-        <motion.div
+        <div
           style={{ position: "absolute", left: x, top: start * 32 }}
           key={`row` + i}
           className="relative h-8 w-16 border-l border-slate-700"
         >
           {cols.map((j) => {
-            const highlight = reduced ? undefined : {
-              backgroundColor: getRandomColor(), transition: { duration: 0 },
-            };
-            return (
-            <motion.div
-              whileHover={highlight}
-              whileTap={highlight}
-              tabIndex={-1}
-              animate={{
-                backgroundColor: "rgba(0,0,0,0)",
-                transition: { duration: 2 },
-              }}
-              key={`col` + j}
-              className="relative h-8 w-16 border-t border-r border-slate-700"
-            >
-              {j % 2 === 0 && i % 2 === 0 ? (
+            const color = reduced ? "transparent" : getRandomColor();
+            const cell = "relative h-8 w-16 border-t border-r border-slate-700";
+            const cross = j % 2 === 0 && i % 2 === 0 ? (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
@@ -78,11 +65,27 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
                     d="M12 6v12m6-6H6"
                   />
                 </svg>
-              ) : null}
-            </motion.div>
+              ) : null;
+            // Keep the same cells on phones. One shared handler needs no
+            // gesture subscriptions or animation controllers per static tile.
+            if (touch) return (
+              <div key={j} className={cell} data-touch-cell=""
+                style={{ "--vv-highlight": color } as React.CSSProperties}>
+                {cross}
+              </div>
+            );
+            const highlight = reduced ? undefined : {
+              backgroundColor: color, transition: { duration: 0 },
+            };
+            return (
+              <motion.div key={j} className={cell} tabIndex={-1}
+                whileHover={highlight} whileTap={highlight}
+                animate={{ backgroundColor: "rgba(0,0,0,0)", transition: { duration: 2 } }}>
+                {cross}
+              </motion.div>
             );
           })}
-        </motion.div>
+        </div>
         );
       })}
     </div>
