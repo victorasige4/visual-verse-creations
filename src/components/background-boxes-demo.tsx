@@ -14,9 +14,8 @@ export default memo(function BackgroundBoxesDemo({ className }: { className?: st
       const w = Math.ceil(width), h = Math.ceil(height);
       setSize(old => old?.width === w && old.height === h ? old : { width: w, height: h });
     });
-    // Prepare the phone footer during the intro, before a fast swipe can
-    // reach it. Desktop retains deferred construction of the Motion grid.
-    if (host.classList.contains("vv-boot-boxes") || matchMedia("(pointer: coarse), (max-width:900px)").matches) {
+    // Build each page grid shortly before it scrolls into view.
+    if (host.classList.contains("vv-boot-boxes") || !("IntersectionObserver" in window)) {
       resize.observe(host);
       return () => resize.disconnect();
     }
