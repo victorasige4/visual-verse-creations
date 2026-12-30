@@ -51,3 +51,19 @@ html[data-vv-boot] { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
+
+@media (max-width: 540px) {
+  /* Keep the gallery controls clear of the floating chat shortcut. */
+  .vv-service-overview--rail .vv-service-overview-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .vv-service-overview-heading .vv-service-rail-controls {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  body .vv-whatsapp-float { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  body .vv-close-footer-bottom { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  body:has(.vv-nav-resize-mega) .vv-whatsapp-float,
+  body:has(:is(input, textarea, select):focus) .vv-whatsapp-float { visibility: hidden; }
+}

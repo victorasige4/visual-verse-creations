@@ -55,6 +55,7 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
             <motion.div
               whileHover={highlight}
               whileTap={highlight}
+              tabIndex={-1}
               animate={{
                 backgroundColor: "rgba(0,0,0,0)",
                 transition: { duration: 2 },
