@@ -239,39 +239,124 @@
  .vv-nav-resize-mega{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f6fcfa;overscroll-behavior-y:contain;max-height:max(100px,calc(100svh - 125px))}
 }
 
-
-/* Keep every destination visible without a sideways swipe. */
-@media (max-width: 540px) {
+/* Mobile navigation sits outside the glass header's backdrop filter so its
+   fixed position follows the viewport, including the iOS home indicator. */
+@media (max-width:900px) {
+  .vv-nav-resizable .vv-nav-resize-body .vv-nav-resize-links,
+  .vv-nav-resizable .vv-nav-resize-mega { display:none; }
   .vv-nav-resizable .vv-nav-resize-body,
   .vv-nav-resizable.is-compact .vv-nav-resize-body {
-    padding: 4px 8px;
-    row-gap: 2px;
+    grid-template-areas:"brand cta";
+    border-radius:32px;
+    padding:5px 6px 5px 14px;
   }
-  .vv-nav-resizable .vv-nav-resize-body .vv-nav-resize-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr minmax(132px, 1.75fr);
-    gap: 0;
-    padding-top: 1px;
-    overflow: visible;
+  .vv-pocket {
+    --space: max(10px,env(safe-area-inset-bottom));
+    position:fixed;
+    inset:auto 0 var(--space);
+    margin:auto;
+    width:min(480px,calc(100% - 20px));
+    z-index:950;
+    color:#003f5c;
+    font-family:var(--vv-island-font,"Montserrat",Arial,sans-serif);
   }
-  .vv-nav-resize-body .vv-nav-resize-links .vv-nav-resize-group:nth-child(4) {
-    grid-column: 3;
-    grid-row: 2;
+  .vv-pocket-bar {
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    padding:5px;
+    border:1px solid #ffffff38;
+    border-radius:26px;
+    background:linear-gradient(120deg,#063f58,#002a40 72%);
+    box-shadow:0 8px 24px #001d3145,inset 0 1px #ffffff17;
   }
-  .vv-nav-resizable .vv-nav-resize-body .vv-nav-resize-links a.vv-nav-resize-link {
-    justify-content: center;
-    min-width: 0;
-    padding-inline: 2px;
-    min-height: 38px;
-    font-size: 11px;
+  .vv-pocket-glow {
+    position:absolute;
+    inset:5px auto 5px 5px;
+    width:calc((100% - 10px)/6);
+    border-radius:20px;
+    background:linear-gradient(140deg,#89ebd9,#2ec4b6);
+    box-shadow:0 3px 15px #2ec4b640,inset 0 1px #fff9;
+    pointer-events:none;
+    transition:transform .33s cubic-bezier(.2,.9,.28,1.15),opacity .18s;
   }
-  .vv-nav-resize-body .vv-nav-resize-links .vv-nav-resize-group > a.vv-nav-resize-link { flex: 1; }
-  .vv-nav-resize-group .vv-nav-resize-chevron { width:38px; flex-basis:38px; }
-  .vv-nav-resizable .vv-nav-resize-mega {
-    max-height: calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  .vv-pocket :is(button,a) {
+    font:inherit;
+    color:inherit;
+    text-decoration:none;
+    background:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
   }
+  .vv-pocket .vv-pocket-item {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+    min-height:56px;
+    text-align:center;
+    color:#e4faf7;
+    font-size:clamp(9px,2.45vw,11px);
+    font-weight:650;
+    line-height:1.12;
+    border-radius:18px;
+    transition:color .18s;
+  }
+  .vv-pocket-item span { max-width:100%; text-wrap:balance; }
+  .vv-pocket-item svg { transition:transform .22s; }
+  .vv-pocket-item:active svg { transform:scale(.8) rotate(-10deg); }
+  .vv-pocket .vv-pocket-item.is-lit { color:#002a40; font-weight:800; }
+  .vv-pocket .is-lit svg { stroke-width:2.2; }
+  .vv-pocket :focus-visible { outline:3px solid #48dace; outline-offset:1px; }
+  .vv-pocket-shade { position:fixed; inset:0; background:#001c30a1; }
+  .vv-pocket-panel {
+    position:absolute;
+    inset:auto 0 calc(100% + 9px);
+    padding:15px;
+    background:linear-gradient(150deg,#e2faf4,#fff 60%);
+    border:1px solid white;
+    border-radius:26px;
+    box-shadow:0 18px 44px #002a4044;
+    max-height:calc(100svh - 112px - var(--space) - env(safe-area-inset-top));
+    overflow:auto;
+    overscroll-behavior:contain;
+    animation:vv-pocket-rise .23s ease-out;
+  }
+  .vv-pocket-panel header,.vv-pocket .vv-pocket-all {
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .vv-pocket-panel header { padding:0 3px 10px; }
+  .vv-pocket-panel header small { font-size:9px; font-weight:800; letter-spacing:.17em; color:#19746d; }
+  .vv-pocket-panel h2 { font:800 22px/1.2 var(--vv-island-font,"Montserrat",Arial,sans-serif); margin:3px 0; }
+  .vv-pocket-panel header button { width:44px; height:44px; background:#fff; border-radius:50%; display:grid; place-items:center; }
+  .vv-pocket-options a {
+    display:grid;
+    grid-template-columns:23px 1fr 18px;
+    gap:9px;
+    align-items:center;
+    border-top:1px solid #003f5c14;
+    padding:10px 3px;
+    line-height:1.3;
+  }
+  .vv-pocket-options strong { display:block; font-size:13px; }
+  .vv-pocket-options small { display:block; color:#446572; font-size:11px; margin-top:2px; }
+  .vv-pocket-options a:active { background:#c9f6ee; }
+  .vv-pocket .vv-pocket-all { margin-top:8px; min-height:46px; padding:0 16px; font-size:13px; font-weight:750; border-radius:24px; background:#2ec4b6; }
+  body .vv-whatsapp-float { bottom:calc(89px + env(safe-area-inset-bottom)); }
+  body .vv-close-footer-bottom { padding-bottom:calc(148px + env(safe-area-inset-bottom)); }
+  body:has(.vv-pocket-panel) .vv-whatsapp-float,
+  body:has(:is(input:not([type="range"]),textarea,select):focus) .vv-pocket { display:none; }
   html.vv-react-nav-ready .vv-hero .vv-hero-copy,
-  html.vv-react-nav-ready .vv-pj-hero { padding-top: calc(154px + env(safe-area-inset-top)); }
-  html.vv-react-nav-ready #vv-inner-page-root main { padding-top: 36px; }
-  html.vv-react-nav-ready { scroll-padding-top: 38px; }
+  html.vv-react-nav-ready .vv-pj-hero { padding-top:calc(97px + env(safe-area-inset-top)); }
+  html.vv-react-nav-ready { scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom)); }
+  @keyframes vv-pocket-rise { from { opacity:0; transform:translateY(15px); } }
+  @media (prefers-reduced-motion:reduce) {
+    .vv-pocket * { animation:none!important; transition:none!important; }
+  }
 }

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight, ChevronDown, Camera, Clapperboard, Palette,
   PenTool, MonitorSmartphone, Share2, Rocket, UsersRound,
-  Building2, CalendarDays, Sparkles
+  Building2, CalendarDays, Sparkles, House, Orbit, Shapes, GalleryHorizontalEnd, Send, X
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Navbar, NavBody } from "./resizable-navbar";
@@ -28,13 +28,67 @@ const audiences:MenuEntry[] = [
   {name:"Creators & founders",details:"From your big idea to a confident launch",href:"/who-we-serve.html#explore",Icon:UsersRound},
   {name:"People & events",details:"The moments and stories worth keeping",href:"/who-we-serve.html#explore",Icon:CalendarDays},
 ];
-const primary = [
-  {name:"Home",href:"/#top",key:"home"},
-  {name:"About",href:"/about.html",key:"about"},
-  {name:"Projects",href:"/projects.html",key:"projects"},
-  {name:"Contact",href:"/contact.html",key:"contact"},
-];
+const dockItems = [
+  {key:"home", name:"Home", href:"/#top", Icon:House},
+  {key:"about", name:"About", href:"/about.html", Icon:Orbit},
+  {key:"services", name:"Services", href:"/services.html", Icon:Shapes},
+  {key:"audiences", name:"Who We Serve", href:"/who-we-serve.html", Icon:UsersRound},
+  {key:"projects", name:"Projects", href:"/projects.html", Icon:GalleryHorizontalEnd},
+  {key:"contact", name:"Contact", href:"/contact.html", Icon:Send},
+] as const;
 
+function MobileDock({page}:{page:string}) {
+  const [panel,setPanel] = useState<MenuName|null>(null);
+  const dock = useRef<HTMLElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const selected = dockItems.findIndex(item=>item.key===(panel ?? page));
+  const current = panel && dockItems.find(item=>item.key===panel);
+  const dismiss = () => {
+    dock.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({preventScroll:true});
+    setPanel(null);
+  };
+  useEffect(()=>{
+    if (!panel) return;
+    close.current?.focus({preventScroll:true});
+    const escape = (e:KeyboardEvent) => { if(e.key==="Escape") dismiss(); };
+    document.addEventListener("keydown",escape);
+    return ()=>document.removeEventListener("keydown",escape);
+  },[panel]);
+
+  return <nav ref={dock} className="vv-pocket" aria-label="Main navigation"
+    onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))setPanel(null);}}>
+    {current && <>
+      <div className="vv-pocket-shade" aria-hidden="true" onClick={dismiss}/>
+      <section className="vv-pocket-panel" id="vv-pocket-panel" aria-label={current.name} key={panel}>
+        <header><div><small>VISUAL VERSE</small><h2>{current.name}</h2></div>
+          <button type="button" ref={close} aria-label="Close navigation panel" onClick={dismiss}><X size={20}/></button>
+        </header>
+        <div className="vv-pocket-options">
+          {(panel==="services"?services:audiences).map(({name,href,Icon,details})=>
+            <a key={name} href={href} onClick={()=>setPanel(null)}>
+              <Icon size={19} aria-hidden="true"/>
+              <span><strong>{name}</strong><small>{details}</small></span>
+              <ArrowUpRight size={16} aria-hidden="true"/>
+            </a>)}
+        </div>
+        <a className="vv-pocket-all" href={current.href} onClick={()=>setPanel(null)}>
+          {panel==="services"?"Explore all services":"Explore who we serve"} <ArrowUpRight size={17}/>
+        </a>
+      </section>
+    </>}
+    <div className="vv-pocket-bar">
+      <span className="vv-pocket-glow" aria-hidden="true" style={{transform:`translateX(${100*Math.max(0,selected)}%)`,opacity:selected<0?0:1}}/>
+      {dockItems.map(({key,name,href,Icon},i)=>{
+        const content=<><Icon size={20} strokeWidth={1.8} aria-hidden="true"/><span>{name}</span></>;
+        const props = {className:"vv-pocket-item"+(selected===i?" is-lit":""),"aria-current":page===key?"page" as const:undefined};
+        return key==="services"||key==="audiences"
+          ? <button key={key} type="button" {...props} aria-expanded={panel===key} aria-controls={panel===key?"vv-pocket-panel":undefined}
+              onClick={()=>setPanel(panel===key?null:key)}>{content}</button>
+          : <a key={key} href={href} {...props} onClick={()=>setPanel(null)}>{content}</a>;
+      })}
+    </div>
+  </nav>;
+}
 function currentPage():string {
   if(typeof window==="undefined")return "home";
   const p=window.location.pathname;
@@ -49,6 +103,13 @@ function currentPage():string {
 
 export function ResizableNavbarDemo() {
   const [compact,setCompact]=useState(()=>typeof window!=="undefined" && window.scrollY>70);
+  const [mobile,setMobile]=useState(()=>matchMedia("(max-width: 900px)").matches);
+  useEffect(()=>{
+    const query=matchMedia("(max-width: 900px)");
+    const update=()=>{setMobile(query.matches); setOpen(null);};
+    query.addEventListener("change",update);
+    return ()=>query.removeEventListener("change",update);
+  },[]);
   const [page,setPage]=useState(currentPage);
   const [open,setOpen]=useState<MenuName|null>(null);
   const [preview,setPreview]=useState(0);
@@ -194,5 +255,7 @@ export function ResizableNavbarDemo() {
         </motion.div>}
       </AnimatePresence>
     </Navbar>
+    {mobile && <MobileDock page={page}/>}
   </div>;
 }
+
