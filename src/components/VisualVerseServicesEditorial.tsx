@@ -431,7 +431,7 @@ function CreativeServiceFinder(){
 function ServicesRail(){
   const rail=useRef<HTMLDivElement>(null);
   const track=useRef<HTMLDivElement>(null);
-  const [playing,setPlaying]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches);
+  const [playing,setPlaying]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible,setVisible]=useState(false);
   const [hovered,setHovered]=useState(false);
   const [focused,setFocused]=useState(false);
@@ -475,7 +475,7 @@ function ServicesRail(){
     paint(el.scrollLeft);
   }
   function onScroll(){
-    if(automatic.current||scrollFrame.current||matchMedia("(pointer: coarse)").matches)return;
+    if(automatic.current||scrollFrame.current)return;
     scrollFrame.current=requestAnimationFrame(()=>{
       scrollFrame.current=0;
       const el=rail.current,{cycle,start}=metrics.current;if(!el||!cycle)return;
@@ -494,8 +494,8 @@ function ServicesRail(){
   useEffect(()=>{
     const el=rail.current;if(!el)return;
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.current=preference.matches||matchMedia("(pointer: coarse)").matches;
-    const preferenceChanged=()=>{reduced.current=preference.matches||matchMedia("(pointer: coarse)").matches;if(preference.matches){settle();setPlaying(false);}paint(el.scrollLeft);};
+    reduced.current=preference.matches;
+    const preferenceChanged=()=>{reduced.current=preference.matches;if(preference.matches){settle();setPlaying(false);}paint(el.scrollLeft);};
     preference.addEventListener("change",preferenceChanged);
     measure();
     const resize=typeof ResizeObserver!=="undefined"?new ResizeObserver(measure):null;
@@ -542,7 +542,7 @@ function ServicesRail(){
     </div>
     <div className="vv-service-gallery-stage">
 
-      <div className="vv-service-rail" ref={rail} role="region" aria-label="Explore six creative services" tabIndex={0} onScroll={onScroll} onMouseEnter={()=>{settle();setHovered(true)}} onMouseLeave={()=>setHovered(false)} onFocus={()=>{settle();setFocused(true)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}} onPointerDown={()=>{settle();setPlaying(false)}} onWheel={()=>{settle();setPlaying(false)}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();setPlaying(false);move(e.key==="ArrowLeft"?-1:1)}}}>
+      <div className="vv-service-rail" ref={rail} role="region" aria-label="Explore six creative services" tabIndex={0} onScroll={onScroll} onPointerEnter={e=>{if(e.pointerType!=="touch"){settle();setHovered(true)}}} onPointerLeave={()=>setHovered(false)} onFocus={()=>{settle();setFocused(true)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}} onPointerDown={()=>{settle();setPlaying(false)}} onWheel={()=>{settle();setPlaying(false)}} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();setPlaying(false);move(e.key==="ArrowLeft"?-1:1)}}}>
         <div className="vv-service-gallery-track" ref={track}>
         {[0,1,2].flatMap(copy=>services.map((s,i)=>{
           const Icon=s.Icon,image=covers[s.id],primary=copy===1;

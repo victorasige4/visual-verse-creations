@@ -34,7 +34,7 @@ export function CardContainer({
   const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
     update();
     media.addEventListener("change", update);
@@ -51,7 +51,7 @@ export function CardContainer({
   }
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || reducedMotion || !bodyRef.current) return;
+    if (reducedMotion || !bodyRef.current) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
     const y = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
@@ -74,7 +74,7 @@ export function CardContainer({
         onPointerDown={event => {
           if (event.pointerType === "touch" && !reducedMotion) {
             setHovered(true);
-            if (bodyRef.current) bodyRef.current.style.transform = "rotateX(2deg) rotateY(-2deg) scale(.99)";
+            handlePointerMove(event);
           }
         }}
         onPointerUp={event => { if (event.pointerType === "touch") resetTilt(); }}

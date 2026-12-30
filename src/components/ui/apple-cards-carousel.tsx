@@ -21,7 +21,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
   const [hovered,setHovered] = useState(false);
   const [keyboardFocus,setKeyboardFocus] = useState(false);
   const [touching,setTouching] = useState(false);
-  const [paused,setPaused] = useState(()=>matchMedia("(pointer: coarse)").matches);
+  const [paused,setPaused] = useState(false);
   const [visible,setVisible] = useState(false);
   const [foreground,setForeground] = useState(!document.hidden);
   const [reduced,setReduced] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -129,7 +129,7 @@ export function AppleCardsCarousel({ items, category, quoteHref }: {items:Projec
         </div>)}
       </div>
     </div>
-    <div className="vv-apple-controls"><span>{reduced?"Swipe or scroll to explore":"Moving gallery · hover or swipe to explore"}</span>{!reduced&&<button type="button" onClick={()=>setPaused(value=>!value)} aria-label={paused?"Play automatic cards":"Pause automatic cards"}>{paused?<Play size={15}/>:<Pause size={15}/>}<span>{paused?"Play":"Pause"}</span></button>}</div>
+    <div className="vv-apple-controls"><span>{reduced?"Swipe or scroll to explore":"Moving gallery · pause or swipe to explore"}</span>{!reduced&&<button type="button" onClick={()=>setPaused(value=>!value)} aria-label={paused?"Play automatic cards":"Pause automatic cards"}>{paused?<Play size={15}/>:<Pause size={15}/>}<span>{paused?"Play":"Pause"}</span></button>}</div>
     {active&&<dialog ref={detail} className={`vv-apple-detail${active.artwork||active.photographs?" vv-apple-detail--campaign":""}`} aria-labelledby="vv-apple-detail-title" onCancel={event=>{event.preventDefault();event.stopPropagation();setActive(null);}} onClick={event=>{if(event.target===event.currentTarget){const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)setActive(null);}}}>
       <div className="vv-apple-detail-top"><span>{category}</span><button autoFocus type="button" aria-label="Close creative detail" onClick={()=>setActive(null)}><X size={22}/></button></div>
       <h3 id="vv-apple-detail-title">{active.title}</h3>

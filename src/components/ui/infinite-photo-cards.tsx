@@ -7,7 +7,7 @@ import "./infinite-photo-cards.css";
 export function InfinitePhotoCards({items,label,credit}:{items:PortfolioArtwork[];label:string;credit?:{label:string;url:string}}) {
   const rail=useRef<HTMLDivElement>(null), first=useRef<HTMLDivElement>(null), middle=useRef<HTMLDivElement>(null);
   const width=useRef(0), settle=useRef(0), running=useRef(false);
-  const [paused,setPaused]=useState(()=>matchMedia("(pointer: coarse)").matches), [hovered,setHovered]=useState(false), [focused,setFocused]=useState(false), [touching,setTouching]=useState(false);
+  const [paused,setPaused]=useState(false), [hovered,setHovered]=useState(false), [focused,setFocused]=useState(false), [touching,setTouching]=useState(false);
   const [visible,setVisible]=useState(false),[foreground,setForeground]=useState(!document.hidden);
   const [reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   const playing=visible&&foreground&&!reduced&&!paused&&!hovered&&!focused&&!touching;
@@ -44,7 +44,7 @@ export function InfinitePhotoCards({items,label,credit}:{items:PortfolioArtwork[
         </div>)}
       </div>
     </div>
-    <div className="vv-apple-controls vv-photo-controls"><span>{reduced?"Swipe or scroll to explore":"Moving gallery · hover or swipe to explore"}</span>{!reduced&&<button type="button" onClick={()=>setPaused(value=>!value)}>{paused?<Play size={15}/>:<Pause size={15}/>} {paused?"Play":"Pause"}</button>}</div>
+    <div className="vv-apple-controls vv-photo-controls"><span>{reduced?"Swipe or scroll to explore":"Moving gallery · pause or swipe to explore"}</span>{!reduced&&<button type="button" onClick={()=>setPaused(value=>!value)}>{paused?<Play size={15}/>:<Pause size={15}/>} {paused?"Play":"Pause"}</button>}</div>
     {credit&&<div className="vv-photo-credit"><a href={credit.url} target="_blank" rel="noreferrer">{credit.label}</a></div>}
   </section>;
 }

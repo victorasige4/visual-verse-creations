@@ -47,12 +47,14 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
           key={`row` + i}
           className="relative h-8 w-16 border-l border-slate-700"
         >
-          {cols.map((j) => (
+          {cols.map((j) => {
+            const highlight = reduced ? undefined : {
+              backgroundColor: getRandomColor(), transition: { duration: 0 },
+            };
+            return (
             <motion.div
-              whileHover={reduced ? undefined : {
-                backgroundColor: `${getRandomColor()}`,
-                transition: { duration: 0 },
-              }}
+              whileHover={highlight}
+              whileTap={highlight}
               animate={{
                 backgroundColor: "rgba(0,0,0,0)",
                 transition: { duration: 2 },
@@ -77,7 +79,8 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
                 </svg>
               ) : null}
             </motion.div>
-          ))}
+            );
+          })}
         </motion.div>
         );
       })}

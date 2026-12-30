@@ -238,3 +238,40 @@
  .vv-nav-resizable.is-compact .vv-nav-resize-logo,.vv-nav-resize-body .vv-nav-resize-logo{transition:none}
  .vv-nav-resize-mega{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f6fcfa;overscroll-behavior-y:contain;max-height:max(100px,calc(100svh - 125px))}
 }
+
+
+/* Keep every destination visible without a sideways swipe. */
+@media (max-width: 540px) {
+  .vv-nav-resizable .vv-nav-resize-body,
+  .vv-nav-resizable.is-compact .vv-nav-resize-body {
+    padding: 4px 8px;
+    row-gap: 2px;
+  }
+  .vv-nav-resizable .vv-nav-resize-body .vv-nav-resize-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr minmax(132px, 1.75fr);
+    gap: 0;
+    padding-top: 1px;
+    overflow: visible;
+  }
+  .vv-nav-resize-body .vv-nav-resize-links .vv-nav-resize-group:nth-child(4) {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .vv-nav-resizable .vv-nav-resize-body .vv-nav-resize-links a.vv-nav-resize-link {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 2px;
+    min-height: 38px;
+    font-size: 11px;
+  }
+  .vv-nav-resize-body .vv-nav-resize-links .vv-nav-resize-group > a.vv-nav-resize-link { flex: 1; }
+  .vv-nav-resize-group .vv-nav-resize-chevron { width:38px; flex-basis:38px; }
+  .vv-nav-resizable .vv-nav-resize-mega {
+    max-height: calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  html.vv-react-nav-ready .vv-hero .vv-hero-copy,
+  html.vv-react-nav-ready .vv-pj-hero { padding-top: calc(154px + env(safe-area-inset-top)); }
+  html.vv-react-nav-ready #vv-inner-page-root main { padding-top: 36px; }
+  html.vv-react-nav-ready { scroll-padding-top: 38px; }
+}

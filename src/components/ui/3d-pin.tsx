@@ -36,7 +36,7 @@ export function PinContainer({
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse" || event.pointerType === "pen") setActive(true);
       }}
-      onPointerDown={event => { if (event.pointerType === "touch") setActive(false); }}
+      onPointerDown={event => { if (event.pointerType === "touch") setActive(true); }}
       onPointerUp={event => { if (event.pointerType === "touch") setActive(false); }}
       onPointerCancel={() => setActive(false)}
       onPointerLeave={() => setActive(false)}

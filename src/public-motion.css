@@ -12,26 +12,35 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
   .vv-nav-resize-chevron { touch-action: manipulation; }
 }
 
-/* Touch keeps the same composition, replacing expensive hover-only effects
-   with stable cards and native vertical scrolling. */
+/* Native scrolling stays in control of touch gestures. */
 @media(pointer:coarse){
- .vv-3d-outer,.vv-3d-body,.vv-3d-content{perspective:none!important;transform-style:flat!important}
- .vv-3d-item,.vv-3d-body{transform:none!important;will-change:auto!important}
- .vv-3d-outer:active .vv-3d-body,.vv-pin-container:active .vv-pin-face{transform:none}
- .vv-apple-card:hover>img,.vv-apple-card:hover .vv-apple-plus{transform:none}
- .vv-apple-detail::backdrop,.vv-pj-collection-page::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
- .vv-background-beams .vv-beam-accent{animation:none!important;will-change:auto!important;opacity:.36}
- .vv-service-rail,.vv-apple-scroller,.vv-photo-rail,.vv-pj-filmstrip{scroll-behavior:auto!important;touch-action:pan-x pan-y}
- .vv-service-gallery-stage .vv-service-rail-card>a{transform:none!important;will-change:auto!important}
- /* A paused scene must not retain dozens of dedicated GPU layers while the
-    visitor scrolls a long page. Visible animations retain their authored styles. */
+ .vv-3d-body { will-change: auto; }
+ .vv-apple-card:active > img { transform: scale(1.04); }
+ .vv-service-rail,.vv-apple-scroller,.vv-photo-rail,.vv-pj-filmstrip {
+   scroll-behavior:auto!important;
+   touch-action:pan-x pan-y pinch-zoom;
+ }
  .vv-motion-offscreen *,.vv-motion-offscreen *::before,.vv-motion-offscreen *::after{will-change:auto!important}
- /* The frosted card retains its mint tint without re-filtering the animated
-    hero canvas at each touch scroll frame. */
- .vv-hero .vv-hero-visual{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,#e9f8f44d,#f1faf744 52%,#deeff050)!important}
  #vv-page-loading{touch-action:none;overscroll-behavior:contain}
+ /* Keep the page scale stable when iOS focuses a form control. */
+ body :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),textarea,select) {
+   font-size: max(16px, 1rem) !important;
+ }
+ body :is(input,textarea,select,button,a[href]) {
+   scroll-margin-block: 112px 80px;
+ }
+ .vv-close-footer-bottom button, .vv-close-footer-bottom a,
+ .vv-close-footer-col > a, body .vv-service-rail-controls button,
+ .vv-apple-controls button, .vv-apple-detail-top button {
+   min-height: 44px;
+ }
+ .vv-service-rail-controls button, .vv-apple-detail-top button { min-width:44px; }
+ .vv-close-footer-bottom { padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+ .vv-close-footer-bottom a { display:inline-flex; align-items:center; }
+ .vv-hero .vv-scene-step { min-height:40px; }
+ .vv-hero .vv-play-button { min-width:40px; min-height:40px; }
+ .vvcr-autoplay-toggle { min-height:40px; }
 }
-
 /* Prevent input from moving the hidden page during the intro. */
 html[data-vv-boot] { overflow: hidden; }
 
