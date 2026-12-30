@@ -8,8 +8,7 @@ export function mountPublicMotion() {
     for (const entry of entries) entry.target.classList.toggle("vv-motion-offscreen", !entry.isIntersecting);
   }, { rootMargin: "240px 0px" });
 
-  // Prepare nearby images independently from animation playback. Native lazy
-  // loading remains in charge of distant content and collapsed galleries.
+  // Separate early network requests from the more expensive decode step.
   const pending = new Set<HTMLImageElement>();
   let decoding = 0;
   function prepare() {
@@ -28,11 +27,26 @@ export function mountPublicMotion() {
     }
   }
   const saveData = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData;
+  // WebKit can defer lazy requests until a fast swipe has already reached
+  // the next section. Use the intro to fetch a bounded set of page artwork.
+  const warm = !saveData && matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+  const requested = new Set<string>();
+  function warmArtwork(img: HTMLImageElement) {
+    if (!warm || img.complete || !img.src || img.closest("dialog, [hidden], .vv-photo-rail, .vv-apple-scroller")) return;
+    if (requested.size >= 12 && !requested.has(img.src)) return;
+    requested.add(img.src);
+    img.decoding = "async";
+    if (!img.hasAttribute("fetchpriority")) img.setAttribute("fetchpriority", "low");
+    img.loading = "eager";
+  }
   const ahead = saveData ? 400 : Math.min(2400, Math.max(1400, innerHeight * 2.5));
   const images = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const img = entry.target as HTMLImageElement;
-      if (entry.isIntersecting) pending.add(img);
+      if (entry.isIntersecting) {
+        if (requested.has(img.src) && img.getAttribute("fetchpriority") === "low") img.removeAttribute("fetchpriority");
+        pending.add(img);
+      }
       else pending.delete(img);
     }
     prepare();
@@ -42,7 +56,7 @@ export function mountPublicMotion() {
   const candidates = selector + ',img[loading="lazy"]';
   function track(node: Element, added: boolean) {
     if (node instanceof HTMLImageElement) {
-      if (added) images.observe(node);
+      if (added) { images.observe(node); warmArtwork(node); }
       else { pending.delete(node); images.unobserve(node); }
     } else if (added) observer.observe(node);
     else observer.unobserve(node);

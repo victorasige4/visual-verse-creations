@@ -239,6 +239,8 @@
  .vv-nav-resize-mega{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f6fcfa;overscroll-behavior-y:contain;max-height:max(100px,calc(100svh - 125px))}
 }
 
+.vv-pocket { display:none; }
+
 /* Mobile navigation sits outside the glass header's backdrop filter so its
    fixed position follows the viewport, including the iOS home indicator. */
 @media (max-width:900px) {
@@ -251,6 +253,7 @@
     padding:5px 6px 5px 14px;
   }
   .vv-pocket {
+    display:block;
     --space: max(10px,env(safe-area-inset-bottom));
     position:fixed;
     inset:auto 0 var(--space);

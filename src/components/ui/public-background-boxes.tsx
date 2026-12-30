@@ -15,7 +15,7 @@ export const BoxesCore = ({ width, height }: { width: number; height: number }) 
   const radius = Math.ceil((halfWidth - a * halfHeight) / 64);
   const rows = Array.from({ length: radius * 2 }, (_, i) => i - radius);
   const reduced = useReducedMotion();
-  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  const touch = window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && width <= 900);
   const colors = ["#2ec4b6", "#5bd7ca", "#8de7da", "#b0f8e7", "#68cbd5"];
   const getRandomColor = () => {
     return colors[Math.floor(Math.random() * colors.length)];
