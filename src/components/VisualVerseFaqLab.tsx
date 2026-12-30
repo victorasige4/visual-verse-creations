@@ -1,7 +1,6 @@
-import { EditorialText } from "./EditorialText";
 import { VisualVerseActionContent } from "./VisualVerseAction";
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import type { KeyboardEvent } from "react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Asterisk, Check, CircleHelp,
@@ -83,6 +82,12 @@ export function VisualVerseFaqLab() {
   const reduced = useReducedMotion();
   const current = questions[selected];
 
+  useEffect(()=>{
+    const note=noteBoardRef.current?.querySelector<HTMLElement>(".is-selected");
+    const strip=note?.parentElement;
+    if(!strip || !note || strip.scrollWidth<=strip.clientWidth)return;
+    strip.scrollTo({left:note.offsetLeft-(strip.clientWidth-note.offsetWidth)/2,behavior:reduced?"instant":"smooth"});
+  },[selected,reduced]);
   const choose = (index: number) => {
     setSelected(index);
   };
@@ -110,7 +115,7 @@ export function VisualVerseFaqLab() {
       <header className="vv-faq-lab-header">
         <div className="vv-faq-lab-header-copy">
           <span className="vv-faq-lab-eyebrow"><span aria-hidden="true" className="vv-faq-lab-blink"/> THE QUESTION LAB · VISUAL VERSE</span>
-          <h2 id="vv-faq-lab-heading">Curious?<br/><em>We love <br className="vv-break-wide"/>that.</em><span className="vv-faq-lab-header-asterisk" aria-hidden="true"><Asterisk size={30} strokeWidth={1.6}/></span></h2>
+          <h2 id="vv-faq-lab-heading">Curious? <em>We love that.</em><span className="vv-faq-lab-header-asterisk" aria-hidden="true"><Asterisk size={30} strokeWidth={1.6}/></span></h2>
         </div>
         <div className="vv-faq-lab-intro">
           <p>Every great collaboration starts with a good question. Pick one from the board and see what we have to say — or let curiosity choose for you.</p>
@@ -171,20 +176,16 @@ export function VisualVerseFaqLab() {
             </div>
             <div className="vv-faq-lab-perforation" aria-hidden="true"/>
             <div className="vv-faq-lab-answer-content" role="region" aria-label="Selected FAQ answer" aria-live="polite" aria-atomic="true">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={selected}
-                  initial={reduced?false:{opacity:0,y:24,rotate:-2,filter:"blur(5px)"}}
-                  animate={{opacity:1,y:0,rotate:0,filter:"blur(0px)"}}
-                  exit={reduced?{opacity:0}:{opacity:0,y:-20,rotate:2,filter:"blur(5px)"}}
-                  transition={{duration:reduced?.01:.37,ease:[.22,1,.36,1]}}
+              <motion.div key={selected} initial={reduced?false:{opacity:.85,y:4}}
+                  animate={{opacity:1,y:0}} transition={{duration:.16}}
                   className="vv-faq-lab-answer-copy">
                   <div className="vv-faq-lab-question-meta"><span>YOU ASKED</span><CircleHelp size={16} aria-hidden="true"/></div>
-                  <h3><EditorialText text={current.question}/></h3>
+                  <h3>{current.question}</h3>
                   <div className="vv-faq-lab-answer-divider"><span/> THE SHORT ANSWER <span/></div>
                   <p>{current.answer}</p>
                   <div className="vv-faq-lab-answer-takeaway"><WandSparkles size={18} aria-hidden="true"/><strong>{current.takeaway}</strong></div>
                 </motion.div>
-              </AnimatePresence>
+
             </div>
             <div className="vv-faq-lab-paper-footer"><span>WITH CARE, VISUAL VERSE</span><span><Asterisk size={15} aria-hidden="true"/></span></div>
           </div>

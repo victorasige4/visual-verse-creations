@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { SERVICE_CATALOG } from "../data/services";
 import { SOCIAL_PROFILES } from "../data/socials";
 import { VisualVerseActionContent } from "./VisualVerseAction";
@@ -6,7 +7,7 @@ import { VisualVerseAboutCta } from "./VisualVerseAboutCta";
 import BackgroundBoxesDemo from "./background-boxes-demo";
 import {
   ArrowRight, ArrowUpRight, CheckCircle2, Mail,
-  MapPin, ArrowUp
+  MapPin, ArrowUp, ChevronDown
 } from "lucide-react";
 
 const creativeWords = [
@@ -70,6 +71,16 @@ const navigation=[
   {label:"FAQs",href:"/#faqs"},
 ];
 
+function FooterLinks({label,title,items}:{label:string; title:string; items:typeof navigation}) {
+  const [expanded,setExpanded] = useState(false);
+  return <nav aria-label={label} className="vv-close-footer-col" data-expanded={expanded}>
+    <h2>{title.toUpperCase()}</h2>
+    <button className="vv-footer-disclosure" type="button" aria-expanded={expanded}
+      onClick={()=>setExpanded(value=>!value)}>{title}<ChevronDown size={16}/></button>
+    {items.map(item=><a key={item.href} href={item.href}>{item.label}</a>)}
+  </nav>;
+}
+
 export function VisualVerseFooter(){
   return (
     <div className="vv-close-footer">
@@ -84,14 +95,8 @@ export function VisualVerseFooter(){
           <span className="vv-close-footer-location"><MapPin size={15} aria-hidden="true"/> Based in Nairobi, Kenya</span>
           <FooterSocials/>
         </div>
-        <nav aria-label="Footer pages" className="vv-close-footer-col">
-          <h2>EXPLORE</h2>
-          {navigation.map(item=><a href={item.href} key={item.label}>{item.label}</a>)}
-        </nav>
-        <nav aria-label="Footer services" className="vv-close-footer-col">
-          <h2>OUR SERVICES</h2>
-          {serviceLinks.map(item=><a href={item.href} key={item.label}>{item.label}</a>)}
-        </nav>
+        <FooterLinks label="Footer pages" title="Explore" items={navigation}/>
+        <FooterLinks label="Footer services" title="Our services" items={serviceLinks}/>
         <div className="vv-close-footer-col vv-close-footer-contact">
           <h2>LET'S CONNECT</h2>
           <p>Have a project or a question? Start the conversation.</p>

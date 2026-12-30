@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight, ArrowUpRight, AudioLines, BookOpenText, Check, Focus,
@@ -70,7 +70,10 @@ const defaults = [82, 77, 88, 91, 84] as const;
 type Levels = [number, number, number, number, number];
 
 export function VisualVerseHowWeWork() {
-  const [levels, setLevels] = useState<Levels>([...defaults]);
+  const values = useRef<Levels>([...defaults]);
+  const output = useRef<HTMLDivElement>(null);
+  const sliders = useRef<(HTMLInputElement|null)[]>([]);
+  const pending = useRef(0);
   const [selected, setSelected] = useState(0);
   const [remix, setRemix] = useState(0);
   const reduced = Boolean(useReducedMotion());
@@ -88,20 +91,40 @@ export function VisualVerseHowWeWork() {
     return()=>{observer?.disconnect();document.removeEventListener("visibilitychange",sync);};
   },[]);
 
-  const visual = useMemo(() => ({
-    "--vvhw-word-scale": String(.88 + levels[0] / 700),
-    "--vvhw-direction-rotate": (levels[1] - 80) * .77 + "deg",
-    "--vvhw-glow-opacity": String(.18 + levels[0] / 180),
-    "--vvhw-craft-grid": String(.08 + levels[3] / 170),
-    "--vvhw-frame-width": 1 + levels[3] / 30 + "px",
-    "--vvhw-bridge-width": 6 + levels[4] / 5 + "px",
-    "--vvhw-team-opacity": String(.2 + levels[2] / 125),
-    "--vvhw-shape-scale": String(.65 + levels[1] / 260),
-  }) as CSSProperties, [levels]);
-
+  // Native sliders track the finger immediately. Paint only the affected
+  // CSS properties once per frame, without remounting the artwork.
+  const paint = () => {
+    pending.current = 0;
+    const art = output.current;
+    if(!art)return;
+    const [story,direction,team,craft,together] = values.current;
+    const style = art.style;
+    style.setProperty("--vvhw-word-scale", String(.88 + story/700));
+    style.setProperty("--vvhw-glow-opacity", String(.18 + story/180));
+    style.setProperty("--vvhw-direction-rotate", (direction-80)*.77+"deg");
+    style.setProperty("--vvhw-team-opacity", String(team/100));
+    style.setProperty("--vvhw-craft-grid", String(.08 + craft/170));
+    style.setProperty("--vvhw-frame-width", 1 + craft/30+"px");
+    style.setProperty("--vvhw-bridge-width", 6 + together/5+"px");
+    sliders.current.forEach((slider,i)=>{
+      if(!slider)return;
+      slider.parentElement?.style.setProperty("--level",String((values.current[i]-20)/80));
+    });
+  };
+  useEffect(()=>{
+    paint();
+    return ()=>cancelAnimationFrame(pending.current);
+  },[]);
   const adjust = (index: number, level: number) => {
-    setLevels(old => old.map((value, at) => at === index ? level : value) as Levels);
-    setSelected(index);
+    values.current[index] = level;
+    if(selected !== index)setSelected(index);
+    if(!pending.current)pending.current=requestAnimationFrame(paint);
+  };
+  const setLevels = (next:Levels) => {
+    values.current = next;
+    sliders.current.forEach((slider,i)=>{if(slider)slider.value=String(next[i]);});
+    cancelAnimationFrame(pending.current);
+    paint();
   };
   const surprise = () => {
     setLevels(channels.map(() => Math.round(38 + Math.random() * 62)) as Levels);
@@ -120,10 +143,10 @@ export function VisualVerseHowWeWork() {
       <div className="vv-hww-heading">
         <div className="vv-hww-heading-main">
           <span className="vv-hww-eyebrow"><span className="vv-hww-led"/> HOW WE WORK / THE CREATIVE MIX</span>
-          <h2 id="vvhww-title">Good work<br/>isn't an <br/>accident.<br/><em>It's a mix.</em></h2>
+          <h2 id="vvhww-title">Good work isn't an accident. <em>It's a mix.</em></h2>
         </div>
         <div className="vv-hww-heading-aside">
-          <p>Every great piece of creative work is shaped by more than a single idea. Explore the five ingredients we bring to every collaboration — and play with the mix.</p>
+          <p>Move a slider to see how each part of the creative process shapes the artwork.</p>
           <span><SlidersVertical size={15} aria-hidden="true"/> MOVE THE FADERS. WATCH THE CANVAS.</span>
         </div>
       </div>
@@ -145,7 +168,7 @@ export function VisualVerseHowWeWork() {
                 const Icon = channel.Icon;
                 const isSelected = index === selected;
                 return <div className={"vv-hww-fader" + (isSelected ? " is-active" : "")} key={channel.id}
-                  onPointerEnter={event => { if (event.pointerType === "mouse") setSelected(index); }}>
+                  onPointerEnter={event => { if (event.pointerType === "mouse" && !event.buttons) setSelected(index); }}>
                   <button type="button" className="vv-hww-fader-select" aria-pressed={isSelected}
                     aria-label={"Explore: " + channel.label}
                     onClick={() => setSelected(index)} data-cursor="EXPLORE">
@@ -154,13 +177,13 @@ export function VisualVerseHowWeWork() {
                   </button>
                   <div className="vv-hww-fader-rail">
                     <div className="vv-hww-fader-track" aria-hidden="true">
-                      <span className="vv-hww-fader-fill" style={{height:(levels[index]-20)/.8+"%"}}/>
+                      <span className="vv-hww-fader-fill"/>
                       <span className="vv-hww-fader-graduations"/>
                     </div>
-                    <input type="range" min={20} max={100} step={1} value={levels[index]}
+                    <input type="range" min={20} max={100} step={1} defaultValue={defaults[index]} ref={el=>{sliders.current[index]=el;}}
                       className="vv-hww-range"
                       aria-label={channel.label + " creative mixing level"}
-                      aria-valuetext={levels[index] + " percent. " + channel.detail}
+                      onFocus={()=>setSelected(index)} onPointerDown={()=>setSelected(index)}
                       onChange={e => adjust(index, Number(e.target.value))}
                       data-cursor="TUNE"
                     />
@@ -179,7 +202,7 @@ export function VisualVerseHowWeWork() {
             </div>
           </div>
 
-          <div className="vv-hww-output" style={visual}>
+          <div className="vv-hww-output" ref={output}>
             <div className="vv-hww-output-top"><span><span className="vv-hww-output-blink"/> LIVE CANVAS / ALWAYS EVOLVING</span><span>THE VISUAL VERSE WAY <MoveUpRight size={14}/></span></div>
             <div className="vv-hww-artboard">
               <div className="vv-hww-grid-overlay" aria-hidden="true"/>
@@ -192,17 +215,15 @@ export function VisualVerseHowWeWork() {
               <div className="vv-hww-orbit orbit-inner" aria-hidden="true"/>
               <div className="vv-hww-direction-ray" aria-hidden="true"><i/><i/><i/></div>
               <div className="vv-hww-team-stars" aria-hidden="true">
-                {Array.from({length:5},(_,i)=>
-                  <span key={i} style={{opacity:Math.min(1,Math.max(.1,(levels[2]-i*14)/46))}}>{i%2===0?<Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/>:<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{display:"block"}}><path d="M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z"/></svg>}</span>
-                )}
+                <span/><span/><span/><span/><span/>
               </div>
               <div className="vv-hww-artboard-lockup">
                 <div className="vv-hww-lockup-top"><span>{active.micro}</span><active.Icon size={20} aria-hidden="true"/></div>
-                <motion.strong key={active.id} initial={reduced?false:{opacity:.75,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.32}}>{studioLines[selected][0]}<br/>{studioLines[selected][1]}<br/><em>{studioLines[selected][2]}</em></motion.strong>
+                <strong>{studioLines[selected][0]}<br/>{studioLines[selected][1]}<br/><em>{studioLines[selected][2]}</em></strong>
                 <div className="vv-hww-lockup-bottom"><span>THOUGHTFUL BY DESIGN.</span><img src={import.meta.env.BASE_URL+"logo-mark.png"} alt="Visual Verse Creations logo"/></div>
               </div>
               <div className="vv-hww-bridge" aria-hidden="true"><span/><span/><i/></div>
-              <div className="vv-hww-art-stamp" aria-hidden="true">MADE<br/>TOGETHER <Sparkles size="1em" aria-hidden="true" style={{display:"inline-block",verticalAlign:"-.12em"}}/></div>
+              <div className="vv-hww-art-stamp" aria-hidden="true">MADE<br/>TOGETHER</div>
             </div>
             <div className="vv-hww-output-bottom"><span><Check size={13}/> NO TWO STORIES ARE THE SAME</span><span>CREATIVE OUTPUT / LIVE</span></div>
           </div>
@@ -214,13 +235,10 @@ export function VisualVerseHowWeWork() {
             <strong>{active.micro}</strong>
           </div>
           <div className="vv-hww-readout-story">
-              <motion.div key={active.id}
-                initial={reduced?false:{opacity:.75,y:5}}
-                animate={{opacity:1,y:0}}
-                transition={{duration:reduced?0:.32,ease:[.22,1,.36,1]}}>
+              <div>
                 <h3>{active.label}</h3>
                 <p>{active.description}</p>
-              </motion.div>
+              </div>
           </div>
           <div className="vv-hww-readout-signature"><span><Sparkles size="1em" aria-hidden="true" style={{display:"block"}}/></span>{active.detail}<ArrowUpRight size={16} aria-hidden="true"/></div>
         </div>

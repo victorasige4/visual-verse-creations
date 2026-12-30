@@ -580,3 +580,33 @@
   .vv-close-marquee:hover .vv-close-marquee-track{animation:none}
   .vv-close-faq-answer,.vv-close-small-cta,.vv-close-cta-buttons>a{transition:none}
 }
+
+.vv-footer-disclosure { display:none }
+@media(max-width:900px){
+ .vv-close-footer{padding:28px 5vw 0}
+ .vv-close-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:12px}
+ .vv-close-footer-about{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;max-width:none}
+ .vv-close-footer-brand{max-width:126px;min-height:36px}
+ .vv-close-footer-location{font-size:10px;gap:4px}
+ .vv-footer-socials{margin:0;grid-column:1/-1}
+ .vv-footer-socials-row{justify-content:center;gap:clamp(5px,3vw,16px)}
+ .vv-close-footer-about>p,.vv-footer-socials-label,.vv-close-footer-col h2,.vv-close-footer-contact>p,.vv-close-footer-availability{display:none}
+ .vv-close-footer-col{gap:0}
+ .vv-footer-disclosure{display:flex;align-items:center;justify-content:space-between;width:100%;background:#ffffff0d;color:#cafff3;border:1px solid #96dfda50;border-radius:14px;padding:0 12px;min-height:44px;font:inherit;font-size:12px;font-weight:700}
+ .vv-footer-disclosure[aria-expanded=true] svg{transform:rotate(180deg)}
+ .vv-close-footer-col[data-expanded=false] a{display:none}
+ .vv-close-footer-col[data-expanded=true] a{display:flex;align-items:center;width:100%;padding:4px 6px;min-height:42px}
+ .vv-close-footer-contact{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px}
+ .vv-close-footer-contact>a.vv-close-footer-email{font-size:11px;min-height:38px;gap:2px}
+ .vv-close-footer-contact>a.vv-close-footer-mini-cta{grid-column:2;grid-row:1/3;margin:0;font-size:10px;padding:8px 10px;gap:6px}
+ body .vv-close-footer .vv-close-footer-bottom{padding:12px 0 calc(99px + env(safe-area-inset-bottom));gap:2px 8px;flex-wrap:wrap}
+ .vv-close-footer-bottom>span:first-child{font-size:8px}
+ .vv-close-footer-bottom .vv-policy-links{display:flex;width:100%;gap:3px;justify-content:space-between}
+ .vv-close-footer-bottom .vv-policy-links button{font-size:10px;flex:1;line-height:1.4}
+ .vv-close-footer-bottom>a{min-height:40px}
+}
+@media(max-width:365px){
+ .vv-close-footer-contact{display:flex;align-items:center}
+ .vv-close-footer-brand{max-width:110px}
+ .vv-close-footer-location{font-size:9px}
+}

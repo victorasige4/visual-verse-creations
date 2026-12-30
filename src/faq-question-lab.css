@@ -200,3 +200,46 @@
  .vv-faq-lab *, .vv-faq-lab *:before, .vv-faq-lab *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .vv-faq-lab-note,.vv-faq-lab-note-0,.vv-faq-lab-note-1,.vv-faq-lab-note-2,.vv-faq-lab-note-3,.vv-faq-lab-note-4,.vv-faq-lab-note-5,.vv-faq-lab-note-6{translate:none}
 }
+
+
+/* Keep the questions and their answer in the same view. */
+.vv-close-faq-section:has(.vv-faq-lab),.vv-about-editorial #about-faq{padding-block:clamp(36px,5vw,72px)}
+.vv-faq-lab-header{gap:14px;margin-bottom:18px}
+.vv-faq-lab-header-copy h2{margin-top:10px;line-height:1.08;font-size:clamp(23px,2.7vw,39px)}
+.vv-faq-lab-intro{gap:10px}
+.vv-faq-lab-wall,.vv-faq-lab-answer-stage{min-height:0}
+.vv-faq-lab-wall{padding:55px 18px 46px}
+.vv-faq-lab-note-grid{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vv-faq-lab-note-grid .vv-faq-lab-note{position:relative;inset:auto;width:auto;min-height:78px;padding:12px 23px 12px 12px;animation:none;transform:rotate(calc(var(--note-angle)*.24))}
+.vv-faq-lab-note-grid .vv-faq-lab-note:last-child{grid-column:span 2}
+.vv-faq-lab-note-grid .vv-faq-lab-note:is(.is-selected,:hover){transform:translateY(-2px)}
+.vv-faq-lab-answer-stage{padding:16px}
+.vv-faq-lab-answer-paper{margin:13px 0}
+.vv-faq-lab-answer-content{min-height:246px;padding:12px 20px}
+.vv-faq-lab-answer-copy h3,.vv-faq-lab-answer-copy p{margin-bottom:12px}
+.vv-faq-lab-answer-divider{margin:0 0 9px}
+.vv-faq-lab-paper-top,.vv-faq-lab-paper-footer{padding-block:8px}
+.vv-faq-lab-footer{padding-top:16px}
+@media(max-width:810px){
+ .vv-faq-lab .vv-faq-lab-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+ .vv-faq-lab-header-copy h2{font-size:23px;margin:0}
+ .vv-faq-lab-eyebrow,.vv-faq-lab-header-asterisk,.vv-faq-lab-intro p,.vv-faq-lab-wall-bottom,.vv-faq-lab-wall-top,.vv-faq-lab-footer-note,.vv-faq-lab-paper-top,.vv-faq-lab-paper-footer,.vv-faq-lab-question-meta,.vv-faq-lab-perforation,.vv-faq-lab-answer-head{display:none}
+ .vv-faq-lab-surprise{font-size:10px;padding:10px;gap:5px;white-space:nowrap;min-height:42px}
+ .vv-faq-lab-surprise>svg{display:none}
+ .vv-faq-lab-experience{gap:6px}
+ .vv-faq-lab-wall{padding:0;border-radius:16px}
+ .vv-faq-lab-note-grid{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:10px;padding:10px;scrollbar-width:thin}
+ .vv-faq-lab-note-grid .vv-faq-lab-note{flex:0 0 min(45%,174px);min-height:78px;scroll-snap-align:start;transform:none;padding:10px 11px;box-shadow:none}
+ .vv-faq-lab-note-mark{display:none}
+ .vv-faq-lab-note-text{font-size:12px}
+ .vv-faq-lab-note-label{font-size:8px;margin-bottom:5px}
+ .vv-faq-lab-answer-stage{padding:10px;border-radius:16px}
+ .vv-faq-lab-answer-paper{margin:0 0 8px}
+ .vv-faq-lab-answer-content{min-height:245px;padding:15px}
+ .vv-faq-lab-answer-copy p{line-height:1.52;font-size:13px}
+ .vv-faq-lab-answer-takeaway{padding:9px}
+ .vv-faq-lab-control-bar{padding:0 4px}
+ .vv-faq-lab-navigation button{width:44px;height:44px}
+ .vv-faq-lab-footer{padding-top:10px}
+ .vv-faq-lab-footer-actions{width:100%;justify-content:center}
+}
