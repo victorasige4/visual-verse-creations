@@ -76,39 +76,21 @@ function PageHero({kind}:{kind:Kind}){
 }
 
 
+const ContactGlobe = lazy(() => import("./ContactGlobe"));
+
 function ContactSignalHero({selectedTopics,onToggleTopic}:{selectedTopics:string[];onToggleTopic:(topic:string)=>void}){
-  const selectedServices=services.filter(s=>selectedTopics.includes(s.title));
-  const active=selectedServices.length===1?selectedServices[0]:undefined;
-  const ActiveIcon=active?.Icon??(selectedServices.length>1?Sparkles:Radio);
   return <section className="vv-inner-hero vv-inner-hero-v2 vv-contact-signal-hero">
     <div className="vv-inner-hero-inner">
       <div className="vv-inner-hero-copy">
         <span className="vv-inner-eyebrow"><i aria-hidden="true"/> FIRST CONTACT / VISUAL VERSE</span>
         <h1>Let's start a<br/><em>conversation.</em></h1>
-        <p>Somewhere between your imagination and our creativity, something extraordinary is waiting to happen. Let's find your frequency.</p>
+        <p>Spin the globe and pick the services you need. Your choices will be waiting in the form below.</p>
         <div className="vv-inner-hero-actions">
           <a className="vv-motion-action vv-action-primary" href="#send-a-message"><VisualVerseActionContent Icon={ArrowRight}>Send a signal</VisualVerseActionContent></a>
           <a className="vv-motion-action vv-action-secondary" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><VisualVerseActionContent Icon={MessageCircle}>Chat on WhatsApp</VisualVerseActionContent></a>
         </div>
-        <div className="vv-signal-caption"><span aria-hidden="true"/><small>IMAGINE</small><span aria-hidden="true"/><small>CREATE</small><span aria-hidden="true"/><small>CONNECT</small></div>
       </div>
-      <div className="vv-signal-console">
-        <div className="vv-signal-console-head"><span><Radio size={15} aria-hidden="true"/> CREATIVE FREQUENCY</span><span>NAIROBI / KE</span></div>
-        <div className="vv-signal-dial">
-          <div className="vv-contact-orbits" aria-hidden="true"><div className="vv-contact-orbit"><i/></div><div className="vv-contact-orbit"><i/></div><div className="vv-contact-orbit"><i/></div></div>
-          <div className="vv-signal-core"><img src="/logo-mark.png" alt="" decoding="async"/><span><ActiveIcon size={20} aria-hidden="true"/></span></div>
-          {services.map((service,i)=>{
-            const angle=-Math.PI/2+i*Math.PI/3;
-            const Icon=service.Icon;
-            return <button key={service.id} type="button" className="vv-signal-node" style={{left:(50+38*Math.cos(angle))+"%",top:(50+38*Math.sin(angle))+"%"}} aria-label={service.title} aria-pressed={selectedTopics.includes(service.title)} onClick={()=>onToggleTopic(service.title)} title={service.title}><Icon size={20} aria-hidden="true"/>{selectedTopics.includes(service.title)&&<span className="vv-signal-selected-mark"><Check size={11} aria-hidden="true"/></span>}</button>;
-          })}
-        </div>
-        <div className="vv-signal-readout" aria-live="polite">
-          <div><small>{selectedServices.length?selectedServices.length+" OF "+services.length+" FREQUENCIES SELECTED":"TUNE INTO YOUR IDEA"}</small><strong>{active?.title??(selectedServices.length>1?"Your creative constellation":"Six creative directions")}</strong>{selectedServices.length>1?<ul className="vv-signal-selected-list">{selectedServices.map(service=><li key={service.id}><Check size={12} aria-hidden="true"/>{service.title}</li>)}</ul>:<p>{active?.summary??"Choose as many services as you need on the dial or explore your options below."}</p>}</div>
-          <a href="#send-a-message" aria-label={selectedServices.length?"Continue with selected services":"Continue to the contact form"}><ArrowUpRight size={22}/></a>
-        </div>
-        <div className="vv-signal-console-foot"><span>{selectedServices.length?"TAP SELECTED ICONS TO REMOVE":"SELECT ONE OR MORE ICONS"}</span><span aria-hidden="true"><svg width="48" height="12" viewBox="0 0 48 12" fill="none" aria-hidden="true"><circle cx="5" cy="6" r="3" fill="currentColor"/><path d="M12 6h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="43" cy="6" r="3" stroke="currentColor"/></svg></span></div>
-      </div>
+      <ContactGlobe services={services} selectedTopics={selectedTopics} onToggleTopic={onToggleTopic}/>
     </div>
     <div className="vv-inner-hero-bottom"><a href="#send-a-message">SCROLL TO CONNECT <ChevronDown size={14} aria-hidden="true"/></a></div>
   </section>;
@@ -247,29 +229,16 @@ const contactStyles = `
 .vv-contact-signal-hero .vv-inner-hero-inner{grid-template-columns:minmax(0,1fr) minmax(0,.86fr);gap:clamp(24px,6vw,95px)}
 .vv-contact-signal-hero .vv-inner-hero-copy{position:relative}
 .vv-contact-signal-hero .vv-inner-hero-bottom a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px}
-.vv-signal-caption{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:32px;color:#b0dbd9;font-size:10px;letter-spacing:.13em;font-weight:700}
-.vv-signal-caption>span{height:1px;width:19px;background:#2ec4b6}
 .vv-signal-console{position:relative;min-width:0;border:1px solid #a5e8e345;border-radius:24px;background:linear-gradient(155deg,#ffffff10,#00253d55);padding:clamp(15px,2vw,26px);box-shadow:0 28px 64px #001c2c45;overflow:hidden}
-.vv-signal-console-head,.vv-signal-console-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b7e6df;font-size:9px;font-weight:750;letter-spacing:.12em}
+.vv-signal-console-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b7e6df;font-size:9px;font-weight:750;letter-spacing:.12em}
 .vv-signal-console-head>span:first-child{display:flex;align-items:center;gap:7px}
 .vv-signal-console-head svg{color:#8cf0dc}
-.vv-signal-dial{position:relative;width:min(100%,350px);aspect-ratio:1;margin:8px auto;isolation:isolate;background:radial-gradient(circle,#2ec4b630,transparent 69%)}
-.vv-signal-dial .vv-contact-orbit{width:76%;border-color:#a9f9ed70}
-.vv-signal-dial .vv-contact-orbit:nth-child(2){width:52%}
-.vv-signal-dial .vv-contact-orbit:nth-child(3){width:94%}
-.vv-signal-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:33%;aspect-ratio:1;border-radius:50%;border:1px solid #98f5e755;background:#003f5c;box-shadow:0 0 40px #2ec4b640;z-index:2}
-.vv-signal-core img{width:63%;height:63%;object-fit:contain;filter:grayscale(1) brightness(0) invert(1)}
-.vv-signal-core>span{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;background:#9df6e8;color:#003f5c;border:3px solid #003f5c;border-radius:50%;width:36px;height:36px}
-.vv-signal-node{position:absolute;z-index:3;transform:translate(-50%,-50%);width:clamp(42px,5vw,55px);height:clamp(42px,5vw,55px);display:grid;place-items:center;border:1px solid #a5e8e388;border-radius:50%;background:#06485f;color:#c5f7ee;cursor:pointer;transition:background .2s,box-shadow .2s,color .2s}
-.vv-signal-node:hover,.vv-signal-node[aria-pressed=true]{background:#2ec4b6;color:#003f5c;box-shadow:0 0 0 5px #2ec4b628,0 0 22px #2ec4b65e}
-.vv-contact-experience .vv-signal-node:focus-visible{outline-color:#fff}
 .vv-signal-readout{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #9ce8dc45;background:#002c44a6;border-radius:14px;padding:15px;min-height:123px}
 .vv-signal-readout>div{min-width:0}
 .vv-signal-readout small{display:block;color:#8ef1dd;font-size:9px;font-weight:800;letter-spacing:.12em;margin-bottom:6px}
 .vv-signal-readout strong{display:block;color:white;font-size:clamp(14px,1.6vw,20px);line-height:1.2}
 .vv-contact-experience .vv-signal-readout p{color:#c2e5e3;font-size:11px;line-height:1.55;margin:7px 0 0}
 .vv-signal-readout>a{flex:0 0 auto;display:grid;place-items:center;width:43px;height:43px;border-radius:50%;color:#003f5c;background:#2ec4b6}
-.vv-signal-console-foot{margin-top:13px;font-size:8px}
 .vv-contact-experience .vv-contact-topic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .vv-contact-experience .vv-contact-topic-list button{border-radius:11px;text-align:left;justify-content:flex-start;gap:8px;padding:11px;min-height:48px;width:100%;overflow-wrap:anywhere}
 .vv-contact-topic-list button svg{flex:0 0 auto}
@@ -292,16 +261,12 @@ const contactStyles = `
 .vv-contact-path li>span{flex:0 0 auto;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#e4f6ee;color:#167a71}
 .vv-contact-path li strong{display:block;font-size:12px;color:#003f5c}
 .vv-contact-path li p{font-size:11px;line-height:1.55;margin:3px 0 0}
-@media(max-width:780px){.vv-contact-experience .vv-contact-signal-hero{min-height:auto}.vv-contact-signal-hero .vv-inner-hero-inner{grid-template-columns:1fr}.vv-signal-console{width:100%;max-width:520px;margin:auto}.vv-signal-caption{margin-top:22px}}
-@media(max-width:540px){.vv-signal-console{padding:14px}.vv-signal-dial{max-width:280px}.vv-signal-dial .vv-contact-orbit{max-width:none}.vv-signal-readout{min-height:112px}.vv-contact-experience .vv-contact-topic-list button{font-size:10px;padding:8px;min-height:48px}.vv-contact-experience .vv-contact-send-actions button{width:100%}}
-@media(prefers-reduced-motion:reduce){.vv-signal-node,.vv-contact-meter-track>span{transition:none}}
+@media(max-width:780px){.vv-contact-experience .vv-contact-signal-hero{min-height:auto}.vv-contact-signal-hero .vv-inner-hero-inner{grid-template-columns:1fr}.vv-signal-console{width:100%;max-width:520px;margin:auto}}
+@media(max-width:540px){.vv-signal-console{padding:14px}.vv-signal-readout{min-height:112px}.vv-contact-experience .vv-contact-topic-list button{font-size:10px;padding:8px;min-height:48px}.vv-contact-experience .vv-contact-send-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.vv-contact-meter-track>span{transition:none}}
 
 
-/* Multi-selection feedback for the contact dial and inquiry form. */
-.vv-signal-selected-mark{position:absolute;right:-3px;top:-3px;display:grid;place-items:center;width:19px;height:19px;border:2px solid #003f5c;border-radius:50%;background:#b5ffeb;color:#003f5c;pointer-events:none}
-.vv-signal-selected-list{list-style:none;display:grid;gap:5px;margin:9px 0 0;padding:0;color:#c2e5e3;font-size:11px;line-height:1.4}
-.vv-signal-selected-list li{display:flex;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
-.vv-signal-selected-list svg{flex:0 0 auto;color:#8ef1dd;margin-top:1px}
+/* Multi-selection feedback for the enquiry form. */
 .vv-contact-selection-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#4b7475;font-size:11px;font-weight:600;margin-bottom:10px}
 .vv-contact-selection-meta>span:last-child{color:#167a71;font-weight:800}
 .vv-contact-topic-list button>span{flex:1;min-width:0}

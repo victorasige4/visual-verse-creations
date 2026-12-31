@@ -1,0 +1,41 @@
+.vv-contact-experience .vv-contact-signal-hero.vv-inner-hero-v2 {
+  padding-top:clamp(116px,9vw,154px);
+}
+.vv-contact-signal-hero .vv-globe{
+  padding:14px clamp(14px,1.5vw,24px) 18px;
+  background:radial-gradient(ellipse at 50% 38%,#105c69,#00364e 60%,#002a40);
+  border-color:#8af5e441;
+}
+.vv-globe .vv-signal-console-head{font-size:11px;text-transform:uppercase}
+.vv-globe button{display:grid;place-items:center;position:relative;color:#b6f7ef;cursor:pointer;padding:0;margin:0;border:0;background:none}
+.vv-globe .vv-globe-play{height:42px;width:42px;border:1px solid #96ece94d;border-radius:50%}
+.vv-globe-stage{position:relative;width:min(100%,clamp(306px,43svh,450px));aspect-ratio:1;margin:-8px auto 0}
+.vv-globe-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+.vv-globe-stage canvas:active{cursor:grabbing}
+.vv-globe .vv-globe-pin{position:absolute;left:0;top:0;border-radius:50%;width:44px;height:44px;color:#002a40;will-change:transform}
+.vv-globe .vv-globe-pin[hidden]{display:none}
+.vv-globe-pin::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#a4f4e8;border:2px solid #003f5c;box-shadow:0 0 0 2px #70e7da55,0 4px 14px #00263799}
+.vv-globe-pin svg{position:relative;stroke-width:2.2}
+.vv-globe-pin:is(:hover,:focus-visible,[aria-pressed=true])::before{background:#fff;box-shadow:0 0 0 4px #2ec4b6,0 0 20px #2ec4b6}
+.vv-globe button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vv-globe-key{display:grid;grid-template-columns:repeat(6,1fr);margin:4px 0 12px;gap:3px}
+.vv-globe-key button{min-height:44px;border-radius:12px;border:1px solid #83ded636;background:#ffffff08}
+.vv-globe-key button:hover,.vv-globe-play:hover{background:#2ec4b633}
+.vv-globe-key button[aria-pressed=true]{color:#002a40;background:#60e3ce}
+.vv-globe-key button svg+svg{position:absolute;right:1px;top:1px;stroke-width:3}
+.vv-globe .vv-signal-readout{min-height:143px;background:#00283cd4}
+.vv-contact-experience .vv-globe .vv-signal-readout p{font-size:13px;line-height:1.46}
+@media(max-width:780px){
+ .vv-contact-experience .vv-contact-signal-hero.vv-inner-hero-v2{padding-top:98px}
+ .vv-globe .vv-signal-readout{min-height:146px;padding:12px;gap:8px}
+ .vv-globe .vv-signal-readout strong{font-size:16px}
+ .vv-contact-experience .vv-globe .vv-signal-readout p{font-size:12px}
+ .vv-globe .vv-globe-key{margin-bottom:7px}
+ .vv-contact-signal-hero .vv-globe{padding:8px 12px 12px}
+ .vv-globe .vv-signal-console-head{font-size:10px}
+ .vv-globe .vv-globe-stage{width:min(100%,clamp(230px,37svh,330px))}
+}
+@media(max-width:370px){
+ .vv-globe .vv-signal-readout{min-height:182px}
+ .vv-globe-key{gap:2px}
+}

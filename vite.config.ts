@@ -146,7 +146,8 @@ function preloadEditorial(): Plugin {
       order: "post",
       handler(html, { path, bundle }) {
         const name = path === "/about.html" ? "VisualVerseAboutEditorial"
-          : path === "/services.html" ? "VisualVerseServicesEditorial" : null;
+          : path === "/services.html" ? "VisualVerseServicesEditorial"
+          : path === "/contact.html" ? "ContactGlobe" : null;
         if (!name || !bundle) return html;
         const route = Object.values(bundle).find(item => item.type === "chunk" && item.name === name);
         if (!route) return html;
