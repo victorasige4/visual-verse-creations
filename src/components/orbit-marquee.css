@@ -1,0 +1,29 @@
+.vv-orbit-section{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:clamp(520px,45vw,720px);background:#002a40;color:white}
+.vv-orbit-section .vv-orbit-wall{position:absolute;inset:0;height:100%;width:100%;border-radius:0;overflow:hidden;z-index:0}
+.vv-marquee-plane{width:1720px;transform:scale(.94)}
+.vv-marquee-plane img{display:block;width:100%;height:auto;aspect-ratio:970/700;object-fit:cover;background:#06495b}
+.vv-orbit-section:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 58% 53% at center,#001e31ee 0%,#002439bb 42%,#002a4030 94%),linear-gradient(#001e3544,#001d3433)}
+.vv-orbit-content{position:relative;z-index:2;text-align:center;width:94%;max-width:1060px;pointer-events:none}
+.vv-orbit-section #vv-orbit-title{margin:0 0 32px;color:white;font:600 clamp(50px,6.2vw,98px)/1.07 Montserrat,sans-serif;letter-spacing:-.065em;text-shadow:0 2px 22px #002a40}
+.vv-orbit-section #vv-orbit-title em{font:italic 1.12em/1 Georgia,serif;color:#79ffe3;letter-spacing:-.05em}
+.vv-orbit-content nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.vv-orbit-content a,.vv-orbit-pause{display:inline-flex;align-items:center;justify-content:center;gap:8px;pointer-events:auto;min-height:46px;border-radius:32px;border:1px solid #affff481;background:#002a40ed;color:white;padding:0 17px;font:600 14px/1.2 Montserrat,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.vv-orbit-content svg:first-child{color:#78f8e2}
+.vv-orbit-content a:hover,.vv-orbit-pause:hover{background:#83f9e6;color:#002a40}
+.vv-orbit-content a:hover svg{color:inherit}
+.vv-orbit-section :is(a,button):focus-visible{outline:3px solid white;outline-offset:4px}
+.vv-orbit-pause{position:absolute;z-index:2;bottom:22px;left:24px;width:46px;padding:0}
+@media(min-width:1600px){.vv-marquee-plane{width:114vw}}
+@media(max-width:1050px){.vv-marquee-plane{transform:scale(.72)}}
+@media(max-width:760px){
+ .vv-marquee-plane{transform:scale(.5)}
+ .vv-orbit-section{min-height:540px}
+ .vv-orbit-section:after{background:radial-gradient(ellipse 77% 48% at center,#001e31ed,#002439b0 62%,#002a4033)}
+ .vv-orbit-content{max-width:400px}
+ .vv-orbit-section #vv-orbit-title{font-size:clamp(38px,11vw,58px);margin-bottom:22px}
+ .vv-orbit-content nav{gap:8px}
+ .vv-orbit-content a{font-size:12px;min-width:128px;box-sizing:border-box;gap:6px;padding:0 10px}
+ .vv-orbit-pause{bottom:16px;left:16px}
+}
+@media(prefers-reduced-motion:reduce){.vv-orbit-pause{display:none}.vv-orbit-content a{transition:none}}
+.vv-marquee-plane img[src*="/graduation-portraits/"],.vv-marquee-plane img[src*="/birthday-photos/"],.vv-marquee-plane img[src$="/selected-directions/photography.webp"]{object-position:50% 24%}

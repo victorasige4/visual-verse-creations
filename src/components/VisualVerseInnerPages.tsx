@@ -3,7 +3,7 @@ import { Boxes } from "./ui/background-boxes";
 import { useWebsiteEnquiry } from "../lib/website-enquiry";
 import "../quote-launchpad.css";
 import { orderedServices, serviceLabel } from "../data/services";
-import { SOCIAL_PROFILES } from "../data/socials";
+import ThreeDMarqueeDemo from "./3d-marquee-demo";
 import { VisualVerseActionContent } from "./VisualVerseAction";
 import { lazy, useState, type ComponentType, type FormEvent } from "react";
 import {
@@ -124,49 +124,7 @@ function EmailDraftChoices({draft}:{draft:PreparedEmail}){
 }
 
 /* Scoped to the contact experience; shared page styles remain unchanged. */
-// The social print wall uses the same authentic photographic references
-// already featured in the portfolio, not the separate homepage illustrations.
-const orbitImages = {
-  LinkedIn: import.meta.env.BASE_URL + "selected-directions/branding.webp",
-  Instagram: import.meta.env.BASE_URL + "selected-directions/photography.webp",
-  Facebook: import.meta.env.BASE_URL + "selected-directions/campaigns.webp",
-  TikTok: import.meta.env.BASE_URL + "selected-directions/digital.webp",
-  YouTube: import.meta.env.BASE_URL + "selected-directions/videography.webp",
-};
-
 const contactStyles = `
-
-.vv-orbit-section{background:radial-gradient(ellipse at center,#084657,transparent 64%),#000c15;position:relative;isolation:isolate;overflow:hidden;padding:54px 0;color:white}
-.vv-orbit-prints{width:min(84vw,1020px);height:clamp(380px,42vw,510px);position:relative;margin:0 auto}
-.vv-orbit-prints:before,.vv-orbit-prints:after{content:"";position:absolute;border:1px solid #70e9d652;border-radius:50%;inset:11% 4%;transform:rotate(-9deg);pointer-events:none}
-.vv-orbit-prints:after{inset:18% -8%;transform:rotate(12deg);border-style:dashed;opacity:.55}
-.vv-orbit-section #vv-orbit-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:white;font:600 clamp(40px,5vw,78px)/.98 Montserrat,sans-serif;letter-spacing:-.065em;margin:0;white-space:nowrap}
-.vv-orbit-section #vv-orbit-title em{display:block;color:#70ecd7;font:italic 1.18em/.95 Georgia,serif}
-.vv-orbit-print{position:absolute;z-index:1;display:grid;justify-items:center;gap:9px;text-decoration:none;color:#fff;transform:translate(-50%,-50%)}
-.vv-orbit-print:nth-child(1){left:7%;top:52%}
-.vv-orbit-print:nth-child(2){left:38%;top:14%}
-.vv-orbit-print:nth-child(3){left:87%;top:22%}
-.vv-orbit-print:nth-child(4){left:80%;top:76%}
-.vv-orbit-print:nth-child(5){left:32%;top:89%}
-.vv-orbit-print img{width:clamp(78px,8vw,114px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #a6fff1;box-shadow:0 0 24px #2ec4b653;transition:transform .35s,box-shadow .35s}
-.vv-orbit-print-label{display:flex;align-items:center;gap:6px;color:white;font-size:13px;font-weight:600}
-.vv-orbit-print-label svg{width:16px;height:16px;color:#81f9e3}
-.vv-orbit-print:is(:hover,:focus-visible) img{box-shadow:0 0 36px #2ec4b6bb;transform:scale(1.1) translateY(-6px)}
-@media(max-width:680px){
- .vv-orbit-prints{width:min(94vw,420px);height:420px}
- .vv-orbit-prints:before{inset:6% 10%;transform:rotate(25deg)}
- .vv-orbit-prints:after{inset:4% 16%;transform:rotate(-54deg)}
- .vv-orbit-print img{width:66px}
- .vv-orbit-print-label{font-size:11px;gap:3px}
- .vv-orbit-print-label svg:last-child{display:none}
- .vv-orbit-print:nth-child(1){left:15%;top:42%}
- .vv-orbit-print:nth-child(2){left:49%;top:10%}
- .vv-orbit-print:nth-child(3){left:85%;top:36%}
- .vv-orbit-print:nth-child(4){left:75%;top:80%}
- .vv-orbit-print:nth-child(5){left:25%;top:83%}
- .vv-orbit-section #vv-orbit-title{font-size:8vw}
-}
-@media(prefers-reduced-motion:reduce){.vv-orbit-print img{transition:none}}
 .vv-contact-experience .vv-inner-hero-v2{background:radial-gradient(ellipse at 80% 40%,#0b6572 0%,transparent 55%),#003f5c;color:white;border-color:transparent}
 .vv-contact-experience .vv-inner-hero-v2 h1{color:#fff}
 .vv-contact-experience .vv-inner-hero-v2 h1 em,.vv-contact-experience .vv-inner-hero-v2 .vv-inner-eyebrow{color:#86eadd}
@@ -337,18 +295,7 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
         </form>
       </div>
     </section>
-    <section id="socials" className="vv-orbit-section" aria-labelledby="vv-orbit-title">
-      <h2 id="vv-orbit-title">Stay in our <em>orbit.</em></h2>
-      <nav className="vv-orbit-prints" aria-label="Visual Verse social profiles">
-        {SOCIAL_PROFILES.map(({name,url,Icon})=>(
-          <a key={name} className="vv-orbit-print" href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}>
-            <img src={orbitImages[name]} alt="" loading="lazy" decoding="async"/>
-            <span className="vv-orbit-print-label"><Icon aria-hidden="true"/>{name}<ArrowUpRight aria-hidden="true"/></span>
-          </a>
-        ))}
-      </nav>
-
-    </section>
+    <ThreeDMarqueeDemo/>
   </>;
 }
 
