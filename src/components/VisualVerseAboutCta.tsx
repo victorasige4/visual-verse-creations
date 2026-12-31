@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import "../visual-verse-cta.css";
 
 // A contact sheet of lens, print, colour and editing marks.
@@ -31,7 +32,7 @@ export function VisualVerseAboutCta(){
     <div className="vv-cta-panel">
       <i aria-hidden="true"/><i aria-hidden="true"/>
       <h2 id="vv-cta-title">From first sketch<br/>to final cut.</h2>
-      <a href={import.meta.env.BASE_URL+(quote?"contact.html":"request-quote.html")}>{quote?"Talk to us":"Start a project"} <span aria-hidden="true">↗</span></a>
+      <a href={import.meta.env.BASE_URL+(quote?"contact.html":"request-quote.html")}>{quote?"Talk to us":"Start a project"} <ArrowUpRight size={16} aria-hidden="true"/></a>
     </div>
     <div className="vv-horizon" aria-hidden="true">
       <svg viewBox="0 0 900 120" preserveAspectRatio="none">

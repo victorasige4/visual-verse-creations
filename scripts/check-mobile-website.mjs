@@ -81,7 +81,10 @@ try {
       if(touch&&path==="/projects?collection=photography") {
         const rail=page.locator(".vv-apple-scroller").first();
         await rail.waitFor({state:"visible"});
+        await rail.dispatchEvent("touchstart");
+        await page.locator(".vv-apple-carousel[data-autoplay=paused]").waitFor();
         await rail.evaluate(el=>el.scrollTo({left:0,behavior:"instant"}));
+        await rail.dispatchEvent("touchend");
         await page.waitForTimeout(400);
         assert.equal(await rail.evaluate(el=>Math.round(el.scrollLeft)),0,"Touch gallery snapped to a different duplicate after a manual swipe");
       }
