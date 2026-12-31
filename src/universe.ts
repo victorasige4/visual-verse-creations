@@ -59,11 +59,19 @@ export function startUniverse() {
     }
     const sketch=order[0];
     const w=sketch.offsetWidth,h=sketch.offsetHeight;
-    const blocked=[...obstacles,...occupied.values(),...lit.values()];
+    const blocked=[...obstacles,...occupied.values()];
     // Try open areas, keeping the complete label inside the viewport.
     for(let i=0;i<140;i++){
       const box={x:14+random(width-w-28),y:top+random(height-top-h-12),width:w,height:h};
       if(blocked.some(b=>meets(b,box,7))) continue;
+      // Give sketches priority when a phone only has one open strip.
+      if(i<90 && [...lit.values()].some(b=>meets(b,box,7))) continue;
+      lit.forEach((bounds,word)=>{
+        if(meets(bounds,box,7)){
+          word.classList.remove("is-lit");
+          lit.delete(word);
+        }
+      });
       order.shift();
       last=sketch;
       sketch.style.transform="translate("+box.x+"px,"+box.y+"px)";
@@ -73,10 +81,11 @@ export function startUniverse() {
     }
   }
   function pulse() {
+    const shown = new Set([...lit.keys()].map(el=>el.textContent));
     const busy=[...occupied.values(),...lit.values()];
     for(let i=0;i<phrases.length;i++) {
       const {word,box}=phrases[random(phrases.length)];
-      if(word.classList.contains("is-lit") || busy.some(b=>meets(b,box))) continue;
+      if(shown.has(word.textContent) || busy.some(b=>meets(b,box))) continue;
       lit.set(word,box);
       word.classList.add("is-lit");
       break;
@@ -92,7 +101,7 @@ export function startUniverse() {
   });
   let beat=0;
   function tick(){
-    if(beat++%4===0 && occupied.size<2) place();
+    if((beat++%4===0 || !occupied.size) && occupied.size<2) place();
     pulse();
     timer=window.setTimeout(tick,450+random(230));
   }
