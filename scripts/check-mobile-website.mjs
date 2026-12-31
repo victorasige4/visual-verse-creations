@@ -68,12 +68,12 @@ try {
       await ready(page,path);
       await checkScroll(page,path);
       if (touch && path==="/") {
-        const nav=page.locator(".vv-nav-resize-body");
-        const chevron=nav.getByRole("button",{name:"Open Services menu"});
+        const nav=page.locator(".vv-pocket-bar");
+        const chevron=nav.getByRole("button",{name:"Services",exact:true});
         await chevron.tap();
-        await page.locator("#vv-nav-mega").waitFor({state:"visible"});
-        assert.ok(await page.locator("#vv-nav-mega").getByRole("link",{name:/Graphic Design/}).first().isVisible(),"Services links must remain reachable on touch screens");
-        await page.locator("#vv-nav-mega").getByRole("link",{name:/Graphic Design/}).first().tap();
+        await page.locator("#vv-pocket-panel").waitFor({state:"visible"});
+        assert.ok(await page.locator("#vv-pocket-panel").getByRole("link",{name:/Graphic Design/}).first().isVisible(),"Services links must remain reachable on touch screens");
+        await page.locator("#vv-pocket-panel").getByRole("link",{name:/Graphic Design/}).first().tap();
         await page.waitForURL(/service=graphic-design/);
         await page.waitForFunction(()=>!document.documentElement.hasAttribute("data-vv-boot"));
         await ready(page,"/");
