@@ -46,7 +46,7 @@ main .vv-universe {
 }
 @media(max-width:900px){
  .vv-welcome-copy{width:90vw}
- #vv-welcome span{width:15%;font-size:clamp(11px,2.85vw,18px);text-align:center;margin-left:.3%;margin-bottom:.16em}
+ #vv-welcome span{white-space:nowrap;font-size:clamp(13px,3.4vw,18px);margin-bottom:.16em}
  .vv-signoff{font-size:13px;margin-top:3px}
  .vv-welcome-copy p{width:94%;font-size:15px;max-width:31em}
  .vv-briefs{font-size:10px}

@@ -44,6 +44,13 @@ html[data-vv-tab-hidden] body *, html[data-vv-tab-hidden] body *::before, html[d
 /* Prevent input from moving the hidden page during the intro. */
 html[data-vv-boot] { overflow: hidden; }
 
+/* Keep desktop trackpad bounce at the document boundary. Nested galleries
+   and dialogs retain their own scrolling and keyboard controls. */
+@media (min-width: 901px), (hover: hover) and (pointer: fine) {
+  html { overscroll-behavior-y: none; }
+  html:not([data-vv-boot]) { overflow-x: clip; }
+}
+
 /* Leave wheel and touch gestures native. Ease in-page links on every route. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-vv-boot]) { scroll-behavior: smooth; }
