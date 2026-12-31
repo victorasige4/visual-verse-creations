@@ -15,15 +15,25 @@
 .vv-orbit-pause{position:absolute;z-index:2;bottom:22px;left:24px;width:46px;padding:0}
 @media(min-width:1600px){.vv-marquee-plane{width:114vw}}
 @media(max-width:1050px){.vv-marquee-plane{transform:scale(.72)}}
-@media(max-width:760px){
- .vv-marquee-plane{transform:scale(.5)}
- .vv-orbit-section{min-height:540px}
- .vv-orbit-section:after{background:radial-gradient(ellipse 77% 48% at center,#001e31ed,#002439b0 62%,#002a4033)}
- .vv-orbit-content{max-width:400px}
- .vv-orbit-section #vv-orbit-title{font-size:clamp(38px,11vw,58px);margin-bottom:22px}
- .vv-orbit-content nav{gap:8px}
- .vv-orbit-content a{font-size:12px;min-width:128px;box-sizing:border-box;gap:6px;padding:0 10px}
- .vv-orbit-pause{bottom:16px;left:16px}
+@media(max-width:760px), (pointer:coarse) and (max-height:500px) and (max-width:1000px){
+ .vv-orbit-section{min-height:clamp(396px,55svh,480px)}
+ .vv-marquee-plane{width:clamp(1300px,345vw,2160px);transform:scale(.5)}
+ .vv-marquee-plane>div{transform:rotateX(40deg) rotateZ(-32deg)!important}
+ .vv-marquee-plane>div,.vv-marquee-plane [data-track]{gap:20px}
+ .vv-orbit-section:after{background:radial-gradient(ellipse 80% 37% at 50% 48%,#001e31ee,#002439aa 55%,#002a4030)}
+ .vv-orbit-content{width:calc(100% - 24px);max-width:440px}
+ .vv-orbit-section #vv-orbit-title{font-size:clamp(30px,10.6vw,54px);margin-bottom:18px}
+ .vv-orbit-content nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#002a40ed;border:1px solid #affff479;border-radius:22px;padding:4px 1px}
+ .vv-orbit-content a{flex-direction:column;gap:6px;font-size:clamp(9px,2.7vw,12px);letter-spacing:-.025em;min-height:56px;min-width:0;padding:0;background:transparent;border:0;border-radius:17px}
+ .vv-orbit-content a:is(:hover,:focus-visible){background:#83f9e6;color:#002a40}
+ .vv-orbit-content a:focus-visible svg{color:inherit}
+ .vv-orbit-content a svg:first-child{width:21px;height:21px}
+ .vv-orbit-content a svg:last-child{display:none}
+ .vv-orbit-pause{bottom:14px;left:14px}
+}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
+ .vv-orbit-section{min-height:clamp(280px,82svh,380px)}
+ .vv-orbit-section #vv-orbit-title{font-size:40px;margin-bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){.vv-orbit-pause{display:none}.vv-orbit-content a{transition:none}}
 .vv-marquee-plane img[src*="/graduation-portraits/"],.vv-marquee-plane img[src*="/birthday-photos/"],.vv-marquee-plane img[src$="/selected-directions/photography.webp"]{object-position:50% 24%}
