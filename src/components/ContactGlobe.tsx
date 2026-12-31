@@ -461,6 +461,8 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
         reduced.addEventListener("change",onMotion)
 
         // Convert CSS pointer coordinates into the canvas coordinate system.
+        const stage = canvas.parentElement!
+        let moved = false
         let lastX = 0
         let lastY = 0
         const localPoint = (e: PointerEvent) => {
@@ -471,11 +473,17 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
             return { x: ((e.clientX - r.left) / r.width) * cw, y: ((e.clientY - r.top) / r.height) * ch }
         }
         const track = (e: PointerEvent) => {
+            if(!e.isPrimary) return
             const p = localPoint(e)
             if (!p) return
             const ptr = ptrRef.current
             ptr.on = 1
             if (ptr.dragging) {
+                if(!moved) {
+                    if(Math.hypot(p.x-lastX,p.y-lastY)<6) return
+                    moved=true
+                    if(e.buttons) stage.setPointerCapture(e.pointerId)
+                }
                 const u = Math.min(canvas.clientWidth, canvas.clientHeight)
                 ptr.dx += (p.x - lastX) / u
                 ptr.dy += (p.y - lastY) / u
@@ -491,6 +499,8 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
             const p = localPoint(e)
             if (!p) return
             const ptr = ptrRef.current
+            if(!e.isPrimary || e.button!==0) return
+            moved=false
             ptr.dragging = 1
             target=undefined
             ptr.on=1
@@ -499,17 +509,15 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
             ptr.y = p.y
             lastX = p.x
             lastY = p.y
-            try {
-                canvas.setPointerCapture(e.pointerId)
-            } catch {
-                /* capture is a nicety, not a requirement */
-            }
+        }
+        const preventDragClick = (event:MouseEvent) => {
+            if(moved && event.detail>0) event.stopPropagation()
         }
         // Released on WINDOW, not the host: a pointer that leaves mid-drag never
         // fires pointerup on the canvas and the globe would stay stuck to it.
         const onUp = (event: PointerEvent) => {
             const ptr = ptrRef.current
-            if(!ptr.dragging) return
+            if(!event.isPrimary || !ptr.dragging) return
             ptr.dragging=0
             if(event.pointerType!=="mouse" || !stage.matches(":hover")) ptr.on=0
             schedule()
@@ -521,26 +529,27 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
             if (!ptrRef.current.dragging) ptrRef.current.on = 0
             schedule()
         }
-        canvas.addEventListener("pointermove", track)
+        stage.addEventListener("pointermove", track)
         canvas.addEventListener("pointerenter", track)
-        const stage=canvas.parentElement!
+        stage.addEventListener("click",preventDragClick,true)
         stage.addEventListener("pointerenter", onEnter)
         stage.addEventListener("pointerleave", onLeave)
-        canvas.addEventListener("pointerdown", onDown)
+        stage.addEventListener("pointerdown", onDown)
         window.addEventListener("pointerup", onUp)
         window.addEventListener("pointercancel", onUp)
         return () => {
             cancelAnimationFrame(raf)
+            stage.removeEventListener("click",preventDragClick,true)
             controls.current=null
             observe.disconnect()
             resize.disconnect()
             document.removeEventListener("visibilitychange",wake)
             reduced.removeEventListener("change",onMotion)
-            canvas.removeEventListener("pointermove", track)
+            stage.removeEventListener("pointermove", track)
             canvas.removeEventListener("pointerenter", track)
             stage.removeEventListener("pointerenter", onEnter)
             stage.removeEventListener("pointerleave", onLeave)
-            canvas.removeEventListener("pointerdown", onDown)
+            stage.removeEventListener("pointerdown", onDown)
             window.removeEventListener("pointerup", onUp)
             window.removeEventListener("pointercancel", onUp)
         }
