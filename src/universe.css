@@ -15,7 +15,7 @@ main .vv-universe {
 .vv-universe #vv-welcome{margin:0;color:#e2fffa;letter-spacing:normal;text-align:left;font-size:clamp(23px,1.64vw,32px)}
 #vv-welcome span{display:block;width:max-content;margin:0 0 -.18em .55%;font-size:min(1.66vw,2.9svh,32px);font-weight:550;line-height:1.12;letter-spacing:-.025em}
 #vv-welcome svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 4px #2ec4b64d) drop-shadow(0 0 19px #2ec4b638)}
-#vv-welcome text{font:650 271px var(--vv-typeface);letter-spacing:-9px;stroke:#a4ffef;stroke-width:1.65px;paint-order:stroke}
+#vv-welcome :is(text,use){font:650 271px var(--vv-typeface);letter-spacing:-9px;stroke:#a4ffef;stroke-width:1.65px;paint-order:stroke}
 .vv-signoff{font-size:clamp(14px,1.15vw,19px);font-weight:600;line-height:1.35;color:#9ef7e9;text-align:right;width:max-content;margin:-.12em 0 0 auto}
 .vv-welcome-copy p{max-width:34em;width:70%;margin:clamp(24px,4vh,58px) auto clamp(23px,3.7vh,54px);color:#effffd;font-size:clamp(16px,1.34vw,24px);line-height:1.5;text-wrap:balance}
 .vv-universe .vv-hero-actions{margin:0;justify-content:center}
@@ -32,7 +32,34 @@ main .vv-universe {
 .vv-constellations span{display:block;width:max-content;margin:8px 0 0 32px;padding:4px 8px;font-size:11px;font-weight:650;border-radius:16px;background:#53e2ce;color:#002a40;position:relative}
 .vv-constellations span::before{content:"";position:absolute;left:-11px;top:-10px;width:12px;height:14px;clip-path:polygon(0 0,100% 43%,56% 55%,42% 100%);background:inherit}
 .vv-constellations>div:nth-child(even) span{background:#b0fff1}
+#vv-welcome use{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
+ /* The outline leads a diagonal band of light from the final e to the U. */
+ html:not([data-vv-boot]) #vv-welcome .vv-word-edge{
+   stroke:#6fffe6;animation:vv-trace 1.35s cubic-bezier(.27,.05,.28,1) both
+ }
+ html:not([data-vv-boot]) #vv-welcome .vv-word-metal{
+   animation:vv-silver-fill 1.32s .29s cubic-bezier(.26,.05,.28,1) both
+ }
+ html:not([data-vv-boot]) #vv-welcome .vv-word-glint{
+   animation:vv-glint 1.48s .34s cubic-bezier(.26,.05,.28,1) both
+ }
+ @keyframes vv-trace{
+   0%{clip-path:polygon(101% -10%,110% -10%,110% 110%,109% 110%);opacity:0}
+   18%{opacity:.9}
+   82%{clip-path:polygon(-12% -10%,105% -10%,105% 110%,-4% 110%);opacity:.92}
+   100%{opacity:0}
+ }
+ @keyframes vv-silver-fill{
+   from{clip-path:polygon(101% -10%,110% -10%,110% 110%,109% 110%)}
+   to{clip-path:polygon(-13% -10%,110% -10%,110% 110%,-5% 110%)}
+ }
+ @keyframes vv-glint{
+   0%{clip-path:polygon(101% -10%,117% -10%,125% 110%,109% 110%);opacity:0}
+   20%{opacity:.92}
+   80%{opacity:.5}
+   100%{clip-path:polygon(-28% -10%,-12% -10%,-4% 110%,-20% 110%);opacity:0}
+ }
  .vv-briefs mark.is-lit{animation:vv-phrase 1.7s both}
  .vv-constellations .is-drawing{animation:vv-sketch-life 5.1s both}
  .vv-constellations .is-drawing pre{animation:vv-draw 5.1s steps(10) both}

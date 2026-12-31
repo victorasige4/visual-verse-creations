@@ -734,7 +734,11 @@ a:hover .vv-icon-arrow,a:focus-visible .vv-icon-arrow{transform:translate(2px,-2
         <defs><linearGradient id="vv-silver" x1="0" y1="0" x2="0" y2="1">
           <stop stop-color="#f8fffe"/><stop offset=".26" stop-color="#d4fff5"/><stop offset=".53" stop-color="#8ceee0"/><stop offset="1" stop-color="#39c8bf"/>
         </linearGradient></defs>
-        <text x="-15" y="212" textLength="1016" lengthAdjust="spacingAndGlyphs" fill="url(#vv-silver)">Universe</text>
+        <g class="vv-word-metal" fill="url(#vv-silver)">
+          <text id="vv-word-shape" x="-15" y="212" textLength="1016" lengthAdjust="spacingAndGlyphs">Universe</text>
+        </g>
+        <use href="#vv-word-shape" class="vv-word-edge" fill="none"/>
+        <use href="#vv-word-shape" class="vv-word-glint" fill="#f7fffe"/>
       </svg>
     </h1>
     <div class="vv-signoff">Make them look twice.</div>
