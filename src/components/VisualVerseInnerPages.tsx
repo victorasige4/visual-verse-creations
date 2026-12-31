@@ -70,7 +70,7 @@ function PageHero({kind}:{kind:Kind}){
           <span>{kind==="contact"?"FIRST CONTACT / IMAGINE. CREATE. CONNECT.":"VISUAL VERSE / IMAGINE. CREATE. CONNECT."}</span>
         </div>
       </div>
-      <div className="vv-inner-hero-bottom"><span>NAIROBI, KENYA · CREATIVE MEDIA COMPANY</span><span>SCROLL TO EXPLORE <ArrowRight size={14} style={{transform:"rotate(90deg)"}} aria-hidden="true"/></span></div>
+      <div className="vv-inner-hero-bottom"><span>SCROLL TO EXPLORE <ArrowRight size={14} style={{transform:"rotate(90deg)"}} aria-hidden="true"/></span></div>
     </section>
   );
 }
@@ -110,7 +110,7 @@ function ContactSignalHero({selectedTopics,onToggleTopic}:{selectedTopics:string
         <div className="vv-signal-console-foot"><span>{selectedServices.length?"TAP SELECTED ICONS TO REMOVE":"SELECT ONE OR MORE ICONS"}</span><span aria-hidden="true"><svg width="48" height="12" viewBox="0 0 48 12" fill="none" aria-hidden="true"><circle cx="5" cy="6" r="3" fill="currentColor"/><path d="M12 6h24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="43" cy="6" r="3" stroke="currentColor"/></svg></span></div>
       </div>
     </div>
-    <div className="vv-inner-hero-bottom"><span>NAIROBI, KENYA · CREATIVE MEDIA COMPANY</span><a href="#send-a-message">SCROLL TO CONNECT <ChevronDown size={14} aria-hidden="true"/></a></div>
+    <div className="vv-inner-hero-bottom"><a href="#send-a-message">SCROLL TO CONNECT <ChevronDown size={14} aria-hidden="true"/></a></div>
   </section>;
 }
 
@@ -483,9 +483,9 @@ function QuotePage(){
     <section className="vv-inner-hero vv-inner-hero-v2 vv-quote-hero">
       <div className="vv-inner-hero-inner">
         <div className="vv-inner-hero-copy">
-          <span className="vv-inner-eyebrow"><i/> LET'S TALK / CREATIVE LAUNCHPAD</span>
+          <span className="vv-inner-eyebrow"><i/> LET’S TALK</span>
           <h1>Tell us about<br/><em>your big idea.</em></h1>
-          <p>Big ideas, tiny sparks, wild possibilities. Let's turn what's in your head into something we can make together.</p>
+          <p>Share a quick brief or send us a message on WhatsApp.</p>
           <div className="vv-inner-hero-actions">
             <a className="vv-motion-action vv-action-primary" href="#brief"><VisualVerseActionContent Icon={ArrowRight}>Build my creative brief</VisualVerseActionContent></a>
             <a className="vv-motion-action vv-action-secondary" href={WHATSAPP} target="_blank" rel="noopener noreferrer"><VisualVerseActionContent Icon={MessageCircle}>Chat with us</VisualVerseActionContent></a>
@@ -493,7 +493,6 @@ function QuotePage(){
         </div>
         <QuoteIdeaPlayground selected={selected} unsure={unsure} onToggle={id=>{toggle(id);setStage(0);setPreparedEmail(null);}} onReset={()=>{setSelected([]);setUnsure(false);setStage(0);setError("");setPreparedEmail(null);}}/>
       </div>
-      <div className="vv-inner-hero-bottom"><span>IMAGINE. CREATE. CONNECT.</span><span>YOUR NEXT CREATIVE ADVENTURE <ArrowRight size={14} aria-hidden="true"/></span></div>
     </section>
     <section className="vv-inner-section vv-inner-quote-section vv-quote-launchpad" id="brief" aria-labelledby="vv-quote-brief-heading">
       <div className="vv-quote-shell">

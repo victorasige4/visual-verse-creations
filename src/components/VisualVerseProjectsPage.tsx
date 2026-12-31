@@ -1,6 +1,6 @@
 import { Boxes } from "./ui/background-boxes";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowDown, ArrowLeft, ArrowUpRight, Aperture, Camera, Clapperboard, Layers3, LayoutGrid, Pause, Play, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, Aperture, Camera, Clapperboard, LayoutGrid, Pause, Play, X } from "lucide-react";
 import { orderedServices, serviceLabel, serviceNumber } from "../data/services";
 import { projectDeliverables } from "../data/project-deliverables";
 import { AppleCardsCarousel } from "./ui/apple-cards-carousel";
@@ -238,7 +238,7 @@ export function VisualVerseProjectsPage(){
           </div>
           <ContactSheet suspended={!!activeCollection} onNavigate={id=>{setFilter("all");setHashTarget(id);}}/>
         </div>
-        <div className="vv-pj-hero-foot"><span><Layers3 size={16} aria-hidden="true"/> Six creative disciplines</span><span>FROM CONCEPT TO CREATION</span><a href="#vv-projects-gallery">Scroll to explore <ArrowDown size={16}/></a></div>
+        <div className="vv-pj-hero-foot"><a href="#vv-projects-gallery">Scroll to explore <ArrowDown size={16}/></a></div>
       </section>
 
       <section className="vv-pj-gallery" id="vv-projects-gallery" aria-labelledby="vv-pj-gallery-title">

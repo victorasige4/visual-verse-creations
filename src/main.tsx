@@ -1,3 +1,4 @@
+import { startUniverse } from "./universe";
 import "./preloader";
 import { StrictMode } from "react";
 import { PublicPageReady } from "./components/PublicPageReady";
@@ -111,6 +112,4 @@ vvCursorMount.id = "vv-cursor-root";
 document.body.appendChild(vvCursorMount);
 createRoot(vvCursorMount).render(<VisualVerseCursor />);
 
-// Fill the decorative field once, without shipping repeated copy or animating layout.
-const briefs = document.querySelector(".vv-briefs");
-if (briefs) briefs.textContent = (briefs.textContent || "").repeat(28);
+startUniverse();

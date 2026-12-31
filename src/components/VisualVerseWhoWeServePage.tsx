@@ -146,7 +146,7 @@ function Hero() {
         </motion.div>
       </motion.div>
     </div>
-    <div className="vvx-container vvx-hero-footer"><span>VISUAL VERSE CREATIONS / NAIROBI, KENYA</span><a href="#explore">SCROLL TO EXPLORE <ArrowDown size={15}/></a></div>
+    <div className="vvx-container vvx-hero-footer"><a href="#explore">SCROLL TO EXPLORE <ArrowDown size={15}/></a></div>
   </section>;
 }
 

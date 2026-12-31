@@ -407,7 +407,7 @@ function PlaceholdersAndVanishInput({placeholders,onSubmit,onEdit}:{placeholders
         <ArrowRight size={21} aria-hidden="true"/>
       </button>
     </div>
-    <div className="vv-sv-vanish-hint"><Sparkles size={13} aria-hidden="true"/> VISUAL VERSE / CREATIVE GUIDE</div>
+    <div className="vv-sv-vanish-hint"><Sparkles size={13} aria-hidden="true"/> CREATIVE GUIDE</div>
   </form>;
 }
 
@@ -574,9 +574,8 @@ export function VisualVerseServicesEditorial() {
       <div className="vv-sv-container">
         <nav className="vv-sv-breadcrumb" aria-label="Breadcrumb"><a href={base}>Home</a><span aria-hidden="true">·</span><span aria-current="page">Services</span></nav>
         <div className="vv-sv-hero-main">
-          <span className="vv-sv-landing-tag"><Sparkles size={15} aria-hidden="true"/> Your creative universe starts here</span>
           <h1 id="vv-sv-title">Six ways we create,<br/><em>all of them yours.</em></h1>
-          <p>Every creative solution is shaped around your story, your audience and what you want to achieve. Let's bring your next idea to life.</p>
+          <p>Tell us what you’re making and we’ll help you choose the right service.</p>
           <CreativeServiceFinder/>
         </div>
         <a className="vv-sv-browse-link" href="#services">Explore our services <ArrowRight size={15} style={{transform:"rotate(90deg)"}} aria-hidden="true"/></a>

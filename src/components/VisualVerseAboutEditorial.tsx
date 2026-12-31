@@ -174,15 +174,14 @@ export function VisualVerseAboutEditorial() {
         <div className="vv-about-breadcrumb"><a href="/#top">HOME</a><span>/</span><span>ABOUT VISUAL VERSE</span></div>
         <div className="vv-about-hero-grid">
           <div className="vv-about-hero-copy">
-            <span className="vv-about-kicker"><span className="vv-about-dot"/> INDEPENDENT CREATIVE COMPANY · NAIROBI</span>
             <h1><span className="vv-about-hero-title-line">We turn</span><span className="vv-about-hero-title-line">your ideas</span><span className="vv-about-hero-title-line">into <em>experiences.</em></span></h1>
-            <p>Visual Verse is a multidisciplinary creative company bringing graphic design, photography, web and UI/UX design, videography, branding and identity, and social media and digital marketing together. We shape every project around the people, purpose and possibility behind it.</p>
+            <p>We’re designers, photographers, filmmakers and digital strategists. We work together so your brand feels like you on a screen, in print and in motion.</p>
           </div>
           <div className="vv-about-hero-visual vv-about-hero-visual--card-stack" aria-label="Visual Verse: Imagine, Create, Connect">
             <CardStackDemo />
           </div>
         </div>
-        <div className="vv-about-hero-foot"><span>VISUAL VERSE CREATIONS</span><a href="#our-impact">DISCOVER OUR STORY <ArrowDown size={13} aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}/></a></div>
+        <div className="vv-about-hero-foot"><a href="#our-impact">DISCOVER OUR STORY <ArrowDown size={13} aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}/></a></div>
       </div>
     </section>
 
