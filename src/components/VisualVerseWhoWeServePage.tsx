@@ -183,12 +183,9 @@ function WorldStage({world}:{world:World}) {
         <img className="vvx-world-photo" src={asset(world.image)} alt={world.imageAlt} width={1200} height={800} loading="eager" decoding="async" />
         <div className="vvx-world-scrim" aria-hidden="true"/>
         <img className="vvx-world-watermark" src={asset("logo-mark.png")} alt="" aria-hidden="true" decoding="async" />
-        <div className="vvx-world-poster-top"><span>VISUAL VERSE / {world.number}</span><Icon size={28} strokeWidth={1.25}/></div>
         <strong className="vvx-world-poster-word">{world.visualWord.split(" / ").map((part,i)=><span key={i}>{part}</span>)}</strong>
-        <div className="vvx-world-poster-bottom"><span>{world.eyebrow}</span><span>MADE TO MATTER. <ArrowUpRight size={15}/></span></div>
       </motion.div>
     </AnimatePresence>
-    <span className="vvx-world-spark" aria-hidden="true"><Sparkles size={40}/></span>
   </div>;
 }
 
@@ -197,7 +194,14 @@ function WorldAtlas() {
   const root=useRef<HTMLElement|null>(null);
   const photos=useRef(new Map<number,{image:HTMLImageElement;ready:Promise<void>;decoded:boolean}>());
   const request=useRef(0);
-  const reduced=useReducedMotion();
+  const layout="(min-width:901px) and (min-height:561px) and (prefers-reduced-motion:no-preference)";
+  const [stacked,setStacked]=useState(()=>matchMedia(layout).matches);
+  useEffect(()=>{
+    const mq=matchMedia(layout);
+    const sync=()=>setStacked(mq.matches);
+    mq.addEventListener("change",sync);
+    return ()=>mq.removeEventListener("change",sync);
+  },[]);
   // Warm and decode the entire small gallery while the page transmission is
   // visible. Keep the decoded images alive, so changing a card never waits
   // for a newly mounted lazy image. Keep the old card until the next is ready.
@@ -225,66 +229,55 @@ function WorldAtlas() {
   },[]);
   useEffect(()=>{
     const scope=root.current;
-    if(!scope||typeof IntersectionObserver==="undefined")return;
-    const desktop=window.matchMedia("(min-width: 901px)");
-    let observer:IntersectionObserver|null=null;
-    const setup=()=>{
-      observer?.disconnect();observer=null;
-      if(!desktop.matches)return;
-      observer=new IntersectionObserver((entries)=>{
-        const candidates=entries.filter(x=>x.isIntersecting);
-        if(!candidates.length)return;
-        const choice=candidates.sort((a,b)=>Math.abs(a.boundingClientRect.top+a.boundingClientRect.height/2-innerHeight*.52)-Math.abs(b.boundingClientRect.top+b.boundingClientRect.height/2-innerHeight*.52))[0];
-        const index=Number((choice.target as HTMLElement).dataset.worldIndex);
-        if(Number.isInteger(index))chooseWorld(index);
-      },{rootMargin:"-35% 0px -35% 0px",threshold:0});
-      scope.querySelectorAll<HTMLElement>(".vvx-world-chapter").forEach(el=>observer?.observe(el));
+    if(!scope || !stacked)return;
+    const marks=Array.from(scope.querySelectorAll<HTMLElement>(".vv-frequency-trigger"));
+    let frame=0;
+    const update=()=>{
+      frame=0;
+      const index=marks.filter(mark=>mark.getBoundingClientRect().top<=innerHeight*.55).length-1;
+      setActive(Math.max(0,index));
     };
-    setup();
-    desktop.addEventListener("change",setup);
-    return ()=>{observer?.disconnect();desktop.removeEventListener("change",setup);};
-  },[]);
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){schedule();window.addEventListener("scroll",schedule,{passive:true});}
+      else window.removeEventListener("scroll",schedule);
+    });
+    observer.observe(scope);
+    window.addEventListener("resize",schedule);
+    return ()=>{
+      observer.disconnect();
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("resize",schedule);
+      cancelAnimationFrame(frame);
+    };
+  },[stacked]);
   const world=worlds[active];
-  const Icon=world.Icon;
-  return <section className="vvx-atlas" id="explore" aria-labelledby="vvx-atlas-heading" ref={root}>
-    <div className="vvx-container">
-      <Reveal className="vvx-section-header">
-        <Eyebrow>THE PEOPLE / THE POSSIBILITIES</Eyebrow>
-        <div className="vvx-section-header-grid">
-          <h2 id="vvx-atlas-heading">Find your<br/><em>frequency.</em></h2>
-          <p>Six different worlds. One thing in common: a story worth bringing to life. Scroll through them—or choose your own.</p>
-        </div>
-      </Reveal>
-      <div className="vvx-atlas-layout">
-        <div className="vvx-world-chapters" aria-label="Creative audiences">
-          {worlds.map((item,i)=>{
-            const ChapterIcon=item.Icon;
-            return <button type="button" key={item.id}
-              className={"vvx-world-chapter"+(active===i?" is-active":"")}
-              data-world-index={i}
-              onClick={()=>chooseWorld(i)} aria-pressed={active===i}>
-              <span className="vvx-world-chapter-number">{item.number} / 06</span>
-              <span className="vvx-world-chapter-content"><span className="vvx-world-chapter-eyebrow"><ChapterIcon size={16} aria-hidden="true"/>{item.name}</span><strong>{item.headline}</strong><span className="vvx-world-chapter-blurb">{item.blurb}</span><span className="vvx-world-chapter-hint">EXPLORE THIS WORLD <ArrowRight size={16}/></span></span>
-            </button>;
-          })}
-        </div>
-        <div className="vvx-world-mobile-tabs" role="group" aria-label="Choose who we serve">
-          {worlds.map((item,i)=><button key={item.id} type="button"
-            aria-pressed={active===i} className={active===i?"is-active":""}
-            onClick={()=>chooseWorld(i)}>{item.number} <span>{item.name}</span></button>)}
-        </div>
-        <div className="vvx-world-sticky">
-          <div className="vvx-world-stage-top"><span><span className="vvx-signal-pulse"/> NOW EXPLORING / {world.name.toUpperCase()}</span><span>{world.number}—06</span></div>
-          <WorldStage world={world}/>
-          <div className="vvx-world-stage-bottom" key={world.id}>
-            <div className="vvx-world-stage-summary"><span>THE CREATIVE BRIEF</span><h3><EditorialText text={world.headline}/></h3><p>{world.blurb}</p><span className="vvx-world-stage-promise">{world.promise}</span></div>
-            <div className="vvx-world-stage-tags">{world.offerings.map(x=><span key={x}>{x}</span>)}</div>
-            <a href={inquire(world.name)} className="vvx-world-stage-link vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={ArrowUpRight}>Create with us</VisualVerseActionContent></a>
-          </div>
-        </div>
-      </div>
-      <Reveal className="vvx-atlas-note"><Sparkles size={20}/><p>Don't see yourself in a category? Even better. We like ideas that don't fit neatly into a box.</p><a href={inquire()}>Tell us yours <ArrowUpRight size={16}/></a></Reveal>
+  const caption=(item:World)=><div className="vv-frequency-copy">
+    <h3>{item.name}</h3>
+    <p>{item.blurb}</p>
+    <ul>{item.offerings.map(x=><li key={x}>{x}</li>)}</ul>
+    <a href={inquire(item.name)}>Create with us <ArrowUpRight size={16}/></a>
+  </div>;
+  return <section className="vv-frequency" id="explore" aria-labelledby="vvx-atlas-heading" ref={root}>
+    <h2 id="vvx-atlas-heading">Find your frequency.</h2>
+    {stacked ? <div className="vv-frequency-stack">
+      {worlds.map((item,i)=><div key={item.id} style={{display:"contents"}}>
+        <div className="vv-frequency-trigger" data-world-index={i}/>
+        <article className="vv-frequency-frame" data-active={active===i}>
+          {caption(item)}
+          <WorldStage world={item}/>
+        </article>
+      </div>)}
     </div>
+    : <div className="vv-frequency-picker">
+      <div className="vvx-world-mobile-tabs" role="group" aria-label="Choose who we serve">
+        {worlds.map((item,i)=><button key={item.id} type="button"
+          aria-pressed={active===i} className={active===i?"is-active":""}
+          onClick={()=>chooseWorld(i)}><span>{item.name}</span></button>)}
+      </div>
+      <WorldStage world={world}/>
+      <div aria-live="polite">{caption(world)}</div>
+    </div>}
   </section>;
 }
 
@@ -318,14 +311,14 @@ function Collaboration() {
         <Wobble className="vvx-wobble-photo">
           <img className="vvx-toolbox-image" src={asset("who-we-serve-toolbox-film.webp")} width={1200} height={800} loading="lazy" decoding="async" alt="Professional cinema camera and filmmakers at work on a production set"/>
           <div className="vvx-wobble-photo-shade"/>
-          <span className="vvx-bento-kicker">01 / THROUGH THE LENS</span>
+          
           <strong>Make it<br/>feel real.</strong>
           <div className="vvx-bento-foot"><span>PHOTOGRAPHY + FILM</span><Camera size={28}/></div>
         </Wobble>
         <Wobble className="vvx-wobble-type">
           <img className="vvx-toolbox-image" src={asset("who-we-serve-toolbox-design.webp")} width={1000} height={708} loading="lazy" decoding="async" alt="Brand strategy moodboard, colour palette and printed visual identity concepts"/>
           <div className="vvx-wobble-photo-shade"/>
-          <span className="vvx-bento-kicker">02 / FROM A BLANK CANVAS</span>
+          
           <strong>Stand<br/><em>out.</em></strong>
           <p>Identity. Campaigns. Design that has something to say.</p>
           <div className="vvx-bento-foot"><span>BRANDING + GRAPHIC DESIGN</span><Palette size={26}/></div>
@@ -333,7 +326,7 @@ function Collaboration() {
         <Wobble className="vvx-wobble-device">
           <img className="vvx-toolbox-image" src={asset("who-we-serve-toolbox-web.webp")} width={1000} height={667} loading="lazy" decoding="async" alt="Laptop displaying a designed website interface on a creative workspace desk"/>
           <div className="vvx-wobble-photo-shade"/>
-          <span className="vvx-bento-kicker">03 / THE DIGITAL WORLD</span>
+          
           <strong>Good design<br/>is felt.</strong>
           <div className="vvx-bento-foot"><span>WEB + UI/UX</span><MonitorSmartphone size={26}/></div>
         </Wobble>

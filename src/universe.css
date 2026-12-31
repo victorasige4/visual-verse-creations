@@ -33,7 +33,7 @@ main .vv-universe {
 .vv-constellations span::before{content:"";position:absolute;left:-11px;top:-10px;width:12px;height:14px;clip-path:polygon(0 0,100% 43%,56% 55%,42% 100%);background:inherit}
 .vv-constellations>div:nth-child(even) span{background:#b0fff1}
 @media(prefers-reduced-motion:no-preference){
- .vv-briefs mark.is-lit{animation:vv-phrase 2.75s both}
+ .vv-briefs mark.is-lit{animation:vv-phrase 1.7s both}
  .vv-constellations .is-drawing{animation:vv-sketch-life 5.1s both}
  .vv-constellations .is-drawing pre{animation:vv-draw 5.1s steps(10) both}
  .vv-constellations .is-drawing span{animation:vv-pencil 5.1s ease-in-out both;transform-origin:0 0}

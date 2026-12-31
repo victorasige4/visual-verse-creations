@@ -142,7 +142,7 @@ export function VisualVerseHowWeWork() {
     <div className="vv-about-container vv-hww-container">
       <div className="vv-hww-heading">
         <div className="vv-hww-heading-main">
-          <span className="vv-hww-eyebrow"><span className="vv-hww-led"/> HOW WE WORK / THE CREATIVE MIX</span>
+          
           <h2 id="vvhww-title">Good work isn't an accident. <em>It's a mix.</em></h2>
         </div>
         <div className="vv-hww-heading-aside">
@@ -153,7 +153,7 @@ export function VisualVerseHowWeWork() {
 
       <div className="vv-hww-console">
         <div className="vv-hww-console-bar">
-          <div><span className="vv-hww-console-led"/><strong>VISUAL VERSE / CREATIVE PROCESS</strong></div>
+          
           <div className="vv-hww-console-bar-right"><AudioLines size={17} aria-hidden="true"/> LIVE CREATIVE EXPERIMENT</div>
         </div>
 
@@ -203,7 +203,7 @@ export function VisualVerseHowWeWork() {
           </div>
 
           <div className="vv-hww-output" ref={output}>
-            <div className="vv-hww-output-top"><span><span className="vv-hww-output-blink"/> LIVE CANVAS / ALWAYS EVOLVING</span><span>THE VISUAL VERSE WAY <MoveUpRight size={14}/></span></div>
+            <div className="vv-hww-output-top"><span>THE VISUAL VERSE WAY <MoveUpRight size={14}/></span></div>
             <div className="vv-hww-artboard">
               <div className="vv-hww-grid-overlay" aria-hidden="true"/>
               <div className="vv-hww-aura" aria-hidden="true"/>
@@ -225,7 +225,7 @@ export function VisualVerseHowWeWork() {
               <div className="vv-hww-bridge" aria-hidden="true"><span/><span/><i/></div>
               <div className="vv-hww-art-stamp" aria-hidden="true">MADE<br/>TOGETHER</div>
             </div>
-            <div className="vv-hww-output-bottom"><span><Check size={13}/> NO TWO STORIES ARE THE SAME</span><span>CREATIVE OUTPUT / LIVE</span></div>
+            <div className="vv-hww-output-bottom"><span><Check size={13}/> NO TWO STORIES ARE THE SAME</span></div>
           </div>
         </div>
 

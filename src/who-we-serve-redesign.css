@@ -464,3 +464,31 @@
 .vvx-page .vvx-collab,.vvx-page .vvx-finale{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 42% 45%,#104950 0%,#002a40 74%)}
 .vvx-collab>.vvx-container,.vvx-finale>.vvx-container{position:relative;z-index:1}
 .vvx-collab>.vv-background-boxes,.vvx-finale>.vv-background-boxes{z-index:0}
+.vv-frequency{background:#000c15;color:white;padding:clamp(60px,7vw,110px) max(6%,(100% - 1200px)/2)}
+.vv-frequency #vvx-atlas-heading{font:550 clamp(31px,4.4vw,62px)/1.1 Montserrat,sans-serif;color:white;letter-spacing:-.06em;text-align:center;margin:0 0 1.2em}
+.vv-frequency-stack{position:relative}
+.vv-frequency-trigger{height:1px}
+.vv-frequency-frame{position:sticky;top:14vh;display:grid;grid-template-columns:32% 68%;background:#03141e;border:1px solid #ffffff2e;transition:filter .45s}
+.vv-frequency-frame[data-active=false]:not(:focus-within):not(:hover){filter:brightness(.6)}
+.vv-frequency-copy{display:flex;flex-direction:column;align-items:flex-start}
+.vv-frequency-copy h3{color:white;font:550 clamp(26px,2.5vw,40px)/1.12 Montserrat,sans-serif;letter-spacing:-.055em;padding:22px;margin:0;width:100%;border-bottom:1px solid #ffffff20}
+.vv-frequency-copy p,.vv-frequency-copy ul{font:450 clamp(14px,1.15vw,17px)/1.55 Montserrat,sans-serif;color:#bdd3d7;margin:20px 22px}
+.vv-frequency-copy ul{padding:0;list-style:none;color:#7bdacc;margin-top:0}
+.vv-frequency-copy a{display:flex;align-items:center;gap:8px;margin:auto 22px 24px;color:white;font-weight:600;text-decoration:none}
+.vv-frequency-copy a:hover{color:#70ecd7}
+.vv-frequency .vvx-world-visual{height:auto;min-height:clamp(430px,59vh,630px);border-radius:0}
+.vv-frequency .vvx-world-poster-word{bottom:30px;left:30px;color:white;letter-spacing:-.045em}
+.vv-frequency-picker{display:none}
+@media(max-width:900px),(max-height:560px),(prefers-reduced-motion:reduce){
+.vv-frequency-stack{display:none}
+.vv-frequency-picker{display:block;background:#03141e;border:1px solid #ffffff2e}
+.vv-frequency .vvx-world-mobile-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;padding:0;margin:0}
+.vv-frequency .vvx-world-mobile-tabs button{display:flex;align-items:center;justify-content:center;white-space:normal;border:0;border-radius:0;font:500 clamp(11px,2vw,15px)/1.2 Montserrat,sans-serif;min-height:48px;background:#082637;color:white;padding:6px}
+.vv-frequency .vvx-world-mobile-tabs button.is-active{background:#6befd8;color:#002a40}
+.vv-frequency .vvx-world-visual{min-height:0;height:clamp(214px,59vw,380px)}
+.vv-frequency .vvx-world-poster-word{bottom:18px;left:18px;font-size:34px}
+.vv-frequency-copy h3{padding:16px}
+.vv-frequency-copy p,.vv-frequency-copy ul{margin:12px 16px}
+.vv-frequency-copy ul{margin-top:0}
+.vv-frequency-copy a{margin:6px 16px 20px}
+}

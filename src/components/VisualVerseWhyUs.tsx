@@ -169,10 +169,7 @@ export function VisualVerseWhyUs() {
             );
           })}
         </motion.div>
-        <div className="vv-why-signoff" aria-hidden="true">
-          <span>THOUGHTFUL DESIGN. LASTING STORIES.</span>
-          <span>VISUAL VERSE CREATIONS</span>
-        </div>
+        
       </div>
     </div>
   );

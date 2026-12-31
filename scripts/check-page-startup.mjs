@@ -869,10 +869,10 @@ try {
         assert.equal(await choices.count(),3);
         const gmail=new URL(await choices.first().getAttribute("href"));
         assert.equal(gmail.origin,"https://mail.google.com");
-        assert.equal(gmail.searchParams.get("to"),"cvisualverse@gmail.com");
+        assert.equal(gmail.searchParams.get("to"),"hello@visualversecreations.org");
         assert.ok(gmail.searchParams.get("su").includes("[VV-"));
         assert.ok(gmail.searchParams.get("body").includes("Request reference: VV-"));
-        assert.ok((await choices.nth(1).getAttribute("href")).startsWith("mailto:cvisualverse@gmail.com?"));
+        assert.ok((await choices.nth(1).getAttribute("href")).startsWith("mailto:hello@visualversecreations.org?"));
         assert.ok((await choices.nth(2).getAttribute("href")).startsWith("https://outlook.live.com/"));
         await page.unroute("**/functions/v1/website-enquiry");
         await page.getByRole("button",{name:"Back",exact:false}).click();

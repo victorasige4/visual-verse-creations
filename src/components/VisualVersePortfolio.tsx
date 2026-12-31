@@ -71,7 +71,7 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
   if (kind === "graphic-design" || kind === "videography") return (
     <div className="vv-pf-art vv-pf-art-photo">
       <div className="vv-pf-photo-main"><img src={kind==="graphic-design"?"/portfolio-social-design.jpg":"/portfolio-event-story.jpg"} alt={kind==="graphic-design"?"Visual Verse graphic design portfolio example":"Visual Verse event coverage portfolio example"} loading="lazy" decoding="async"/><span className="vv-pf-photo-focus" aria-hidden="true"/></div>
-      <div className="vv-pf-photo-chip">{kind==="graphic-design"?<Layers size={14} aria-hidden="true"/>:<Clapperboard size={14} aria-hidden="true"/>}<span>{kind==="graphic-design"?"IDEAS / MADE VISIBLE":"STORIES / IN MOTION"}</span></div>
+      
     </div>
   );
   if (kind === "photography") return (
@@ -80,16 +80,16 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
         <img src="/about-photographer.webp" alt="Photographer holding a camera — sample photography visual" loading="lazy" decoding="async" />
         <span className="vv-pf-photo-focus" aria-hidden="true" />
       </div>
-      <div className="vv-pf-photo-chip"><Camera size={14} aria-hidden="true" /><span>EVERY FRAME / A STORY</span></div>
+      
       
     </div>
   );
 
   if (kind === "branding") return (
     <div className="vv-pf-art vv-pf-art-brand">
-      <div className="vv-pf-brand-sheet vv-pf-brand-back"><span>IDENTITY STUDIES</span><strong>V / V</strong></div>
+      <div className="vv-pf-brand-sheet vv-pf-brand-back"><span>IDENTITY STUDIES</span><strong>VV</strong></div>
       <div className="vv-pf-brand-sheet vv-pf-brand-front">
-        <span className="vv-pf-brand-caption"><Palette size={14} aria-hidden="true"/> VISUAL VERSE / BRAND WORLD</span>
+        
         <img src="/logo-mark.png" alt="Visual Verse favicon displayed in a branding concept" />
         <span className="vv-pf-brand-footer">CREATIVITY IN EVERY DETAIL.</span>
       </div>
@@ -104,7 +104,7 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
   if (kind === "digital") return (
     <div className="vv-pf-art vv-pf-art-web">
       <div className="vv-pf-browser">
-        <div className="vv-pf-browser-top"><span className="vv-pf-browser-dots"><svg width="2.6em" height="1em" viewBox="0 0 36 12" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="30" cy="6" r="3"/></svg></span><span className="vv-pf-browser-url">visualverse / creative</span><MonitorSmartphone size={13} aria-hidden="true"/></div>
+        <div className="vv-pf-browser-top"><span className="vv-pf-browser-dots"><svg width="2.6em" height="1em" viewBox="0 0 36 12" fill="currentColor" aria-hidden="true" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="30" cy="6" r="3"/></svg></span><span className="vv-pf-browser-url">visualversecreations.org</span><MonitorSmartphone size={13} aria-hidden="true"/></div>
         <div className="vv-pf-browser-body">
           <img src="/logo-mark.png" alt="Visual Verse mark in a website concept" />
           <span>DESIGN FOR PEOPLE</span>
@@ -114,7 +114,7 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
         </div>
       </div>
       <div className="vv-pf-phone">
-        <span>VV / MOBILE</span><MousePointer2 size={20} aria-hidden="true"/>
+        <MousePointer2 size={20} aria-hidden="true"/>
         <div className="vv-pf-phone-lines"><i/><i/><i/></div>
         <small>THOUGHTFUL BY DESIGN</small>
       </div>
@@ -123,9 +123,9 @@ export function PortfolioArtwork({ kind }: { kind: PortfolioCollection["id"] }) 
 
   return (
     <div className="vv-pf-art vv-pf-art-campaign">
-      <div className="vv-pf-campaign-poster vv-pf-campaign-back"><span><Layers size={15} aria-hidden="true"/> VV / CREATIVE</span><b>MAKE<br/>IT<br/>MOVE.</b></div>
+      <div className="vv-pf-campaign-poster vv-pf-campaign-back"><b>MAKE<br/>IT<br/>MOVE.</b></div>
       <div className="vv-pf-campaign-poster vv-pf-campaign-front">
-        <span><Clapperboard size={14} aria-hidden="true"/> STORIES / IN MOTION</span>
+        
         <div className="vv-pf-campaign-play"><Play size={26} fill="currentColor" aria-hidden="true"/></div>
         <strong>CREATE.<br/>CONNECT.<br/><em>REPEAT.</em></strong>
         <div className="vv-pf-campaign-timeline" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div>

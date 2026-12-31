@@ -109,13 +109,13 @@ function ContactSheet({onNavigate,suspended}:{onNavigate:(id:string)=>void;suspe
     onPointerLeave={()=>setHovered(false)}
     onFocusCapture={event=>setKeyboardFocused(event.target.matches(":focus-visible"))}
     onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setKeyboardFocused(false);}}>
-    <div className="vv-pj-sheet-top"><span><Aperture size={16} aria-hidden="true"/> Visual Verse / contact sheet</span><span className="vv-pj-sheet-status"><i/> COLLECTIONS <button type="button" className="vv-pj-autoplay" aria-label={playing?"Pause automatic slideshow":"Play automatic slideshow"} title={playing?"Pause slideshow":"Play slideshow"} onClick={()=>setPlaying(value=>!value)}>{playing?<Pause size={14}/>:<Play size={14}/>}</button></span></div>
+    <div className="vv-pj-sheet-top"><span className="vv-pj-sheet-status"><i/> COLLECTIONS <button type="button" className="vv-pj-autoplay" aria-label={playing?"Pause automatic slideshow":"Play automatic slideshow"} title={playing?"Pause slideshow":"Play slideshow"} onClick={()=>setPlaying(value=>!value)}>{playing?<Pause size={14}/>:<Play size={14}/>}</button></span></div>
     <div className="vv-pj-viewfinder">
       <div className="vv-pj-frame-scene" key={frame.id}>
         <img src={servicePhoto(frame.id)} alt={frame.alt} style={{objectPosition:frame.position}} width={1200} height={servicePhotoHeight(frame.id)} fetchPriority={active===0?"high":"auto"} decoding="async"/>
       </div>
       <span className="vv-pj-frame-cross vv-pj-cross-tl" aria-hidden="true"/><span className="vv-pj-frame-cross vv-pj-cross-tr" aria-hidden="true"/><span className="vv-pj-frame-cross vv-pj-cross-bl" aria-hidden="true"/><span className="vv-pj-frame-cross vv-pj-cross-br" aria-hidden="true"/>
-      <span className="vv-pj-frame-id">FRAME {String(active+1).padStart(2,"0")} / {String(frames.length).padStart(2,"0")}</span>
+      <span className="vv-pj-frame-id">FRAME {String(active+1).padStart(2,"0")} of {String(frames.length).padStart(2,"0")}</span>
     </div>
     <div className="vv-pj-sheet-caption">
       <div aria-live={running?"off":"polite"} aria-atomic="true"><span>{frame.type}</span><strong>{frame.label}</strong></div>
@@ -139,7 +139,7 @@ function CollectionCard({collection,hidden,onOpen}:{collection:Collection;hidden
     <div className="vv-pj-card-media">
       <img src={servicePhoto(collection.id)} alt={collection.alt} style={{objectPosition:collection.position}} width={1200} height={servicePhotoHeight(collection.id)} loading="lazy" decoding="async"/>
       <FocusCardCaption className="vv-pj-focus-caption"><span>{name}</span><strong>{collection.title}</strong></FocusCardCaption>
-      <span className="vv-pj-media-tag"><span className="vv-pj-media-dot"/>{collection.medium}</span>
+      
       <span className="vv-pj-card-number" aria-hidden="true">{serviceNumber(collection.id)}</span>
       <a className="vv-pj-open" href={collectionHref(collection.id)} aria-label={"Explore "+name} onClick={event=>onOpen(event,collection)}><ArrowUpRight size={24}/></a>
     </div>
@@ -170,7 +170,7 @@ function CollectionPage({collection,onClose}:{collection:Collection;onClose:()=>
     return ()=>{window.removeEventListener("vv-page-revealed",open);if(el.open)el.close();document.body.style.overflow=previous;};
   },[]);
   return <dialog ref={dialog} className="vv-pj-collection-page" aria-labelledby="vv-pj-collection-title" onCancel={event=>{event.preventDefault();onClose();}} onClick={event=>{if(event.target===event.currentTarget){const rect=event.currentTarget.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)onClose();}}}>
-    <header className="vv-pj-collection-header"><button type="button" onClick={onClose} className="vv-pj-collection-back"><ArrowLeft size={18}/> All collections</button><span>VISUAL VERSE / {serviceNumber(collection.id)} OF 06</span><button type="button" autoFocus className="vv-pj-collection-close" aria-label="Close collection" onClick={onClose}><X size={23}/></button></header>
+    <header className="vv-pj-collection-header"><button type="button" onClick={onClose} className="vv-pj-collection-back"><ArrowLeft size={18}/> All collections</button><button type="button" autoFocus className="vv-pj-collection-close" aria-label="Close collection" onClick={onClose}><X size={23}/></button></header>
     <div className="vv-pj-collection-body">
       <div className="vv-pj-collection-intro"><div><span className="vv-pj-eyebrow"><span className="vv-pj-signal"/>{name.toUpperCase()}</span><h2 id="vv-pj-collection-title">{name}</h2><h3>{collection.title}</h3><p>{collection.description}</p></div><img src={servicePhoto(collection.id)} alt={collection.alt} style={{objectPosition:collection.position}} width={1200} height={servicePhotoHeight(collection.id)} decoding="async"/></div>
       <section className={`vv-pj-collection-content${isWeb?" vv-pj-web-collection":""}`} aria-labelledby="vv-pj-possibilities">
@@ -249,7 +249,7 @@ export function VisualVerseProjectsPage(){
         <div className="vv-pj-gallery-nav"><div className="vv-projects-filters" role="group" aria-label="Filter portfolio categories">
           <button type="button" aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>All collections</button>
           {collections.map(item=><button type="button" key={item.id} aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{serviceLabel(item.id)}</button>)}
-        </div><span role="status" className="vv-pj-results">{String(visibleCount).padStart(2,"0")} / 06 collections</span></div>
+        </div><span role="status" className="vv-pj-results">{String(visibleCount).padStart(2,"0")} of 06 collections</span></div>
         <FocusCards className={"vv-pj-grid"+(filter==="all"?"":" is-filtered")}>
           {collections.map(collection=><CollectionCard key={collection.id} collection={collection} hidden={filter!=="all"&&filter!==collection.id} onOpen={openCollection}/>)}
         </FocusCards>

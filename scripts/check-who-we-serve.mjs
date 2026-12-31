@@ -67,9 +67,8 @@ assert(read("src/components/ui/image-generation-loader.tsx").includes("Intersect
 for (const title of ["Make it<br/>feel real.", "Stand<br/><em>out.</em>", "Good design<br/>is felt."]) {
   assert(page.includes(title), "toolbox headings must use sentence case: " + title);
 }
-assert(read("src/components/VisualVerseAboutCta.tsx").includes("<BackgroundRippleEffect/>"), "all closing CTAs must use the shared ripple background");
-assert(read("src/components/ui/background-ripple-effect.tsx").includes("Math.hypot") &&
-  read("src/components/ui/background-ripple-effect.css").includes("@keyframes vv-cell-ripple"), "CTA cells must ripple outward from the selected cell");
+const closing = read("src/components/VisualVerseAboutCta.tsx");
+assert(closing.includes('className="vv-horizon"') && closing.includes('className="vv-print-sky"'), "shared CTA must include planet and creative symbols");
 assert(styles.includes("object-fit:contain"), "serving photograph must stay uncropped");
 assert(page.includes("IntersectionObserver") && styles.includes("position:sticky"),
   "sticky scroll-reveal chapter experience must remain");

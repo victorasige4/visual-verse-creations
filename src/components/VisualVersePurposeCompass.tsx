@@ -154,7 +154,7 @@ export function VisualVersePurposeCompass(){
     <div className="vv-about-container vv-purpose-container">
       <div className="vv-purpose-microheader">
         <span className="vv-purpose-eyebrow"><span className="vv-purpose-led"/> THE HEART BEHIND THE WORK</span>
-        <span className="vv-purpose-coordinates"><Aperture size={13}/> VISUAL VERSE / WHAT GUIDES US</span>
+        
       </div>
       <div className="vv-purpose-shell">
         <div className="vv-purpose-editorial">
@@ -201,7 +201,7 @@ export function VisualVersePurposeCompass(){
           </div>
         </div>
         <div className={"vv-purpose-stage"+(direction==="mission"?" is-mission":" is-vision")}>
-          <div className="vv-purpose-stage-header"><span><span className="vv-purpose-live-dot"/> LIVE / THE PURPOSE ENGINE</span><span>CREATIVITY IN MOTION <ArrowRight size={14}/></span></div>
+          <div className="vv-purpose-stage-header"><span>CREATIVITY IN MOTION <ArrowRight size={14}/></span></div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={direction} className="vv-purpose-stage-world"
               initial={reduced?false:{opacity:0,scale:.94,rotate:direction==="vision"?-4:4,filter:"blur(6px)"}}

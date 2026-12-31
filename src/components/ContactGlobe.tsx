@@ -129,6 +129,8 @@ const locations: Record<string, [number, number]> = {
 const rad = Math.PI / 180
 const pins = Object.fromEntries(Object.entries(locations).map(([id,[lat,lon]])=>
     [id,{lat:lat*rad,lon:-lon*rad}]))
+const pinNames:Record<string,string> = {"graphic-design":"Graphics", photography:"Photo", "web-ui-ux":"Web & UI", videography:"Film", branding:"Branding", "social-media":"Social"}
+
 type Service = { id:string; title:string; summary:string; Icon:LucideIcon }
 interface Props {
     services:Service[]
@@ -432,7 +434,7 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
                 const py = cy - (y*ct - z*st)*R
                 let hidden = depth < 0.16
                 for(let i=0;i<placed.length;i+=2) {
-                    if(Math.hypot(placed[i]-px,placed[i+1]-py)<44) hidden=true
+                    if(Math.abs(placed[i]-px)<60 && Math.abs(placed[i+1]-py)<59) hidden=true
                 }
                 if(button.hidden!==hidden) button.hidden=hidden
                 if(hidden) continue
@@ -576,6 +578,7 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
                     aria-pressed={selectedTopics.includes(service.title)}
                     onClick={()=>toggle(service)}>
                     <service.Icon size={18} aria-hidden="true"/>
+                    <span>{pinNames[service.id] ?? service.title}</span>
                 </button>)}
             </div>
             <div className="vv-globe-key" role="group" aria-label="All services">
@@ -584,6 +587,7 @@ export default function ContactGlobe({services,selectedTopics,onToggleTopic}:Pro
                     aria-pressed={selectedTopics.includes(service.title)}
                     onClick={()=>toggle(service)}>
                     <service.Icon size={18} aria-hidden="true"/>
+                    <span>{pinNames[service.id] ?? service.title}</span>
                     {selectedTopics.includes(service.title)&&<Check size={13} aria-hidden="true"/>}
                 </button>)}
             </div>

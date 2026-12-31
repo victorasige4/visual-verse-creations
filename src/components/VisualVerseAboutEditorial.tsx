@@ -122,10 +122,10 @@ function VisualVerseStory(){
       <div className="vv-story-main">
         <figure className="vv-story-visual" data-chapter={active}>
           <div className="vv-story-viewfinder" aria-hidden="true"><i/><i/><i/><i/></div>
-          <div className="vv-story-image-meta" aria-hidden="true"><span><i/> BEHIND THE IDEAS</span><span>VV / NAIROBI</span></div>
+          <div className="vv-story-image-meta" aria-hidden="true"><span><i/> BEHIND THE IDEAS</span></div>
           <div className="vv-story-photo"><img src={import.meta.env.BASE_URL+"audience-founders-creative.webp"} alt="Two creative collaborators reviewing designs on a tablet and comparing colour samples" width={1200} height={800} loading="lazy" decoding="async"/></div>
           <div className="vv-story-reticle" aria-hidden="true"><span/><span/></div>
-          <figcaption className="vv-story-photo-caption"><span>A STORY WORTH TELLING</span><span>VISUAL VERSE / 0{active+1}</span></figcaption>
+          <figcaption className="vv-story-photo-caption"><span>A STORY WORTH TELLING</span></figcaption>
           <div className="vv-story-visual-badge" aria-live="polite" aria-atomic="true"><Icon size={23} strokeWidth={1.5}/><div><small>THE CREATIVE JOURNEY</small><strong key={chapter.label}>{chapter.label}</strong></div></div>
         </figure>
         <div className="vv-story-narrative">

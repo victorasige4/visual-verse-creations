@@ -6,7 +6,7 @@ export function startUniverse() {
   const sketches = Array.from(hero.querySelectorAll<HTMLElement>(".vv-constellations > div"));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const random = (limit: number) => Math.floor(Math.random() * limit);
-  const phrase = /((?:poster|soft light|mobile shop|launch film|wordmark|social campaign|festival programme|black and white|website|sketch|brand identity|opening shot|last frame|graphic design|colour palette|art direction|portrait|web design|photography|motion graphics|storyboard|typeface|video edit|logo|digital marketing))/gi;
+  const phrase = /(\b(?:poster|light|launch|film|wordmark|campaign|festival|website|sketch|identity|frame|design|colour|portrait|photography|motion|storyboard|typeface|video|logo|marketing)\b)/gi;
   const parts = (field.textContent || "").split(phrase);
   const fragment = document.createDocumentFragment();
   const words: HTMLElement[] = [];
@@ -81,6 +81,7 @@ export function startUniverse() {
     }
   }
   function pulse() {
+    if(lit.size) return;
     const shown = new Set([...lit.keys()].map(el=>el.textContent));
     const busy=[...occupied.values(),...lit.values()];
     for(let i=0;i<phrases.length;i++) {
@@ -115,7 +116,7 @@ export function startUniverse() {
     if(!active) return;
     measure();
     beat=0;
-    if(reduce.matches){place();place();pulse();pulse();}
+    if(reduce.matches){place();place();pulse();}
     else tick();
   }
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();}).observe(hero);

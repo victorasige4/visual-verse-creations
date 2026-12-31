@@ -39,3 +39,7 @@
  .vv-globe .vv-signal-readout{min-height:182px}
  .vv-globe-key{gap:2px}
 }
+.vv-globe-pin span{position:absolute;top:39px;left:50%;transform:translateX(-50%);border-radius:6px;background:#002a40ed;color:white;font:600 10px/16px Montserrat,sans-serif;padding:0 5px;white-space:nowrap;pointer-events:none}
+.vv-globe .vv-globe-key button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:6px 1px;font:600 10px/1.1 Montserrat,sans-serif}
+.vv-globe-key button span+svg{position:absolute;top:2px;right:2px}
+@media(max-width:430px){.vv-globe .vv-globe-key{grid-template-columns:repeat(3,1fr)}.vv-globe .vv-globe-key button{flex-direction:row}}

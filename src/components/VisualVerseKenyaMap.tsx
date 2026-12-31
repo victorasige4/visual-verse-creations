@@ -105,12 +105,12 @@ export function VisualVerseKenyaMap(){
     </div>
     <div className="vv-atlas-shell">
       <div className="vv-atlas-topbar">
-        <div className="vv-atlas-brand"><span className="vv-atlas-led"/><strong>THE CREATIVE ATLAS</strong><span>VISUAL VERSE / KENYA</span></div>
+        <div className="vv-atlas-brand"><span className="vv-atlas-led"/><strong>THE CREATIVE ATLAS</strong></div>
         <div className="vv-atlas-broadcast"><Radio size={15}/><span>CREATIVITY HAS NO POSTCODE</span></div>
       </div>
       <div className="vv-atlas-body">
         <div className="vv-atlas-map" data-cursor="EXPLORE">
-          <div className="vv-atlas-coordinate vv-atlas-coordinate-a">01°17′S / 36°49′E</div>
+          <div className="vv-atlas-coordinate vv-atlas-coordinate-a">01°17′S, 36°49′E</div>
           <div className="vv-atlas-compass" aria-hidden="true"><Compass size={18}/><span>N</span></div>
           <div className="vv-atlas-satellite" aria-hidden="true"><i/><i/><i/></div>
           <svg viewBox="0 0 750 690" role="group" aria-label="Interactive map of Kenya showing Nairobi as the confirmed Visual Verse home base and seven other cities open to creative enquiries">
@@ -186,7 +186,7 @@ export function VisualVerseKenyaMap(){
           <p className="vv-atlas-disclaimer">Routes are illustrative. Nairobi is our home base; other cities are enquiry locations, not claims of existing offices or clients.</p>
         </aside>
       </div>
-      <div className="vv-atlas-bottom-bar"><span><i/> NAIROBI / OUR BASE</span><span>DESIGN · FILM · DIGITAL</span><span>ALL OF KENYA / OPEN TO IDEAS</span></div>
+      
     </div>
     <p className="vv-close-map-source">Map outlines: OCHA data via kenya-regions (MIT). All routes and city connections are creative illustrations of potential collaboration.</p>
   </div>;

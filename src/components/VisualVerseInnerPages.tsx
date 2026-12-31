@@ -28,16 +28,16 @@ const VisualVerseServicesEditorial = lazy(async () => ({
 
 
 type Kind = "about" | "services" | "audiences" | "contact" | "quote";
-const EMAIL = "cvisualverse@gmail.com";
+const EMAIL = "hello@visualversecreations.org";
 const PHONE = "+254794044598";
 const WHATSAPP = "https://wa.me/254794044598?text=Hello%20Visual%20Verse%2C%20I'd%20like%20to%20discuss%20a%20project.";
 
 const pages: Record<Kind, {eyebrow:string;first:string;accent:string;description:string;count:string}> = {
-  about: {eyebrow:"WHO WE ARE",first:"We're a collective of",accent:"creative storytellers.",description:"Designers, filmmakers, photographers and visual thinkers creating experiences that move people.",count:"01 / 06"},
-  services: {eyebrow:"WHAT WE DO",first:"Your vision, brought",accent:"to life.",description:"Full-service creative solutions tailored to make your ideas, brands and stories stand out.",count:"02 / 06"},
-  audiences: {eyebrow:"WHO WE CREATE WITH",first:"Your world. Our",accent:"creative perspective.",description:"For new brands, growing businesses, ambitious founders and moments worth remembering.",count:"03 / 06"},
-  contact: {eyebrow:"GET IN TOUCH",first:"Let's start a",accent:"conversation.",description:"Questions, collaborations, or a project in mind? Reach us in the way that works best for you.",count:"05 / 06"},
-  quote: {eyebrow:"REQUEST A QUOTE",first:"Tell us about",accent:"your big idea.",description:"Every good project starts with a clear brief. Share what you have in mind and we'll shape the next steps together.",count:"06 / 06"}
+  about: {eyebrow:"WHO WE ARE",first:"We're a collective of",accent:"creative storytellers.",description:"Designers, filmmakers, photographers and visual thinkers creating experiences that move people.",count:""},
+  services: {eyebrow:"WHAT WE DO",first:"Your vision, brought",accent:"to life.",description:"Full-service creative solutions tailored to make your ideas, brands and stories stand out.",count:""},
+  audiences: {eyebrow:"WHO WE CREATE WITH",first:"Your world. Our",accent:"creative perspective.",description:"For new brands, growing businesses, ambitious founders and moments worth remembering.",count:""},
+  contact: {eyebrow:"GET IN TOUCH",first:"Let's start a",accent:"conversation.",description:"Questions, collaborations, or a project in mind? Reach us in the way that works best for you.",count:""},
+  quote: {eyebrow:"REQUEST A QUOTE",first:"Tell us about",accent:"your big idea.",description:"Every good project starts with a clear brief. Share what you have in mind and we'll shape the next steps together.",count:""}
 };
 
 type Service = {id:string;title:string;label:string;summary:string;deliverables:string[];Icon:LucideIcon};
@@ -67,7 +67,7 @@ function PageHero({kind}:{kind:Kind}){
         <div className="vv-inner-hero-art">
           <>{kind==="contact"?<div className="vv-contact-orbits" aria-hidden="true"><div className="vv-contact-orbit"><i/></div><div className="vv-contact-orbit"><i/></div><div className="vv-contact-orbit"><i/></div></div>:<div className="vv-inner-hero-circles" aria-hidden="true"><i/><i/></div>}</>
           <img src="/logo-mark.png" alt="Visual Verse logo mark"/>
-          <span>{kind==="contact"?"FIRST CONTACT / IMAGINE. CREATE. CONNECT.":"VISUAL VERSE / IMAGINE. CREATE. CONNECT."}</span>
+          
         </div>
       </div>
       <div className="vv-inner-hero-bottom"><span>SCROLL TO EXPLORE <ArrowRight size={14} style={{transform:"rotate(90deg)"}} aria-hidden="true"/></span></div>
@@ -82,7 +82,7 @@ function ContactSignalHero({selectedTopics,onToggleTopic}:{selectedTopics:string
   return <section className="vv-inner-hero vv-inner-hero-v2 vv-contact-signal-hero">
     <div className="vv-inner-hero-inner">
       <div className="vv-inner-hero-copy">
-        <span className="vv-inner-eyebrow"><i aria-hidden="true"/> FIRST CONTACT / VISUAL VERSE</span>
+        
         <h1>Let's start a<br/><em>conversation.</em></h1>
         <p>Spin the globe and pick the services you need. Your choices will be waiting in the form below.</p>
         <div className="vv-inner-hero-actions">
@@ -136,37 +136,37 @@ const orbitImages = {
 
 const contactStyles = `
 
-.vv-orbit-section{position:relative;isolation:isolate;overflow:hidden;padding:clamp(54px,7vw,104px) max(6vw,calc((100% - 1220px)/2));color:#f4fffa;background:radial-gradient(ellipse at 73% 70%,#13585e 0%,transparent 55%),#062c3d}
-.vv-orbit-section::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(#b8ede94d .8px,transparent .9px);background-size:22px 22px;mask-image:linear-gradient(110deg,transparent,#000)}
-.vv-orbit-section::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-20%;top:25%;width:145%;height:47%;border:1px solid #86d8c88c;border-radius:50%;transform:rotate(-11deg);box-shadow:0 12px 0 -11px #9cf1d8}
-.vv-orbit-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
-.vv-orbit-heading h2{font-family:inherit;font-weight:750;line-height:.9;letter-spacing:-.065em;font-size:clamp(3rem,7.2vw,7rem);margin:0;color:#fff}
-.vv-orbit-heading h2 em{font-family:Georgia,serif;font-weight:400;color:#9defdc}
-.vv-orbit-heading p{max-width:32ch;margin:0;color:#d2e9e7;font-size:1rem;line-height:1.55}
-.vv-orbit-prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,16px);align-items:center;padding:clamp(48px,6vw,90px) 0}
-.vv-orbit-print{--angle:0deg;--rise:0px;position:relative;display:block;min-width:0;padding:clamp(5px,.6vw,10px);background:#f3f2e9;color:#063b48;text-decoration:none;box-shadow:0 12px 24px #001c2866;transform:translateY(var(--rise)) rotate(var(--angle));transition:transform .25s ease,box-shadow .25s ease}
-.vv-orbit-print:nth-child(1){--angle:-7deg;--rise:18px}
-.vv-orbit-print:nth-child(2){--angle:3deg;--rise:-8px}
-.vv-orbit-print:nth-child(3){--angle:-4deg;--rise:9px}
-.vv-orbit-print:nth-child(4){--angle:6deg;--rise:-15px}
-.vv-orbit-print:nth-child(5){--angle:-3deg;--rise:8px}
-.vv-orbit-print img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
-.vv-orbit-print-label{display:flex;align-items:center;gap:.4em;padding:clamp(9px,1vw,17px) 2px 4px;font-size:clamp(.82rem,1.35vw,1.22rem);font-weight:700;line-height:1.3}
-.vv-orbit-print-label svg{width:1em;height:1em;flex:none}.vv-orbit-print-label svg:last-child{margin-left:auto}
-.vv-orbit-print:focus-visible{outline:3px solid #9ef5dc;outline-offset:5px;z-index:2}
-@media(hover:hover){.vv-orbit-print:hover{z-index:2;transform:translateY(-12px) rotate(0deg) scale(1.04);box-shadow:0 20px 36px #001c2880}}
-.vv-orbit-note{margin:0;color:#c4dfde;font-size:.85rem;line-height:1.6}
-@media(max-width:760px){
- .vv-orbit-heading{display:block}.vv-orbit-heading p{margin-top:18px}
- .vv-orbit-prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:34px 4px}
- .vv-orbit-print:nth-child(n){--rise:0px;--angle:-2deg}.vv-orbit-print:nth-child(even){--angle:2deg}
- .vv-orbit-print img{aspect-ratio:4/3}
- .vv-orbit-print:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;--angle:-1deg}
- .vv-orbit-print:last-child img{aspect-ratio:2/1}.vv-orbit-print:last-child .vv-orbit-print-label{padding:8px}
+.vv-orbit-section{background:radial-gradient(ellipse at center,#084657,transparent 64%),#000c15;position:relative;isolation:isolate;overflow:hidden;padding:54px 0;color:white}
+.vv-orbit-prints{width:min(84vw,1020px);height:clamp(380px,42vw,510px);position:relative;margin:0 auto}
+.vv-orbit-prints:before,.vv-orbit-prints:after{content:"";position:absolute;border:1px solid #70e9d652;border-radius:50%;inset:11% 4%;transform:rotate(-9deg);pointer-events:none}
+.vv-orbit-prints:after{inset:18% -8%;transform:rotate(12deg);border-style:dashed;opacity:.55}
+.vv-orbit-section #vv-orbit-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:white;font:600 clamp(40px,5vw,78px)/.98 Montserrat,sans-serif;letter-spacing:-.065em;margin:0;white-space:nowrap}
+.vv-orbit-section #vv-orbit-title em{display:block;color:#70ecd7;font:italic 1.18em/.95 Georgia,serif}
+.vv-orbit-print{position:absolute;z-index:1;display:grid;justify-items:center;gap:9px;text-decoration:none;color:#fff;transform:translate(-50%,-50%)}
+.vv-orbit-print:nth-child(1){left:7%;top:52%}
+.vv-orbit-print:nth-child(2){left:38%;top:14%}
+.vv-orbit-print:nth-child(3){left:87%;top:22%}
+.vv-orbit-print:nth-child(4){left:80%;top:76%}
+.vv-orbit-print:nth-child(5){left:32%;top:89%}
+.vv-orbit-print img{width:clamp(78px,8vw,114px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #a6fff1;box-shadow:0 0 24px #2ec4b653;transition:transform .35s,box-shadow .35s}
+.vv-orbit-print-label{display:flex;align-items:center;gap:6px;color:white;font-size:13px;font-weight:600}
+.vv-orbit-print-label svg{width:16px;height:16px;color:#81f9e3}
+.vv-orbit-print:is(:hover,:focus-visible) img{box-shadow:0 0 36px #2ec4b6bb;transform:scale(1.1) translateY(-6px)}
+@media(max-width:680px){
+ .vv-orbit-prints{width:min(94vw,420px);height:420px}
+ .vv-orbit-prints:before{inset:6% 10%;transform:rotate(25deg)}
+ .vv-orbit-prints:after{inset:4% 16%;transform:rotate(-54deg)}
+ .vv-orbit-print img{width:66px}
+ .vv-orbit-print-label{font-size:11px;gap:3px}
+ .vv-orbit-print-label svg:last-child{display:none}
+ .vv-orbit-print:nth-child(1){left:15%;top:42%}
+ .vv-orbit-print:nth-child(2){left:49%;top:10%}
+ .vv-orbit-print:nth-child(3){left:85%;top:36%}
+ .vv-orbit-print:nth-child(4){left:75%;top:80%}
+ .vv-orbit-print:nth-child(5){left:25%;top:83%}
+ .vv-orbit-section #vv-orbit-title{font-size:8vw}
 }
-@media(prefers-reduced-motion:reduce){.vv-orbit-print,.vv-orbit-print:hover{transition:none;transform:rotate(var(--angle))}}
-
-
+@media(prefers-reduced-motion:reduce){.vv-orbit-print img{transition:none}}
 .vv-contact-experience .vv-inner-hero-v2{background:radial-gradient(ellipse at 80% 40%,#0b6572 0%,transparent 55%),#003f5c;color:white;border-color:transparent}
 .vv-contact-experience .vv-inner-hero-v2 h1{color:#fff}
 .vv-contact-experience .vv-inner-hero-v2 h1 em,.vv-contact-experience .vv-inner-hero-v2 .vv-inner-eyebrow{color:#86eadd}
@@ -304,7 +304,7 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
     <section className="vv-inner-section vv-inner-contact" id="send-a-message">
       <div className="vv-inner-contact-main">
         <div className="vv-inner-contact-copy">
-          <SectionTitle eyebrow="LET'S CONNECT / FROM NAIROBI" description="A new idea, a big question or something still taking shape? Choose the channel that feels right for you.">Good things begin<br/><em>with a hello.</em></SectionTitle>
+          <SectionTitle eyebrow="LET'S CONNECT" description="A new idea, a big question or something still taking shape? Choose the channel that feels right for you.">Good things begin<br/><em>with a hello.</em></SectionTitle>
           <div className="vv-inner-contact-links">
             <a href={"mailto:"+EMAIL}><Mail size={24} aria-hidden="true"/><span><small>EMAIL US</small><strong>{EMAIL}</strong></span><ArrowUpRight size={16} aria-hidden="true"/></a>
             <a href={"tel:"+PHONE}><Phone size={24} aria-hidden="true"/><span><small>CALL US</small><strong>+254 794 044 598</strong></span><ArrowUpRight size={16} aria-hidden="true"/></a>
@@ -315,7 +315,7 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
           <div className="vv-contact-path"><strong>What happens after hello?</strong><ol><li><span><MessageCircle size={15}/></span><div><strong>We connect.</strong><p>Tell us your idea in your own words.</p></div></li><li><span><Sparkles size={15}/></span><div><strong>We explore.</strong><p>We discuss the possibilities, scope and direction.</p></div></li><li><span><Check size={15}/></span><div><strong>We align.</strong><p>Agree on a plan before the creative work begins.</p></div></li></ol></div>
         </div>
         <form className="vv-inner-form vv-inner-contact-form" onSubmit={submit}>
-          <span className="vv-inner-eyebrow">SEND A SIGNAL / YOUR INQUIRY</span>
+          
           <h3><EditorialText text="What can we create together?"/></h3>
           <fieldset className="vv-contact-topics">
             <legend>What are you interested in? (optional)</legend>
@@ -328,8 +328,8 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
             <label>Email address <input required type="email" maxLength={200} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label>
           </div>
           <label>Subject <input required minLength={3} maxLength={240} value={subject} onChange={e=>setSubjectOverride(e.target.value===autoSubject?null:e.target.value)} placeholder="What is this about?"/></label>
-          <label>Message <textarea required minLength={10} maxLength={2000} rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Tell us a little about your idea…"/><span className="vv-contact-count">{message.length} / 2000</span></label>
-          <div className="vv-contact-meter"><div><span>SIGNAL READINESS</span><span>{completed} / 4 fields</span></div><div className="vv-contact-meter-track" role="progressbar" aria-label="Inquiry fields completed" aria-valuemin={0} aria-valuemax={4} aria-valuenow={completed}><span style={{width:completed*25+"%"}}/></div><small>{completed===4?"Ready to prepare your message.":"Complete your details to prepare your signal."}</small></div>
+          <label>Message <textarea required minLength={10} maxLength={2000} rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Tell us a little about your idea…"/><span className="vv-contact-count">{message.length} of 2000</span></label>
+          <div className="vv-contact-meter"><div><span>SIGNAL READINESS</span><span>{completed} of 4 fields</span></div><div className="vv-contact-meter-track" role="progressbar" aria-label="Inquiry fields completed" aria-valuemin={0} aria-valuemax={4} aria-valuenow={completed}><span style={{width:completed*25+"%"}}/></div><small>{completed===4?"Ready to prepare your message.":"Complete your details to prepare your signal."}</small></div>
           <details className="vv-contact-preview"><summary>Preview your message</summary><pre>{"Subject: "+(subject||"[Your subject]")+"\n\n"+draft}</pre></details>
           <div hidden aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div><p>Submitting saves your enquiry securely in our workspace. Choose Gmail or another email app, or send the prepared WhatsApp message yourself. See Privacy &amp; Cookies in the footer.</p>{enquiry.feedback&&<p role="status" className="vv-enquiry-feedback">{enquiry.feedback}</p>}
           <div className="vv-contact-send-actions"><button type="submit" name="channel" value="email" disabled={enquiry.saving} className="vv-motion-action vv-action-primary"><VisualVerseActionContent Icon={Send}>{enquiry.saving?"Saving enquiry…":"Save & choose email app"}</VisualVerseActionContent></button><button type="submit" name="channel" value="whatsapp" disabled={enquiry.saving} className="vv-contact-whatsapp"><MessageCircle size={17} aria-hidden="true"/> Save & prepare WhatsApp</button></div>
@@ -338,10 +338,7 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
       </div>
     </section>
     <section id="socials" className="vv-orbit-section" aria-labelledby="vv-orbit-title">
-      <div className="vv-orbit-heading">
-        <h2 id="vv-orbit-title">Stay in our <em>orbit.</em></h2>
-        <p>Follow the things we make, the stories we tell and the ideas we're exploring.</p>
-      </div>
+      <h2 id="vv-orbit-title">Stay in our <em>orbit.</em></h2>
       <nav className="vv-orbit-prints" aria-label="Visual Verse social profiles">
         {SOCIAL_PROFILES.map(({name,url,Icon})=>(
           <a key={name} className="vv-orbit-print" href={url} target="_blank" rel="noopener noreferrer" aria-label={name+" (opens in a new tab)"}>
@@ -350,7 +347,7 @@ function ContactPage({selectedTopics,onToggleTopic,onClearTopics}:{selectedTopic
           </a>
         ))}
       </nav>
-      <p className="vv-orbit-note">For meetings, shoots and production sessions, let's agree on the time and location in advance.</p>
+
     </section>
   </>;
 }
@@ -374,7 +371,7 @@ const ideaWords=["MAKE IT SEEN","FREEZE THE MOMENT","MAKE IT CLICK","MAKE IT MOV
 function QuoteIdeaPlayground({selected,unsure,onToggle,onReset}:{selected:string[];unsure:boolean;onToggle:(id:string)=>void;onReset:()=>void}){
   const [shuffle,setShuffle]=useState(0);
   return <div className="vv-quote-playground">
-    <div className="vv-quote-playground-top"><span><Sparkles size={17}/> THE IDEA PLAYGROUND</span><span>01 / 06 CREATIVE SPARKS</span></div>
+    <div className="vv-quote-playground-top"><span><Sparkles size={17}/> THE IDEA PLAYGROUND</span></div>
     <div className="vv-quote-collage" role="group" aria-label="Pick creative sparks for your project">
       <svg className="vv-quote-collage-lines" viewBox="0 0 500 360" preserveAspectRatio="none" aria-hidden="true"><path d="M20 180C120 40 325 345 480 105M50 305C180 40 350 30 460 280" fill="none" stroke="currentColor" strokeDasharray="5 8" strokeWidth="1.25"/><circle cx="250" cy="180" r="118" fill="none" stroke="currentColor" strokeDasharray="3 11" strokeWidth="1"/></svg>
       <span className="vv-quote-collage-spark spark-a" aria-hidden="true"><Sparkles size={24}/></span><span className="vv-quote-collage-spark spark-b" aria-hidden="true"><Sparkles size={17}/></span>
@@ -408,7 +405,7 @@ function QuotePage(){
   const [website,setWebsite]=useState("");
   const [preparedEmail,setPreparedEmail]=useState<PreparedEmail|null>(null);
   const chosen=services.filter(s=>selected.includes(s.id));
-  const service=unsure?"Several services / Other":chosen.map(s=>s.title).join(", ");
+  const service=unsure?"Several services or other":chosen.map(s=>s.title).join(", ");
   const hasService=chosen.length>0||unsure;
   const ideaReady=hasService&&description.trim().length>=15;
   const infoReady=name.trim().length>=2&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -482,20 +479,20 @@ function QuotePage(){
             <a className="vv-quote-help" href={"tel:"+PHONE}><Phone size={17}/><span>Prefer a real conversation?<strong>+254 794 044 598</strong></span></a>
           </aside>
           <form className="vv-inner-form vv-inner-quote-form vv-quote-wizard" onSubmit={submit}>
-            <header className="vv-quote-stage-header"><span>CREATIVE BRIEF / 0{stage+1}</span><h3 id="vv-quote-stage-title" tabIndex={-1}>{quoteStages[stage].title}</h3><p>{quoteStages[stage].note}</p></header>
+            <header className="vv-quote-stage-header"><h3 id="vv-quote-stage-title" tabIndex={-1}>{quoteStages[stage].title}</h3><p>{quoteStages[stage].note}</p></header>
             {stage===0&&<div className="vv-quote-stage" key="idea">
               <fieldset className="vv-quote-fieldset"><legend>What do you need? <small>Choose one or more</small></legend>
                 <div className="vv-quote-services">{services.map(s=><button key={s.id} type="button" className="vv-quote-service" aria-pressed={selected.includes(s.id)} onClick={()=>toggle(s.id)}><span className="vv-quote-service-icon"><s.Icon size={22} strokeWidth={1.7}/></span><span><strong>{s.title}</strong><small>{s.label}</small></span><span className="vv-quote-service-check">{selected.includes(s.id)&&<Check size={13}/>}</span></button>)}</div>
                 <button type="button" className="vv-quote-unsure" aria-pressed={unsure} onClick={chooseUnsure}><Sparkles size={17}/> Not sure yet — help me find the right fit. {unsure&&<Check size={16}/>}</button>
               </fieldset>
-              <label>Tell us about the project *<textarea required minLength={15} maxLength={3000} rows={5} value={description} onChange={e=>{setDescription(e.target.value);setError("");}} placeholder="I'm imagining… Tell us the idea, who it's for, and what you'd love to achieve."/><span className="vv-quote-character-count">{description.length} / 3000 characters</span></label>
+              <label>Tell us about the project *<textarea required minLength={15} maxLength={3000} rows={5} value={description} onChange={e=>{setDescription(e.target.value);setError("");}} placeholder="I'm imagining… Tell us the idea, who it's for, and what you'd love to achieve."/><span className="vv-quote-character-count">{description.length} of 3000 characters</span></label>
               <div className="vv-inner-form-row"><label>Budget range<select value={budget} onChange={e=>setBudget(e.target.value)}>{budgets.map(b=><option key={b}>{b}</option>)}</select></label><label>Preferred timeline<input value={timeline} onChange={e=>setTimeline(e.target.value)} placeholder="e.g. next month" maxLength={100}/></label></div>
               <div className="vv-quote-timings" aria-label="Quick timeline choices">{["As soon as possible","Within 2 weeks","Within a month","Flexible"].map(t=><button type="button" key={t} aria-pressed={timeline===t} onClick={()=>setTimeline(t)}>{t}</button>)}</div>
             </div>}
             {stage===1&&<div className="vv-quote-stage" key="details">
               <div className="vv-quote-friendly"><span><MessageCircle size={25}/></span><p>Every great collaboration begins with a hello. We'll use these details to respond to your enquiry.</p></div>
               <div className="vv-inner-form-row"><label>Full name *<input required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" autoComplete="name"/></label><label>Email *<input required type="email" maxLength={200} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/></label></div>
-              <div className="vv-inner-form-row"><label>Company / organisation<input value={company} onChange={e=>setCompany(e.target.value)} placeholder="Optional" autoComplete="organization" maxLength={100}/></label><label>Phone / WhatsApp<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+254..." autoComplete="tel" maxLength={40}/></label></div>
+              <div className="vv-inner-form-row"><label>Organisation<input value={company} onChange={e=>setCompany(e.target.value)} placeholder="Optional" autoComplete="organization" maxLength={100}/></label><label>Phone or WhatsApp<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+254..." autoComplete="tel" maxLength={40}/></label></div>
               <div className="vv-inner-file-note"><FileText size={20}/><span><strong>Have a moodboard or reference files?</strong> Attach them to your email draft or share them in WhatsApp after opening the conversation.</span></div>
             </div>}
             {stage===2&&<div className="vv-quote-stage" key="review">

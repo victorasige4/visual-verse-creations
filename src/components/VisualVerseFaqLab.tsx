@@ -72,7 +72,7 @@ const questions = [
   },
 ];
 
-const CONTACT_EMAIL = "cvisualverse@gmail.com";
+const CONTACT_EMAIL = "hello@visualversecreations.org";
 const focusableSelector = ".vv-faq-lab-note";
 
 export function VisualVerseFaqLab() {
