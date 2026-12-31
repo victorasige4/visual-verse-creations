@@ -1,0 +1,56 @@
+main .vv-universe {
+  position:relative;isolation:isolate;overflow:hidden;background:#030303;color:#fff;
+  min-height:100vh;min-height:100svh;box-sizing:border-box;
+  display:grid;place-items:center;padding:106px 0 74px;
+}
+.vv-briefs{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;
+  font:12px/1.33 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;
+  color:#bdb6b1;opacity:.23;word-break:break-all;
+  mask-image:linear-gradient(#000 0%,#0009 55%,transparent 95%);
+}
+.vv-universe::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,#000b 100%);
+}
+.vv-welcome-copy{width:min(86vw,151svh,1680px);position:relative;z-index:2;text-align:center}
+.vv-universe #vv-welcome{margin:0;text-align:left;color:#c8c6c6;font:500 clamp(23px,1.64vw,32px)/1.2 Arial,sans-serif;letter-spacing:normal}
+#vv-welcome svg{display:block;width:100%;height:auto;overflow:visible}
+#vv-welcome text{font:650 271px var(--vv-typeface);letter-spacing:-9px;stroke:#ffba7166;stroke-width:.95px;paint-order:stroke}
+#vv-welcome svg{filter:drop-shadow(0 0 3px #ff9a454d) drop-shadow(0 0 18px #ffad5726)}
+.vv-signoff{font-size:clamp(17px,1.55vw,30px);font-weight:500;text-align:right;color:#c9c8c7;letter-spacing:-.035em}
+.vv-welcome-copy p{max-width:35em;width:70%;margin:clamp(24px,4.5vh,66px) auto clamp(24px,4vh,58px);color:#ccc;font-size:clamp(16px,1.34vw,24px);line-height:1.54;text-wrap:balance}
+.vv-universe .vv-hero-actions{margin:0;justify-content:center}
+.vv-universe .vv-hero-actions .vv-pill-dark{border:1px solid #94e6da66}
+.vv-constellations{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.vv-constellations>div{position:absolute;bottom:15%;left:5%;color:#ffac64;--wait:0s}
+.vv-constellations>div:nth-child(even){left:auto;right:7%;bottom:11%;color:#fff8b8;--wait:-18s}
+.vv-constellations>div:nth-child(3){left:15%;bottom:8%;color:#fff8b8;--wait:-16s}
+.vv-constellations>div:nth-child(4){right:15%;bottom:17%;color:#ffac64;--wait:-2s}
+.vv-constellations>div:nth-child(5){--wait:-8s;left:9%;bottom:12%}
+.vv-constellations>div:nth-child(6){--wait:-10s;right:10%}
+.vv-constellations pre{font:clamp(10px,.9vw,16px)/1.14 monospace;margin:0;opacity:.78;text-shadow:0 0 6px currentColor}
+.vv-constellations span{display:block;width:max-content;margin:8px 0 0 44%;padding:4px 8px;font-size:11px;font-weight:650;border-radius:16px;background:#ffac64;color:#15110b;position:relative}
+.vv-constellations span::before{content:"";position:absolute;left:-11px;top:-10px;width:12px;height:14px;clip-path:polygon(0 0,100% 43%,56% 55%,42% 100%);background:inherit}
+.vv-constellations>div:is(:nth-child(2),:nth-child(3)) span{background:#fff8b8}
+.vv-constellations>div:nth-child(n+3){opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-vv-boot]) .vv-constellations>div{animation:vv-sketch 24s var(--wait) infinite both}
+ html:not([data-vv-boot]) .vv-welcome-copy{animation:vv-arrive .65s ease-out both}
+ @keyframes vv-arrive{from{opacity:0;transform:translateY(10px)}}
+ @keyframes vv-sketch{0%,33.333%,100%{opacity:0;transform:translateY(9px)}4%,29%{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:900px){
+ .vv-welcome-copy{width:90vw}
+ .vv-universe #vv-welcome{font-size:clamp(23px,3vw,27px)}
+ .vv-signoff{font-size:15px;margin-top:6px}
+ .vv-welcome-copy p{width:95%;font-size:15px;max-width:31em}
+ .vv-briefs{font-size:10px}
+ .vv-constellations>div:nth-child(n){bottom:auto;top:clamp(82px,12svh,144px);left:8%;right:auto}
+ .vv-constellations>div:nth-child(even){bottom:clamp(115px,16svh,184px);top:auto;right:16%;left:auto}
+ .vv-constellations pre{font-size:9px}
+ .vv-constellations span{font-size:10px}
+ main .vv-universe{padding:189px 0 222px}
+ .vv-universe .vv-hero-actions{gap:8px;flex-wrap:nowrap}
+ .vv-universe .vv-hero-actions .vv-pill-button{min-width:0;gap:6px!important;font-size:clamp(10px,2.8vw,13px)!important;padding:6px 7px 6px 12px!important}
+}

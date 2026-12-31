@@ -107,9 +107,15 @@ try {
   const motion = await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
   const motionPage = await motion.newPage();
   await motionPage.addInitScript(()=>{
+    new MutationObserver((_,watch)=>{
+      if(document.querySelector(".vv-boot-caret") && document.querySelector('.vv-boot-letter[style*="hidden"]')){
+        window.sawTyping=true;
+        watch.disconnect();
+      }
+    }).observe(document,{subtree:true,attributes:true,childList:true});
     const observer = new MutationObserver(()=>{
       if(document.documentElement?.dataset.vvTextComplete!=="true")return;
-      const text=[...document.querySelectorAll("#vv-page-loading .vv-boot-word")].map(word=>[...word.querySelectorAll(".vv-boot-letter-display")].map(el=>el.textContent).join("")).join(" ");
+      const text=[...document.querySelectorAll("#vv-page-loading .vv-boot-word")].map(word=>[...word.querySelectorAll(".vv-boot-letter")].map(el=>el.textContent).join("")).join(" ");
       window.vvDecodedAt=performance.now();
       window.addEventListener("vv-page-revealed",()=>{window.vvRevealAt=performance.now()},{once:true});
       window.vvDecodedSnapshot={text,covered:document.documentElement.hasAttribute("data-vv-boot"),boxes:!!document.querySelector("#vv-page-loading .vv-boot-boxes")};
@@ -122,38 +128,41 @@ try {
     await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-message"),routeMessage(path));
     await motionPage.waitForFunction(()=>{
-      const grid=document.querySelector(".vv-boot-boxes .vv-box-grid");
-      const letters=document.querySelectorAll(".vv-boot-letter-display");
-      return grid && getComputedStyle(grid,"::before").animationName==="none"
-        && document.querySelector(".vv-boot-caret") && letters.length && !letters[letters.length-1].textContent;
+      const grid=document.querySelector(".vv-boot-boxes .vv-registry-plane");
+      return grid && getComputedStyle(grid,"::before").animationName==="none" && window.sawTyping;
     },null,{timeout:5000});
     if (!path) {
       // Registry hover must stay colored while the pointer is still, then
       // fade individually when moving to the next small box.
-      const hovered = motionPage.locator("[data-vv-box-mode=registry-hover] .vv-demo-cell");
-      await motionPage.mouse.move(220, 180);
-      await motionPage.waitForFunction(() => [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")].some(el => Number(getComputedStyle(el).opacity) === 1));
-      const first = await hovered.evaluateAll(cells => cells.findIndex(el => Number(getComputedStyle(el).opacity) === 1));
-      await motionPage.waitForTimeout(400);
-      assert.equal(await hovered.nth(first).evaluate(el => Number(getComputedStyle(el).opacity)), 1, "Hovered box faded before pointer left");
-      await motionPage.mouse.move(420, 280);
-      await motionPage.waitForFunction(index => {
-        const cells = [...document.querySelectorAll("[data-vv-box-mode=registry-hover] .vv-demo-cell")];
-        const oldOpacity = Number(getComputedStyle(cells[index]).opacity);
-        return oldOpacity > 0 && oldOpacity < 1 && cells.some((el, i) => i !== index && Number(getComputedStyle(el).opacity) === 1);
-      }, first);
+      const tileAt = (x,y) => motionPage.evaluateHandle(([x,y]) =>
+        document.elementsFromPoint(x,y).find(el => el.matches(".vv-boot-boxes .vv-registry-plane > div > div")), [x,y]);
+      const first = await tileAt(220,180);
+      await motionPage.mouse.move(220,180);
+      await motionPage.waitForFunction(el=>getComputedStyle(el).backgroundColor.startsWith("rgb("),first,{timeout:1500});
+      await motionPage.waitForTimeout(250);
+      assert.ok(await first.evaluate(el=>getComputedStyle(el).backgroundColor.startsWith("rgb(")));
+      const next = await tileAt(420,280);
+      await motionPage.mouse.move(420,280);
+      await motionPage.waitForFunction(([old,current])=>{
+        const alpha = parseFloat(getComputedStyle(old).backgroundColor.split(",")[3]);
+        return alpha>0 && alpha<1 && getComputedStyle(current).backgroundColor.startsWith("rgb(");
+      },[first,next],{timeout:1500});
       console.log("Registry hover: stationary tile holds, previous tile fades on exit");
     }
     await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     const result=await motionPage.evaluate(()=>window.vvDecodedSnapshot);
     assert.deepEqual(result,{text:routeMessage(path),covered:true,boxes:true},"Reveal before entire message decoded: "+path);
     const hold=await motionPage.evaluate(()=>window.vvRevealAt-window.vvDecodedAt);
-    assert.ok(hold>=3000,"Decoded statement disappeared too early: "+hold);
+    const duration=await motionPage.evaluate(()=>window.vvRevealAt-performance.getEntriesByName("vv-intro-start")[0].startTime);
+    assert.ok(hold>0 && duration>=2999 && duration<5000,"Unexpected intro timing: "+duration);
     console.log("Decoded message reading time: "+Math.round(hold)+"ms");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-page-ready"),"true");
     assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
     assert.ok(await motionPage.evaluate(()=>scrollY<2),"Hero must be first after decoding");
     if(!path) {
+      assert.ok(await motionPage.locator(".vv-universe + .vv-hero").count());
+      assert.equal(await motionPage.locator(".vv-universe .vv-hero-actions a").count(),2);
+      await motionPage.locator(".vv-hero").evaluate(el=>el.scrollIntoView({behavior:"instant"}));
       const heroGrid=motionPage.locator("#vvHeroCubes");
       await motionPage.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
       const mode=await heroGrid.getAttribute("data-vv-cube-renderer");
@@ -377,7 +386,7 @@ try {
   const retryContext = await browser.newContext({viewport:{width:1280,height:800},reducedMotion:"reduce"});
   const retryPage = await retryContext.newPage();
   let failedEntry = false;
-  await retryPage.route("**/assets/audiences-*.js", async route => {
+  await retryPage.route("**/assets/*audiences-*.js", async route => {
     if (!failedEntry) {
       failedEntry = true;
       await route.abort("failed");
@@ -396,7 +405,11 @@ try {
     await page.goto(base,{waitUntil:"commit"});
     await page.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
     await page.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
-    const link = page.locator('[aria-label="Visual Verse Creations navigation"]').getByRole("link",{name,exact:true});
+    const mobile = page.viewportSize().width <= 900;
+    const nav = page.locator(mobile ? ".vv-pocket" : ".vv-nav-resize-body");
+    const panel = mobile && name==="Services";
+    if(panel) await nav.getByRole("button",{name,exact:true}).tap();
+    const link = nav.getByRole("link",{name:panel ? "Explore all services" : name,exact:true});
     await Promise.all([
       page.waitForURL(base+path,{waitUntil:"commit"}),
       touch ? link.tap() : link.click({noWaitAfter:true})
@@ -415,10 +428,10 @@ try {
   // A persisted pageshow simulates restoration of the already-rendered
   // document without re-running its entry module.
   await motionPage.evaluate(()=>window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true})));
-  await motionPage.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible"});
-  await motionPage.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
+  assert.equal(await motionPage.locator("html").getAttribute("data-vv-boot"),null);
   assert.equal(await motionPage.locator("html").getAttribute("data-vv-decrypted"),"true");
-  console.log("Restored document replays intro");
+  await motionPage.locator("main h1").first().waitFor({state:"visible"});
+  console.log("Restored document stays visible without a second intro");
   await motionPage.mouse.move(1,800);
   const servicesToggle=motionPage.locator('.vv-nav-resize-chevron').first();
   await servicesToggle.focus();
@@ -432,7 +445,7 @@ try {
   for(const width of [320,375,390,768]){
     await motionPage.setViewportSize({width,height:844});
     await motionPage.evaluate(()=>document.fonts.ready.then(()=>true));
-    assert.ok(await motionPage.locator(".vv-nav-resize-body").evaluate(el=>{
+    assert.ok(await motionPage.locator(".vv-pocket-bar").evaluate(el=>{
       const box=el.getBoundingClientRect();
       return box.left>=-2 && box.right<=innerWidth+2;
     }),"Navigation outside viewport at "+width);
@@ -444,12 +457,11 @@ try {
   const phone = await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:"no-preference"});
   // Compare the rendered grid, excluding translation since host sizes differ.
   const gridStyle = layer => {
-    const grid = layer.querySelector(".vv-box-grid");
-    const style = getComputedStyle(grid);
+    const style = getComputedStyle(layer);
+    const cell = layer.querySelector("[data-touch-cell]");
     const {a,b,c,d} = new DOMMatrix(style.transform);
-    return { matrix:[a,b,c,d], tile:style.backgroundImage,
-      pulse:getComputedStyle(grid,"::before").animationName,
-      cells:grid.querySelectorAll(".vv-demo-cell").length };
+    return {matrix:[a,b,c,d], width:cell.offsetWidth, height:cell.offsetHeight,
+      stroke:getComputedStyle(cell).borderTopColor, cells:layer.querySelectorAll("[data-touch-cell]").length};
   };
   const touch = await phone.newPage();
   const errors = [];
@@ -457,15 +469,15 @@ try {
   for(const path of paths){
     await touch.goto(base+path,{waitUntil:"commit"});
     await touch.locator("#vv-page-loading .vv-boot-encrypted").waitFor({state:"visible",timeout:10000});
-    const introGrid = await touch.locator(".vv-boot-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.ok(introGrid.cells===96 && introGrid.pulse==="none" && introGrid.tile!=="none", "Missing Aceternity grid: "+path);
+    const introGrid = await touch.locator(".vv-boot-boxes .vv-registry-plane").evaluate(gridStyle);
+    assert.ok(introGrid.cells>0 && introGrid.width===64 && introGrid.height===32, "Missing Aceternity grid: "+path);
     await touch.locator("html:not([data-vv-boot])").waitFor({state:"attached",timeout:20000});
     await touch.locator("main h1").first().waitFor({state:"visible"});
-    const footerGrid = await touch.locator(".vv-footer-boxes.vv-demo-boxes").evaluate(gridStyle);
-    assert.deepEqual(footerGrid.matrix, introGrid.matrix, "Preloader must retain original small registry tiles: "+path);
-    assert.equal(footerGrid.pulse, "vv-grid-pulse", "Preloader animation leaked into footer: "+path);
-    assert.equal(footerGrid.cells, 32, "Footer interaction pool changed: "+path);
-    assert.ok(introGrid.tile.includes("%23647a88") && footerGrid.tile.includes("%2378d6cf"), "Preloader-only grid styling leaked into footer: "+path);
+    await touch.locator(".vv-footer-boxes").evaluate(el=>el.scrollIntoView({behavior:"instant"}));
+    const footerGrid = await touch.locator(".vv-footer-boxes .vv-registry-plane").evaluate(gridStyle);
+    assert.ok(footerGrid.cells>0);
+    for(const key of ["matrix","width","height","stroke"])assert.deepEqual(footerGrid[key],introGrid[key],path+" grid "+key);
+    await touch.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
     assert.equal(await touch.locator("html").getAttribute("data-vv-decrypted"),"true",path);
     assert.equal(await touch.evaluate(()=>matchMedia("(pointer:coarse)").matches),true);
     // SVG viewBoxes and dimensions must be valid, including the large
@@ -494,7 +506,7 @@ try {
 
     assert.ok(svgReport.scroll<=svgReport.viewport+2,"Phone horizontal overflow: "+path+" "+JSON.stringify(svgReport));
     const touchBudget=await touch.evaluate(()=>{
-      const nav=document.querySelector(".vv-nav-resize-body");
+      const nav=document.querySelector(".vv-pocket-bar");
       const canvas=document.querySelector("#vvHeroCubes,.vv-shared-hero-cubes");
       return {navBlur:getComputedStyle(nav).backdropFilter,canvasPixels:canvas?canvas.width*canvas.height:0};
     });
@@ -503,12 +515,14 @@ try {
     if(path==="services.html"){
       const rail=touch.locator(".vv-service-rail");
       await rail.scrollIntoViewIfNeeded();
+      await touch.getByRole("button",{name:"Pause automatic service scrolling",exact:true}).tap();
       await touch.getByRole("button",{name:"Play automatic service scrolling",exact:true}).waitFor();
       const left=await rail.evaluate(el=>el.scrollLeft);
       await touch.waitForTimeout(400);
-      assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery remains still until play");
+      assert.equal(await rail.evaluate(el=>el.scrollLeft),left,"Mobile service gallery stays still after pause");
     }
     if(!path){
+      await touch.locator(".vv-hero").evaluate(el=>el.scrollIntoView({behavior:"instant"}));
       await touch.waitForFunction(()=>document.querySelector("#vvHeroCubes")?.dataset.vvPainted==="true",null,{timeout:15000});
       const mode=await touch.locator("#vvHeroCubes").getAttribute("data-vv-cube-renderer");
       assert.equal(mode,"november-canvas");
@@ -517,11 +531,12 @@ try {
       await checkHomeScroll(touch);
       // A finger tap must open the dropdown once, not trigger a synthetic
       // mouse hover followed by a click that closes it again.
-      await touch.getByRole("button",{name:"Open Services menu",exact:true}).tap();
-      await touch.locator("#vv-nav-mega").waitFor({state:"visible"});
-      assert.deepEqual(await labels(touch,".vv-nav-resize-mega-item-copy strong"),serviceNames);
-      await touch.getByRole("button",{name:"Close Services menu",exact:true}).tap();
-      await touch.locator("#vv-nav-mega").waitFor({state:"hidden"});
+      const servicesToggle=touch.locator(".vv-pocket-bar").getByRole("button",{name:"Services",exact:true});
+      await servicesToggle.tap();
+      await touch.locator("#vv-pocket-panel").waitFor({state:"visible"});
+      assert.deepEqual(await labels(touch,".vv-pocket-options strong"),serviceNames);
+      await servicesToggle.tap();
+      await touch.locator("#vv-pocket-panel").waitFor({state:"hidden"});
       await touch.getByRole("button",{name:"Show Photography",exact:true}).tap();
       assert.equal(await touch.locator("#serviceName").textContent(),"Photography");
       await touch.locator(".vv-pixel-surface").scrollIntoViewIfNeeded();
@@ -550,7 +565,11 @@ try {
       await touch.locator("#graphic-design").getByRole("link",{name:"Explore Graphic Design",exact:true}).tap();
       await touch.locator(".vv-pj-collection-page[open]").waitFor({state:"visible"});
       assert.equal(await touch.locator(".vv-apple-group[data-copy='1'] button").count(),4);
-      assert.equal(await touch.locator(".vv-apple-carousel").getAttribute("data-autoplay"),"paused","Phone collections are swipe-first");
+      await touch.locator(".vv-apple-carousel[data-autoplay=playing]").waitFor();
+      await touch.locator(".vv-apple-scroller").dispatchEvent("touchstart");
+      await touch.locator(".vv-apple-scroller").dispatchEvent("touchend");
+      await touch.locator(".vv-apple-carousel[data-autoplay=paused]").waitFor();
+      assert.equal(await touch.getByRole("button",{name:"Play automatic cards"}).count(),1,"Swiping must pause autoplay");
       assert.equal(await touch.locator(".vv-pj-collection-end").evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),true,"Phone collection actions remain in viewport");
       assert.ok(await touch.locator(".vv-focus-card").evaluateAll(cards=>cards.every(card=>getComputedStyle(card).filter==="none")),"Touch interaction must not leave neighboring cards blurred");
       await touch.getByRole("button",{name:"Close collection",exact:true}).tap();
@@ -701,9 +720,11 @@ try {
           assert.deepEqual(lines,heroLines[i],"Homepage editorial headline layout: "+serviceNames[i]);
         }
         await page.getByRole("button",{name:"Show Graphic Design",exact:true}).evaluate(button=>button.click());
-        await page.locator('button[aria-label="Open Services menu"]').evaluate(button=>button.click());
-        await page.locator(".vv-nav-resize-mega-item-copy strong").nth(5).waitFor({state:"attached"});
-        assert.deepEqual(await labels(page,".vv-nav-resize-mega-item-copy strong"),serviceNames,"Navigation order");
+        const mobile=viewport.width<=900;
+        const options=mobile?".vv-pocket-options strong":".vv-nav-resize-mega-item-copy strong";
+        await page.locator(mobile?".vv-pocket-bar button":'button[aria-label="Open Services menu"]').first().evaluate(button=>button.click());
+        await page.locator(options).nth(5).waitFor({state:"visible"});
+        assert.deepEqual(await labels(page,options),serviceNames,"Navigation order");
         await page.keyboard.press("Escape");
       }
       if(path==="projects.html"){

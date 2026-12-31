@@ -110,3 +110,7 @@ const vvCursorMount = document.createElement("div");
 vvCursorMount.id = "vv-cursor-root";
 document.body.appendChild(vvCursorMount);
 createRoot(vvCursorMount).render(<VisualVerseCursor />);
+
+// Fill the decorative field once, without shipping repeated copy or animating layout.
+const briefs = document.querySelector(".vv-briefs");
+if (briefs) briefs.textContent = (briefs.textContent || "").repeat(28);

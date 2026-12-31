@@ -25,11 +25,12 @@
     line.append(group);
   }
   text.replaceChildren(line);
-  let previous = 0, elapsed = 0, count = 0, frame = 0;
+  // Start at the head marker, even when WebKit delays body scripts or frames.
+  const start = performance.getEntriesByName("vv-intro-start")[0]?.startTime ?? performance.now();
+  let count = 0, frame = 0, deadline = 0;
   function tick(now) {
     if (document.hidden) return;
-    if (previous) elapsed += now - previous;
-    previous = now;
+    const elapsed = Math.max(0, now - start);
     const next = reduced ? letters.length : Math.min(letters.length, Math.ceil(letters.length * elapsed / 1250));
     if (count < next) {
       if (count) letters[count - 1].classList.remove("vv-boot-caret");
@@ -43,6 +44,8 @@
     if (!reduced) fill.style.transform = "scaleX(" + Math.min(1, elapsed / 3000) + ")";
     if (elapsed < 3000) frame = requestAnimationFrame(tick);
     else {
+      clearTimeout(deadline);
+      cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", resume);
       root.dataset.vvDecrypted = "true";
       window.dispatchEvent(new Event("vv-startup-resume"));
@@ -50,8 +53,14 @@
   }
   function resume() {
     cancelAnimationFrame(frame);
-    previous = 0;
-    if (!document.hidden) frame = requestAnimationFrame(tick);
+    clearTimeout(deadline);
+    if (document.hidden) return;
+    // Keep the reveal independent of throttled requestAnimationFrame callbacks.
+    deadline = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      tick(performance.now());
+    }, Math.max(0, start + 3001 - performance.now()));
+    tick(performance.now());
   }
   document.addEventListener("visibilitychange", resume);
   resume();
