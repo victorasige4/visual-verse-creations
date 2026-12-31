@@ -136,6 +136,42 @@ function productionMetadata(): Plugin {
   };
 }
 
+// Start the route-specific module graph and CSS with the HTML request.
+// Keep unrelated routes out of the critical path and retain lazy React imports.
+function preloadEditorial(): Plugin {
+  return {
+    name: "preload-editorial",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { path, bundle }) {
+        const name = path === "/about.html" ? "VisualVerseAboutEditorial"
+          : path === "/services.html" ? "VisualVerseServicesEditorial" : null;
+        if (!name || !bundle) return html;
+        const route = Object.values(bundle).find(item => item.type === "chunk" && item.name === name);
+        if (!route) return html;
+        const links = new Set<string>();
+        const visit = (file: string) => {
+          const item = bundle[file];
+          if (!item || item.type !== "chunk" || links.has(file) || html.includes("/"+file+'"')) return;
+          links.add(file);
+          item.viteMetadata?.importedCss.forEach(css => links.add(css));
+          item.imports.forEach(visit);
+        };
+        visit(route.fileName);
+        const base = process.env.GITHUB_PAGES === "true" ? "/visual-verse-creations/" : "/";
+        return Array.from(links, file => ({
+          tag: "link",
+          attrs: file.endsWith(".css")
+            ? { rel:"preload", as:"style", crossorigin:true, href:base+file }
+            : { rel:"modulepreload", crossorigin:true, href:base+file },
+          injectTo: "head" as const,
+        }));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   // GitHub Pages projects live under /<repository>/; Netlify keeps its root build.
   base: process.env.GITHUB_PAGES === "true" ? "/visual-verse-creations/" : "/",
@@ -166,7 +202,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [react(), tailwindcss(), publicPageStartup(), copyVisualVerseAssets(), productionMetadata()],
+  plugins: [react(), tailwindcss(), publicPageStartup(), preloadEditorial(), copyVisualVerseAssets(), productionMetadata()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
