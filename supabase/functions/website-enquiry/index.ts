@@ -1,4 +1,4 @@
-const origins=new Set(["https://victorasige4.github.io"]);
+const origins=new Set(["https://victorasige4.github.io","https://visualversecreations.org"]);
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("origin")||"";
  const headers={"Content-Type":"application/json","Vary":"Origin","Access-Control-Allow-Origin":origins.has(origin)?origin:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"content-type, apikey, authorization"};
