@@ -10,6 +10,6 @@ export const SOCIAL_PROFILES = [
   {name:"LinkedIn",url:"https://www.linkedin.com/company/visualverse-creations",Icon:Linkedin},
   {name:"Instagram",url:"https://www.instagram.com/visualverse.creations/",Icon:Instagram},
   {name:"Facebook",url:"https://www.facebook.com/profile.php?id=61596655380659",Icon:Facebook},
-  {name:"TikTok",url:"https://www.tiktok.com/@visualverse83",Icon:TikTokIcon},
+  {name:"TikTok",url:"https://www.tiktok.com/@visualversecreations",Icon:TikTokIcon},
   {name:"YouTube",url:"https://youtube.com/@visualversecreations",Icon:Youtube},
 ] as const;
